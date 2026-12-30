@@ -216,6 +216,9 @@ type ZoneView struct {
 	CombatPolicy    string `json:"combat_policy"`
 	RequiredFaction *int   `json:"required_faction,omitempty"`
 	RoomCount       int    `json:"room_count"`
+	// RoomIDs is the persistent membership list. Clients (map restricted-area
+	// highlighting, issue #453) need the ids, not just the count.
+	RoomIDs []int `json:"room_ids,omitempty"`
 }
 
 func zoneToView(z *db.Zone) ZoneView {
@@ -229,5 +232,6 @@ func zoneToView(z *db.Zone) ZoneView {
 		Color:           z.Color,
 		CombatPolicy:    z.CombatPolicy,
 		RequiredFaction: z.RequiredFaction,
+		RoomIDs:         z.RoomIds,
 	}
 }
