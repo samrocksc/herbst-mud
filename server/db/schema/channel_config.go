@@ -10,6 +10,7 @@ type ChannelConfig struct {
 	ent.Schema
 }
 
+// Fields of the ChannelConfig entity.
 func (ChannelConfig) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name").
@@ -33,6 +34,7 @@ func (ChannelConfig) Fields() []ent.Field {
 	}
 }
 
+// Edges of the ChannelConfig entity.
 func (ChannelConfig) Edges() []ent.Edge {
 	return []ent.Edge{}
 }

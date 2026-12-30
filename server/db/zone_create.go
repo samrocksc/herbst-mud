@@ -102,6 +102,34 @@ func (_c *ZoneCreate) SetRoomIds(v []int) *ZoneCreate {
 	return _c
 }
 
+// SetCombatPolicy sets the "combat_policy" field.
+func (_c *ZoneCreate) SetCombatPolicy(v string) *ZoneCreate {
+	_c.mutation.SetCombatPolicy(v)
+	return _c
+}
+
+// SetNillableCombatPolicy sets the "combat_policy" field if the given value is not nil.
+func (_c *ZoneCreate) SetNillableCombatPolicy(v *string) *ZoneCreate {
+	if v != nil {
+		_c.SetCombatPolicy(*v)
+	}
+	return _c
+}
+
+// SetRequiredFaction sets the "required_faction" field.
+func (_c *ZoneCreate) SetRequiredFaction(v int) *ZoneCreate {
+	_c.mutation.SetRequiredFaction(v)
+	return _c
+}
+
+// SetNillableRequiredFaction sets the "required_faction" field if the given value is not nil.
+func (_c *ZoneCreate) SetNillableRequiredFaction(v *int) *ZoneCreate {
+	if v != nil {
+		_c.SetRequiredFaction(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ZoneCreate) SetID(v string) *ZoneCreate {
 	_c.mutation.SetID(v)
@@ -200,6 +228,10 @@ func (_c *ZoneCreate) defaults() {
 		v := zone.DefaultMinLevel
 		_c.mutation.SetMinLevel(v)
 	}
+	if _, ok := _c.mutation.CombatPolicy(); !ok {
+		v := zone.DefaultCombatPolicy
+		_c.mutation.SetCombatPolicy(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -212,6 +244,9 @@ func (_c *ZoneCreate) check() error {
 	}
 	if _, ok := _c.mutation.MinLevel(); !ok {
 		return &ValidationError{Name: "min_level", err: errors.New(`db: missing required field "Zone.min_level"`)}
+	}
+	if _, ok := _c.mutation.CombatPolicy(); !ok {
+		return &ValidationError{Name: "combat_policy", err: errors.New(`db: missing required field "Zone.combat_policy"`)}
 	}
 	return nil
 }
@@ -271,6 +306,14 @@ func (_c *ZoneCreate) createSpec() (*Zone, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RoomIds(); ok {
 		_spec.SetField(zone.FieldRoomIds, field.TypeJSON, value)
 		_node.RoomIds = value
+	}
+	if value, ok := _c.mutation.CombatPolicy(); ok {
+		_spec.SetField(zone.FieldCombatPolicy, field.TypeString, value)
+		_node.CombatPolicy = value
+	}
+	if value, ok := _c.mutation.RequiredFaction(); ok {
+		_spec.SetField(zone.FieldRequiredFaction, field.TypeInt, value)
+		_node.RequiredFaction = &value
 	}
 	if nodes := _c.mutation.ParentIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

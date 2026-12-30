@@ -13,6 +13,7 @@ type entActiveEffectRepo struct {
 	client *db.Client
 }
 
+// NewEntActiveEffectRepo returns an ent-backed implementation of the ActiveEffectRepo interface.
 func NewEntActiveEffectRepo(client *db.Client) ActiveEffectRepo {
 	return &entActiveEffectRepo{client: client}
 }

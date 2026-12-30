@@ -23,22 +23,22 @@ type BiographyEntry struct {
 
 // BiographySummary holds aggregated stats for a character's biography.
 type BiographySummary struct {
-	TotalEvents     int `json:"total_events"`
-	BossKills       int `json:"boss_kills"`
-	NPCKills        int `json:"npc_kills"`
-	Deaths          int `json:"deaths"`
-	LevelUps        int `json:"level_ups"`
-	ClassChanges    int `json:"class_changes"`
+	TotalEvents      int `json:"total_events"`
+	BossKills        int `json:"boss_kills"`
+	NPCKills         int `json:"npc_kills"`
+	Deaths           int `json:"deaths"`
+	LevelUps         int `json:"level_ups"`
+	ClassChanges     int `json:"class_changes"`
 	QuestCompletions int `json:"quest_completions"`
-	SkillsLearned   int `json:"skills_learned"`
+	SkillsLearned    int `json:"skills_learned"`
 }
 
 // BiographyResponse is the full biography API response.
 type BiographyResponse struct {
-	CharacterID   int64             `json:"character_id"`
-	CharacterName string            `json:"character_name"`
-	Entries       []BiographyEntry  `json:"entries"`
-	Summary       BiographySummary  `json:"summary"`
+	CharacterID   int64            `json:"character_id"`
+	CharacterName string           `json:"character_name"`
+	Entries       []BiographyEntry `json:"entries"`
+	Summary       BiographySummary `json:"summary"`
 }
 
 // formatBiographyEntry creates a human-readable description from an event log entry.

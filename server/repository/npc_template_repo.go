@@ -38,6 +38,7 @@ type entNPCTemplateRepo struct {
 	client *db.Client
 }
 
+// NewEntNPCTemplateRepo returns an ent-backed implementation of the NPCTemplateRepo interface.
 func NewEntNPCTemplateRepo(client *db.Client) NPCTemplateRepo {
 	return &entNPCTemplateRepo{client: client}
 }

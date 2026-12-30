@@ -15,6 +15,7 @@ import (
 	"herbst-server/routes"
 )
 
+// TestUserAuthBcrypt is part of the Herbst Mud implementation.
 func TestUserAuthBcrypt(t *testing.T) {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)

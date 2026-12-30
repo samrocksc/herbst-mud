@@ -102,13 +102,13 @@ func (s *deathService) HandlePlayerDeath(ctx context.Context, characterID, attac
 	fullMANA := char.MaxMana
 
 	_, err = s.charRepo.Update(ctx, characterID, repository.CharacterUpdates{
-		Hitpoints:      &fullHP,
-		MaxHitpoints:   &char.MaxHitpoints,
-		Stamina:        &fullSTA,
-		MaxStamina:     &char.MaxStamina,
-		Mana:           &fullMANA,
-		MaxMana:        &char.MaxMana,
-		CurrentRoomID:  &respawnRoomID,
+		Hitpoints:     &fullHP,
+		MaxHitpoints:  &char.MaxHitpoints,
+		Stamina:       &fullSTA,
+		MaxStamina:    &char.MaxStamina,
+		Mana:          &fullMANA,
+		MaxMana:       &char.MaxMana,
+		CurrentRoomID: &respawnRoomID,
 	})
 	if err != nil {
 		s.logger.Error("failed to respawn character", "character_id", characterID, "error", err)

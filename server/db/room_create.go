@@ -164,6 +164,20 @@ func (_c *RoomCreate) SetZoneIds(v []string) *RoomCreate {
 	return _c
 }
 
+// SetParentRoomID sets the "parent_room_id" field.
+func (_c *RoomCreate) SetParentRoomID(v int) *RoomCreate {
+	_c.mutation.SetParentRoomID(v)
+	return _c
+}
+
+// SetNillableParentRoomID sets the "parent_room_id" field if the given value is not nil.
+func (_c *RoomCreate) SetNillableParentRoomID(v *int) *RoomCreate {
+	if v != nil {
+		_c.SetParentRoomID(*v)
+	}
+	return _c
+}
+
 // AddCharacterIDs adds the "characters" edge to the Character entity by IDs.
 func (_c *RoomCreate) AddCharacterIDs(ids ...int) *RoomCreate {
 	_c.mutation.AddCharacterIDs(ids...)
@@ -207,6 +221,40 @@ func (_c *RoomCreate) AddZones(v ...*Zone) *RoomCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddZoneIDs(ids...)
+}
+
+// AddChildIDs adds the "children" edge to the Room entity by IDs.
+func (_c *RoomCreate) AddChildIDs(ids ...int) *RoomCreate {
+	_c.mutation.AddChildIDs(ids...)
+	return _c
+}
+
+// AddChildren adds the "children" edges to the Room entity.
+func (_c *RoomCreate) AddChildren(v ...*Room) *RoomCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddChildIDs(ids...)
+}
+
+// SetParentID sets the "parent" edge to the Room entity by ID.
+func (_c *RoomCreate) SetParentID(id int) *RoomCreate {
+	_c.mutation.SetParentID(id)
+	return _c
+}
+
+// SetNillableParentID sets the "parent" edge to the Room entity by ID if the given value is not nil.
+func (_c *RoomCreate) SetNillableParentID(id *int) *RoomCreate {
+	if id != nil {
+		_c = _c.SetParentID(*id)
+	}
+	return _c
+}
+
+// SetParent sets the "parent" edge to the Room entity.
+func (_c *RoomCreate) SetParent(v *Room) *RoomCreate {
+	return _c.SetParentID(v.ID)
 }
 
 // Mutation returns the RoomMutation object of the builder.
@@ -433,6 +481,39 @@ func (_c *RoomCreate) createSpec() (*Room, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ChildrenIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   room.ChildrenTable,
+			Columns: []string{room.ChildrenColumn},
+			Bidi:    true,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(room.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ParentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   room.ParentTable,
+			Columns: []string{room.ParentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(room.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ParentRoomID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

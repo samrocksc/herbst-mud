@@ -11,10 +11,10 @@ import (
 
 // chatService implements ChatService using repository interfaces.
 type chatService struct {
-	charRepo        repository.CharacterRepo
-	subRepo         repository.ChannelSubscriptionRepo
-	tellRepo        repository.OfflineTellRepo
-	ignoreRepo      repository.IgnoreRepo
+	charRepo   repository.CharacterRepo
+	subRepo    repository.ChannelSubscriptionRepo
+	tellRepo   repository.OfflineTellRepo
+	ignoreRepo repository.IgnoreRepo
 }
 
 // NewChatService creates a new ChatService.

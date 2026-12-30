@@ -11,6 +11,7 @@ type CharacterChannel struct {
 	ent.Schema
 }
 
+// Fields of the CharacterChannel entity.
 func (CharacterChannel) Fields() []ent.Field {
 	return []ent.Field{
 		field.Bool("chatEnabled").
@@ -49,6 +50,7 @@ func (CharacterChannel) Fields() []ent.Field {
 	}
 }
 
+// Edges of the CharacterChannel entity.
 func (CharacterChannel) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("character", Character.Type).

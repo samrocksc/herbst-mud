@@ -41,8 +41,8 @@ func InitCompetencies(client *db.Client) error {
 	// Each level requires progressively more XP and provides better multipliers
 	type threshold struct {
 		level             int
-		xpRequired       int
-		damageMultiplier float64
+		xpRequired        int
+		damageMultiplier  float64
 		defenseMultiplier float64
 	}
 

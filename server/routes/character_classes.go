@@ -48,17 +48,11 @@ func listClasses(c *gin.Context) {
 					Source:      "db",
 				})
 			}
-			c.JSON(http.StatusOK, gin.H{
-				"classes": classes,
-				"count":   len(classes),
-			})
+			c.JSON(http.StatusOK, classes)
 			return
 		}
 		// No class category for this world — return empty array.
-		c.JSON(http.StatusOK, gin.H{
-			"classes": []ClassInfo{},
-			"count":   0,
-		})
+		c.JSON(http.StatusOK, []ClassInfo{})
 		return
 	}
 
@@ -83,18 +77,12 @@ func listClasses(c *gin.Context) {
 				Source:      "db",
 			})
 		}
-		c.JSON(http.StatusOK, gin.H{
-			"classes": classes,
-			"count":   len(classes),
-		})
+		c.JSON(http.StatusOK, classes)
 		return
 	}
 
 	// No DB classes found at all — return empty array.
-	c.JSON(http.StatusOK, gin.H{
-		"classes": []ClassInfo{},
-		"count":   0,
-	})
+	c.JSON(http.StatusOK, []ClassInfo{})
 }
 
 // specialtyIDsFromFaction extracts specialty IDs from a faction's Specialties JSON field.

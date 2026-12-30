@@ -67,7 +67,7 @@ func sendShout(svc *service.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var input struct {
 			CharacterID int    `json:"character_id"`
-			Message    string `json:"message"`
+			Message     string `json:"message"`
 		}
 		if err := c.ShouldBindJSON(&input); err != nil {
 			slog.Warn("bad request", slog.String("service", "chat"), slog.String("reason", "invalid input"), slog.String("client_ip", c.ClientIP()))
@@ -90,10 +90,10 @@ func sendTell(svc *service.Container) gin.HandlerFunc {
 		logRequest(c, "sendTell called")
 
 		var input struct {
-			FromID       int    `json:"from_id"`
-			ToID         int    `json:"to_id"`
-			TargetName   string `json:"target_name"`
-			Message      string `json:"message"`
+			FromID     int    `json:"from_id"`
+			ToID       int    `json:"to_id"`
+			TargetName string `json:"target_name"`
+			Message    string `json:"message"`
 		}
 		if err := c.ShouldBindJSON(&input); err != nil {
 			logRequest(c, "sendTell: JSON bind error: %v", err)
@@ -143,8 +143,8 @@ func sendTell(svc *service.Container) gin.HandlerFunc {
 func sendWhisper(svc *service.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var input struct {
-			FromID int    `json:"from_id"`
-			ToID   int    `json:"to_id"`
+			FromID  int    `json:"from_id"`
+			ToID    int    `json:"to_id"`
 			Message string `json:"message"`
 		}
 		if err := c.ShouldBindJSON(&input); err != nil {
@@ -189,8 +189,8 @@ func sendChannel(svc *service.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var input struct {
 			CharacterID int    `json:"character_id"`
-			Channel    string `json:"channel"`
-			Message    string `json:"message"`
+			Channel     string `json:"channel"`
+			Message     string `json:"message"`
 		}
 		if err := c.ShouldBindJSON(&input); err != nil {
 			slog.Warn("bad request", slog.String("service", "chat"), slog.String("reason", "invalid input"), slog.String("client_ip", c.ClientIP()))

@@ -85,7 +85,7 @@ func applyEffect(repos *repository.Container) gin.HandlerFunc {
 				now := time.Now()
 				repos.ActiveEffect.Update(c.Request.Context(), existing.ID, repository.ActiveEffectUpdates{
 					StackCount: ptrInt(1),
-					StartedAt:   &now,
+					StartedAt:  &now,
 				})
 			case "refresh":
 				if !eff.IsPermanent && eff.DurationSecs > 0 {

@@ -11,6 +11,7 @@ type entUserRepo struct {
 	client *db.Client
 }
 
+// NewEntUserRepo returns an ent-backed implementation of the UserRepo interface.
 func NewEntUserRepo(client *db.Client) UserRepo {
 	return &entUserRepo{client: client}
 }

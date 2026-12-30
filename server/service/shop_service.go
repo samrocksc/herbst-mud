@@ -189,9 +189,9 @@ func buyInTx(ctx context.Context, tx *db.Tx, input ShopBuyInput) (*ShopBuyResult
 	}
 
 	return &ShopBuyResult{
-		Message:     fmt.Sprintf("Bought %s x%d for %d gold.", tmpl.Name, input.Quantity, total),
-		Gold:        updatedPC.GoldCredits,
-		Stock:       remainingStock,
+		Message: fmt.Sprintf("Bought %s x%d for %d gold.", tmpl.Name, input.Quantity, total),
+		Gold:    updatedPC.GoldCredits,
+		Stock:   remainingStock,
 		Item: ShopBuyItemView{
 			ID:                  item.ID,
 			Name:                tmpl.Name,

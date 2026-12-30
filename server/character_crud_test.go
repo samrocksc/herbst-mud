@@ -15,6 +15,7 @@ import (
 	"herbst-server/service"
 )
 
+// TestCharacterCRUD is part of the Herbst Mud implementation.
 func TestCharacterCRUD(t *testing.T) {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)
@@ -34,10 +35,10 @@ func TestCharacterCRUD(t *testing.T) {
 
 	// First create a room to reference
 	roomData := map[string]interface{}{
-		"name":        "Test Room for Character",
-		"description": "A test room",
+		"name":           "Test Room for Character",
+		"description":    "A test room",
 		"isStartingRoom": false,
-		"exits":        map[string]int{},
+		"exits":          map[string]int{},
 	}
 	jsonRoomData, _ := json.Marshal(roomData)
 	roomReq, _ := http.NewRequest("POST", "/rooms", bytes.NewBuffer(jsonRoomData))
@@ -127,8 +128,8 @@ func TestCharacterCRUD(t *testing.T) {
 
 			// Now update it
 			updateData := map[string]interface{}{
-				"name":   "Updated Character Name",
-				"isNPC":  true,
+				"name":  "Updated Character Name",
+				"isNPC": true,
 			}
 			updateJSON, _ := json.Marshal(updateData)
 			updateReq, _ := http.NewRequest("PUT", "/characters/"+string(rune(charID+'0')), bytes.NewBuffer(updateJSON))

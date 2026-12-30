@@ -12,6 +12,8 @@ import (
 	"log/slog"
 )
 
+// RegisterCraftRoutes mounts the character crafting endpoint at
+// POST /api/characters/:id/craft.
 func RegisterCraftRoutes(r *gin.Engine, repos *repository.Container) {
 	chars := r.Group("/api/characters")
 	{
@@ -177,8 +179,8 @@ func craftHandler(repos *repository.Container) gin.HandlerFunc {
 					IsTwoHanded:           template.IsTwoHanded,
 					Stats:                 template.Stats,
 					Rarity:                template.Rarity,
-					SkillRequirement:       template.SkillRequirement,
-					SkillRequirementLevel:  template.SkillRequirementLevel,
+					SkillRequirement:      template.SkillRequirement,
+					SkillRequirementLevel: template.SkillRequirementLevel,
 					Weight:                template.Weight,
 					IsEquipped:            false,
 					IsImmovable:           template.IsImmovable,

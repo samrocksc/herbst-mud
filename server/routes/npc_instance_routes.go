@@ -324,11 +324,11 @@ func deleteNPCInstance(repos *repository.Container) gin.HandlerFunc {
 
 // equipmentItemView is the lightweight representation of equipment assigned to an NPC.
 type equipmentItemView struct {
-	ID          int    `json:"id"`
-	Name        string `json:"name"`
-	Slot        string `json:"slot"`
-	ItemType    string `json:"item_type"`
-	IsEquipped  bool   `json:"is_equipped"`
+	ID         int    `json:"id"`
+	Name       string `json:"name"`
+	Slot       string `json:"slot"`
+	ItemType   string `json:"item_type"`
+	IsEquipped bool   `json:"is_equipped"`
 }
 
 // GET /api/npc-instances/:id/equipment — list equipment owned by this instance
@@ -382,7 +382,7 @@ func addNPCInstanceEquipment(repos *repository.Container) gin.HandlerFunc {
 
 		var req struct {
 			EquipmentTemplateID int    `json:"equipment_template_id" binding:"required"`
-			SlotOverride         string `json:"slot,omitempty"`
+			SlotOverride        string `json:"slot,omitempty"`
 		}
 		if err := c.ShouldBindJSON(&req); err != nil {
 			slog.Warn("bad request", slog.String("service", "npcs"), slog.String("reason", err.Error()), slog.String("client_ip", c.ClientIP()))
@@ -403,24 +403,24 @@ func addNPCInstanceEquipment(repos *repository.Container) gin.HandlerFunc {
 		}
 
 		eqItem, err := repos.Equipment.Create(c.Request.Context(), repository.CreateEquipmentInput{
-			Name:                  eqTmpl.Name,
-			Description:           eqTmpl.Description,
-			Slot:                  slot,
-			OwnerID:               &id,
-			Level:                 eqTmpl.Level,
-			Weight:                 eqTmpl.Weight,
-			ItemType:              eqTmpl.ItemType,
-			Color:                  eqTmpl.Color,
-			IsVisible:             eqTmpl.IsVisible,
-			IsImmovable:           eqTmpl.IsImmovable,
-			EffectType:            eqTmpl.EffectType,
-			EffectValue:           eqTmpl.EffectValue,
-			EffectDuration:        eqTmpl.EffectDuration,
-			IsContainer:           eqTmpl.IsContainer,
-			ContainerCapacity:     eqTmpl.ContainerCapacity,
-			IsLocked:              eqTmpl.IsLocked,
-			IsEquipped:            true,
-			EquipmentTemplateID:   &eqTmpl.ID,
+			Name:                eqTmpl.Name,
+			Description:         eqTmpl.Description,
+			Slot:                slot,
+			OwnerID:             &id,
+			Level:               eqTmpl.Level,
+			Weight:              eqTmpl.Weight,
+			ItemType:            eqTmpl.ItemType,
+			Color:               eqTmpl.Color,
+			IsVisible:           eqTmpl.IsVisible,
+			IsImmovable:         eqTmpl.IsImmovable,
+			EffectType:          eqTmpl.EffectType,
+			EffectValue:         eqTmpl.EffectValue,
+			EffectDuration:      eqTmpl.EffectDuration,
+			IsContainer:         eqTmpl.IsContainer,
+			ContainerCapacity:   eqTmpl.ContainerCapacity,
+			IsLocked:            eqTmpl.IsLocked,
+			IsEquipped:          true,
+			EquipmentTemplateID: &eqTmpl.ID,
 		})
 		if err != nil {
 			dblog.Error("failed to add equipment to npc instance", err, slog.String("service", "npcs"), slog.Int("npc_instance_id", id))

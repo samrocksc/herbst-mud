@@ -4,13 +4,12 @@ import (
 	"fmt"
 	"strings"
 	"sync"
-
 )
 
 // NPCRegistry manages NPC templates
 type NPCRegistry struct {
-	mu      sync.RWMutex
-	npcs    map[string]*NPCTemplate
+	mu   sync.RWMutex
+	npcs map[string]*NPCTemplate
 }
 
 // NewNPCRegistry creates a new NPC registry
@@ -22,23 +21,23 @@ func NewNPCRegistry() *NPCRegistry {
 
 // NPCTemplate defines an NPC template from YAML
 type NPCTemplate struct {
-	ID             string            `json:"id"`
-	TemplateName   string            `json:"template_name"`
-	Description    string            `json:"description"`
-	Level          int               `json:"level"`
-	XpValue        int               `json:"xp_value"`
-	Classification string            `json:"classification"`
-	Stats          StatsDef          `json:"stats"`
-	HP             HPCalc            `json:"hp"`
-	Resources      ResourcesDef      `json:"resources,omitempty"`
-	Skills         NPCSkills         `json:"skills,omitempty"`
-	AI             AIDef             `json:"ai"`
-	Equipment      EquipmentDef      `json:"equipment,omitempty"`
-	Loot           []LootEntry       `json:"loot,omitempty"`
-	Visual         VisualDef         `json:"visual,omitempty"`
-	Flags          []string          `json:"flags,omitempty"`
-	Reputation     *ReputationDef    `json:"reputation,omitempty"`
-	QuestsOffered  []string          `json:"quests_offered,omitempty"`
+	ID             string         `json:"id"`
+	TemplateName   string         `json:"template_name"`
+	Description    string         `json:"description"`
+	Level          int            `json:"level"`
+	XpValue        int            `json:"xp_value"`
+	Classification string         `json:"classification"`
+	Stats          StatsDef       `json:"stats"`
+	HP             HPCalc         `json:"hp"`
+	Resources      ResourcesDef   `json:"resources,omitempty"`
+	Skills         NPCSkills      `json:"skills,omitempty"`
+	AI             AIDef          `json:"ai"`
+	Equipment      EquipmentDef   `json:"equipment,omitempty"`
+	Loot           []LootEntry    `json:"loot,omitempty"`
+	Visual         VisualDef      `json:"visual,omitempty"`
+	Flags          []string       `json:"flags,omitempty"`
+	Reputation     *ReputationDef `json:"reputation,omitempty"`
+	QuestsOffered  []string       `json:"quests_offered,omitempty"`
 }
 
 // StatsDef represents NPC base stats
@@ -66,8 +65,8 @@ type ResourcesDef struct {
 
 // ResourceCalc defines resource calculation
 type ResourceCalc struct {
-	Base   int `json:"base"`
-	Bonus  int `json:"bonus"`
+	Base  int `json:"base"`
+	Bonus int `json:"bonus"`
 }
 
 // NPCSkills defines equipped skills
@@ -78,18 +77,18 @@ type NPCSkills struct {
 
 // AIDef defines AI behavior
 type AIDef struct {
-	Type        string          `json:"type"`
-	Aggression  string          `json:"aggression"`
-	Abilities   []AIAbility     `json:"abilities,omitempty"`
-	Speech      SpeechDef       `json:"speech,omitempty"`
+	Type       string      `json:"type"`
+	Aggression string      `json:"aggression"`
+	Abilities  []AIAbility `json:"abilities,omitempty"`
+	Speech     SpeechDef   `json:"speech,omitempty"`
 }
 
 // AIAbility defines an AI skill use
 type AIAbility struct {
-	SkillID               string  `json:"skill_id"`
-	UseChance             float64 `json:"use_chance"`
-	HealthThresholdBelow  float64 `json:"health_threshold_below,omitempty"`
-	HealthThresholdAbove  float64 `json:"health_threshold_above,omitempty"`
+	SkillID              string  `json:"skill_id"`
+	UseChance            float64 `json:"use_chance"`
+	HealthThresholdBelow float64 `json:"health_threshold_below,omitempty"`
+	HealthThresholdAbove float64 `json:"health_threshold_above,omitempty"`
 }
 
 // SpeechDef defines NPC dialogue
@@ -102,10 +101,10 @@ type SpeechDef struct {
 
 // EquipmentDef defines equipped gear
 type EquipmentDef struct {
-	Weapon      string `json:"weapon,omitempty"`
-	Armor       string `json:"armor,omitempty"`
-	Accessory1  string `json:"accessory_1,omitempty"`
-	Accessory2  string `json:"accessory_2,omitempty"`
+	Weapon     string `json:"weapon,omitempty"`
+	Armor      string `json:"armor,omitempty"`
+	Accessory1 string `json:"accessory_1,omitempty"`
+	Accessory2 string `json:"accessory_2,omitempty"`
 }
 
 // LootEntry defines a loot table entry
@@ -169,7 +168,7 @@ func slugify(s string) string {
 func (r *NPCRegistry) Get(id string) (*NPCTemplate, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	npc, exists := r.npcs[strings.ToLower(id)]
 	return npc, exists
 }
@@ -178,7 +177,7 @@ func (r *NPCRegistry) Get(id string) (*NPCTemplate, bool) {
 func (r *NPCRegistry) GetAll() []*NPCTemplate {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	result := make([]*NPCTemplate, 0, len(r.npcs))
 	for _, npc := range r.npcs {
 		result = append(result, npc)
@@ -219,7 +218,7 @@ func (r *NPCRegistry) Validate(skills *SkillRegistry, items *ItemRegistry, quest
 				})
 			}
 		}
-		
+
 		for _, skillID := range npc.Skills.Special {
 			if _, exists := skills.Get(skillID); !exists {
 				errors = append(errors, ValidationError{
@@ -230,7 +229,7 @@ func (r *NPCRegistry) Validate(skills *SkillRegistry, items *ItemRegistry, quest
 				})
 			}
 		}
-		
+
 		// Validate equipment references
 		if npc.Equipment.Weapon != "" {
 			if _, exists := items.Get(npc.Equipment.Weapon); !exists {
@@ -242,7 +241,7 @@ func (r *NPCRegistry) Validate(skills *SkillRegistry, items *ItemRegistry, quest
 				})
 			}
 		}
-		
+
 		// Validate loot references
 		for _, loot := range npc.Loot {
 			if _, exists := items.Get(loot.ItemID); !exists {

@@ -101,9 +101,9 @@ func createTag(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 		}
 
 		t, err := repos.Tag.Create(c.Request.Context(), repository.CreateTagInput{
-			Name:     input.Name,
-			Color:    input.Color,
-			WorldID:  input.WorldID,
+			Name:    input.Name,
+			Color:   input.Color,
+			WorldID: input.WorldID,
 		})
 		if err != nil {
 			dblog.Error("failed to create tag", err, slog.String("service", "tags"), slog.String("name", input.Name))

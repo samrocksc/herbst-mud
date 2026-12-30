@@ -11,6 +11,7 @@ type entFactionRepo struct {
 	client *db.Client
 }
 
+// NewEntFactionRepo returns an ent-backed implementation of the FactionRepo interface.
 func NewEntFactionRepo(client *db.Client) FactionRepo {
 	return &entFactionRepo{client: client}
 }

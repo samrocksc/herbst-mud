@@ -37204,6 +37204,11 @@ type RoomMutation struct {
 	zones             map[string]struct{}
 	removedzones      map[string]struct{}
 	clearedzones      bool
+	children          map[int]struct{}
+	removedchildren   map[int]struct{}
+	clearedchildren   bool
+	parent            *int
+	clearedparent     bool
 	done              bool
 	oldValue          func(context.Context) (*Room, error)
 	predicates        []predicate.Room
@@ -37955,6 +37960,55 @@ func (m *RoomMutation) ResetZoneIds() {
 	delete(m.clearedFields, room.FieldZoneIds)
 }
 
+// SetParentRoomID sets the "parent_room_id" field.
+func (m *RoomMutation) SetParentRoomID(i int) {
+	m.parent = &i
+}
+
+// ParentRoomID returns the value of the "parent_room_id" field in the mutation.
+func (m *RoomMutation) ParentRoomID() (r int, exists bool) {
+	v := m.parent
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldParentRoomID returns the old "parent_room_id" field's value of the Room entity.
+// If the Room object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RoomMutation) OldParentRoomID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldParentRoomID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldParentRoomID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldParentRoomID: %w", err)
+	}
+	return oldValue.ParentRoomID, nil
+}
+
+// ClearParentRoomID clears the value of the "parent_room_id" field.
+func (m *RoomMutation) ClearParentRoomID() {
+	m.parent = nil
+	m.clearedFields[room.FieldParentRoomID] = struct{}{}
+}
+
+// ParentRoomIDCleared returns if the "parent_room_id" field was cleared in this mutation.
+func (m *RoomMutation) ParentRoomIDCleared() bool {
+	_, ok := m.clearedFields[room.FieldParentRoomID]
+	return ok
+}
+
+// ResetParentRoomID resets all changes to the "parent_room_id" field.
+func (m *RoomMutation) ResetParentRoomID() {
+	m.parent = nil
+	delete(m.clearedFields, room.FieldParentRoomID)
+}
+
 // AddCharacterIDs adds the "characters" edge to the Character entity by ids.
 func (m *RoomMutation) AddCharacterIDs(ids ...int) {
 	if m.characters == nil {
@@ -38117,6 +38171,100 @@ func (m *RoomMutation) ResetZones() {
 	m.removedzones = nil
 }
 
+// AddChildIDs adds the "children" edge to the Room entity by ids.
+func (m *RoomMutation) AddChildIDs(ids ...int) {
+	if m.children == nil {
+		m.children = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.children[ids[i]] = struct{}{}
+	}
+}
+
+// ClearChildren clears the "children" edge to the Room entity.
+func (m *RoomMutation) ClearChildren() {
+	m.clearedchildren = true
+}
+
+// ChildrenCleared reports if the "children" edge to the Room entity was cleared.
+func (m *RoomMutation) ChildrenCleared() bool {
+	return m.clearedchildren
+}
+
+// RemoveChildIDs removes the "children" edge to the Room entity by IDs.
+func (m *RoomMutation) RemoveChildIDs(ids ...int) {
+	if m.removedchildren == nil {
+		m.removedchildren = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.children, ids[i])
+		m.removedchildren[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedChildren returns the removed IDs of the "children" edge to the Room entity.
+func (m *RoomMutation) RemovedChildrenIDs() (ids []int) {
+	for id := range m.removedchildren {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ChildrenIDs returns the "children" edge IDs in the mutation.
+func (m *RoomMutation) ChildrenIDs() (ids []int) {
+	for id := range m.children {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetChildren resets all changes to the "children" edge.
+func (m *RoomMutation) ResetChildren() {
+	m.children = nil
+	m.clearedchildren = false
+	m.removedchildren = nil
+}
+
+// SetParentID sets the "parent" edge to the Room entity by id.
+func (m *RoomMutation) SetParentID(id int) {
+	m.parent = &id
+}
+
+// ClearParent clears the "parent" edge to the Room entity.
+func (m *RoomMutation) ClearParent() {
+	m.clearedparent = true
+	m.clearedFields[room.FieldParentRoomID] = struct{}{}
+}
+
+// ParentCleared reports if the "parent" edge to the Room entity was cleared.
+func (m *RoomMutation) ParentCleared() bool {
+	return m.ParentRoomIDCleared() || m.clearedparent
+}
+
+// ParentID returns the "parent" edge ID in the mutation.
+func (m *RoomMutation) ParentID() (id int, exists bool) {
+	if m.parent != nil {
+		return *m.parent, true
+	}
+	return
+}
+
+// ParentIDs returns the "parent" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ParentID instead. It exists only for internal usage by the builders.
+func (m *RoomMutation) ParentIDs() (ids []int) {
+	if id := m.parent; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetParent resets all changes to the "parent" edge.
+func (m *RoomMutation) ResetParent() {
+	m.parent = nil
+	m.clearedparent = false
+}
+
 // Where appends a list predicates to the RoomMutation builder.
 func (m *RoomMutation) Where(ps ...predicate.Room) {
 	m.predicates = append(m.predicates, ps...)
@@ -38151,7 +38299,7 @@ func (m *RoomMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RoomMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.name != nil {
 		fields = append(fields, room.FieldName)
 	}
@@ -38191,6 +38339,9 @@ func (m *RoomMutation) Fields() []string {
 	if m.zone_ids != nil {
 		fields = append(fields, room.FieldZoneIds)
 	}
+	if m.parent != nil {
+		fields = append(fields, room.FieldParentRoomID)
+	}
 	return fields
 }
 
@@ -38225,6 +38376,8 @@ func (m *RoomMutation) Field(name string) (ent.Value, bool) {
 		return m.Tags()
 	case room.FieldZoneIds:
 		return m.ZoneIds()
+	case room.FieldParentRoomID:
+		return m.ParentRoomID()
 	}
 	return nil, false
 }
@@ -38260,6 +38413,8 @@ func (m *RoomMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTags(ctx)
 	case room.FieldZoneIds:
 		return m.OldZoneIds(ctx)
+	case room.FieldParentRoomID:
+		return m.OldParentRoomID(ctx)
 	}
 	return nil, fmt.Errorf("unknown Room field %s", name)
 }
@@ -38360,6 +38515,13 @@ func (m *RoomMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetZoneIds(v)
 		return nil
+	case room.FieldParentRoomID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetParentRoomID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Room field %s", name)
 }
@@ -38456,6 +38618,9 @@ func (m *RoomMutation) ClearedFields() []string {
 	if m.FieldCleared(room.FieldZoneIds) {
 		fields = append(fields, room.FieldZoneIds)
 	}
+	if m.FieldCleared(room.FieldParentRoomID) {
+		fields = append(fields, room.FieldParentRoomID)
+	}
 	return fields
 }
 
@@ -38484,6 +38649,9 @@ func (m *RoomMutation) ClearField(name string) error {
 		return nil
 	case room.FieldZoneIds:
 		m.ClearZoneIds()
+		return nil
+	case room.FieldParentRoomID:
+		m.ClearParentRoomID()
 		return nil
 	}
 	return fmt.Errorf("unknown Room nullable field %s", name)
@@ -38532,13 +38700,16 @@ func (m *RoomMutation) ResetField(name string) error {
 	case room.FieldZoneIds:
 		m.ResetZoneIds()
 		return nil
+	case room.FieldParentRoomID:
+		m.ResetParentRoomID()
+		return nil
 	}
 	return fmt.Errorf("unknown Room field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *RoomMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 5)
 	if m.characters != nil {
 		edges = append(edges, room.EdgeCharacters)
 	}
@@ -38547,6 +38718,12 @@ func (m *RoomMutation) AddedEdges() []string {
 	}
 	if m.zones != nil {
 		edges = append(edges, room.EdgeZones)
+	}
+	if m.children != nil {
+		edges = append(edges, room.EdgeChildren)
+	}
+	if m.parent != nil {
+		edges = append(edges, room.EdgeParent)
 	}
 	return edges
 }
@@ -38573,13 +38750,23 @@ func (m *RoomMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case room.EdgeChildren:
+		ids := make([]ent.Value, 0, len(m.children))
+		for id := range m.children {
+			ids = append(ids, id)
+		}
+		return ids
+	case room.EdgeParent:
+		if id := m.parent; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *RoomMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 5)
 	if m.removedcharacters != nil {
 		edges = append(edges, room.EdgeCharacters)
 	}
@@ -38588,6 +38775,9 @@ func (m *RoomMutation) RemovedEdges() []string {
 	}
 	if m.removedzones != nil {
 		edges = append(edges, room.EdgeZones)
+	}
+	if m.removedchildren != nil {
+		edges = append(edges, room.EdgeChildren)
 	}
 	return edges
 }
@@ -38614,13 +38804,19 @@ func (m *RoomMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case room.EdgeChildren:
+		ids := make([]ent.Value, 0, len(m.removedchildren))
+		for id := range m.removedchildren {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *RoomMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 5)
 	if m.clearedcharacters {
 		edges = append(edges, room.EdgeCharacters)
 	}
@@ -38629,6 +38825,12 @@ func (m *RoomMutation) ClearedEdges() []string {
 	}
 	if m.clearedzones {
 		edges = append(edges, room.EdgeZones)
+	}
+	if m.clearedchildren {
+		edges = append(edges, room.EdgeChildren)
+	}
+	if m.clearedparent {
+		edges = append(edges, room.EdgeParent)
 	}
 	return edges
 }
@@ -38643,6 +38845,10 @@ func (m *RoomMutation) EdgeCleared(name string) bool {
 		return m.clearedequipment
 	case room.EdgeZones:
 		return m.clearedzones
+	case room.EdgeChildren:
+		return m.clearedchildren
+	case room.EdgeParent:
+		return m.clearedparent
 	}
 	return false
 }
@@ -38651,6 +38857,9 @@ func (m *RoomMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *RoomMutation) ClearEdge(name string) error {
 	switch name {
+	case room.EdgeParent:
+		m.ClearParent()
+		return nil
 	}
 	return fmt.Errorf("unknown Room unique edge %s", name)
 }
@@ -38667,6 +38876,12 @@ func (m *RoomMutation) ResetEdge(name string) error {
 		return nil
 	case room.EdgeZones:
 		m.ResetZones()
+		return nil
+	case room.EdgeChildren:
+		m.ResetChildren()
+		return nil
+	case room.EdgeParent:
+		m.ResetParent()
 		return nil
 	}
 	return fmt.Errorf("unknown Room edge %s", name)
@@ -47731,29 +47946,32 @@ func (m *WorldMutation) ResetEdge(name string) error {
 // ZoneMutation represents an operation that mutates the Zone nodes in the graph.
 type ZoneMutation struct {
 	config
-	op              Op
-	typ             string
-	id              *string
-	world_id        *string
-	name            *string
-	description     *string
-	min_level       *int
-	addmin_level    *int
-	color           *string
-	room_ids        *[]int
-	appendroom_ids  []int
-	clearedFields   map[string]struct{}
-	parent          *string
-	clearedparent   bool
-	children        map[string]struct{}
-	removedchildren map[string]struct{}
-	clearedchildren bool
-	rooms           map[int]struct{}
-	removedrooms    map[int]struct{}
-	clearedrooms    bool
-	done            bool
-	oldValue        func(context.Context) (*Zone, error)
-	predicates      []predicate.Zone
+	op                  Op
+	typ                 string
+	id                  *string
+	world_id            *string
+	name                *string
+	description         *string
+	min_level           *int
+	addmin_level        *int
+	color               *string
+	room_ids            *[]int
+	appendroom_ids      []int
+	combat_policy       *string
+	required_faction    *int
+	addrequired_faction *int
+	clearedFields       map[string]struct{}
+	parent              *string
+	clearedparent       bool
+	children            map[string]struct{}
+	removedchildren     map[string]struct{}
+	clearedchildren     bool
+	rooms               map[int]struct{}
+	removedrooms        map[int]struct{}
+	clearedrooms        bool
+	done                bool
+	oldValue            func(context.Context) (*Zone, error)
+	predicates          []predicate.Zone
 }
 
 var _ ent.Mutation = (*ZoneMutation)(nil)
@@ -48200,6 +48418,112 @@ func (m *ZoneMutation) ResetRoomIds() {
 	delete(m.clearedFields, zone.FieldRoomIds)
 }
 
+// SetCombatPolicy sets the "combat_policy" field.
+func (m *ZoneMutation) SetCombatPolicy(s string) {
+	m.combat_policy = &s
+}
+
+// CombatPolicy returns the value of the "combat_policy" field in the mutation.
+func (m *ZoneMutation) CombatPolicy() (r string, exists bool) {
+	v := m.combat_policy
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCombatPolicy returns the old "combat_policy" field's value of the Zone entity.
+// If the Zone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ZoneMutation) OldCombatPolicy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCombatPolicy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCombatPolicy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCombatPolicy: %w", err)
+	}
+	return oldValue.CombatPolicy, nil
+}
+
+// ResetCombatPolicy resets all changes to the "combat_policy" field.
+func (m *ZoneMutation) ResetCombatPolicy() {
+	m.combat_policy = nil
+}
+
+// SetRequiredFaction sets the "required_faction" field.
+func (m *ZoneMutation) SetRequiredFaction(i int) {
+	m.required_faction = &i
+	m.addrequired_faction = nil
+}
+
+// RequiredFaction returns the value of the "required_faction" field in the mutation.
+func (m *ZoneMutation) RequiredFaction() (r int, exists bool) {
+	v := m.required_faction
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequiredFaction returns the old "required_faction" field's value of the Zone entity.
+// If the Zone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ZoneMutation) OldRequiredFaction(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequiredFaction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequiredFaction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequiredFaction: %w", err)
+	}
+	return oldValue.RequiredFaction, nil
+}
+
+// AddRequiredFaction adds i to the "required_faction" field.
+func (m *ZoneMutation) AddRequiredFaction(i int) {
+	if m.addrequired_faction != nil {
+		*m.addrequired_faction += i
+	} else {
+		m.addrequired_faction = &i
+	}
+}
+
+// AddedRequiredFaction returns the value that was added to the "required_faction" field in this mutation.
+func (m *ZoneMutation) AddedRequiredFaction() (r int, exists bool) {
+	v := m.addrequired_faction
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRequiredFaction clears the value of the "required_faction" field.
+func (m *ZoneMutation) ClearRequiredFaction() {
+	m.required_faction = nil
+	m.addrequired_faction = nil
+	m.clearedFields[zone.FieldRequiredFaction] = struct{}{}
+}
+
+// RequiredFactionCleared returns if the "required_faction" field was cleared in this mutation.
+func (m *ZoneMutation) RequiredFactionCleared() bool {
+	_, ok := m.clearedFields[zone.FieldRequiredFaction]
+	return ok
+}
+
+// ResetRequiredFaction resets all changes to the "required_faction" field.
+func (m *ZoneMutation) ResetRequiredFaction() {
+	m.required_faction = nil
+	m.addrequired_faction = nil
+	delete(m.clearedFields, zone.FieldRequiredFaction)
+}
+
 // SetParentID sets the "parent" edge to the Zone entity by id.
 func (m *ZoneMutation) SetParentID(id string) {
 	m.parent = &id
@@ -48382,7 +48706,7 @@ func (m *ZoneMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ZoneMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
 	if m.world_id != nil {
 		fields = append(fields, zone.FieldWorldID)
 	}
@@ -48403,6 +48727,12 @@ func (m *ZoneMutation) Fields() []string {
 	}
 	if m.room_ids != nil {
 		fields = append(fields, zone.FieldRoomIds)
+	}
+	if m.combat_policy != nil {
+		fields = append(fields, zone.FieldCombatPolicy)
+	}
+	if m.required_faction != nil {
+		fields = append(fields, zone.FieldRequiredFaction)
 	}
 	return fields
 }
@@ -48426,6 +48756,10 @@ func (m *ZoneMutation) Field(name string) (ent.Value, bool) {
 		return m.Color()
 	case zone.FieldRoomIds:
 		return m.RoomIds()
+	case zone.FieldCombatPolicy:
+		return m.CombatPolicy()
+	case zone.FieldRequiredFaction:
+		return m.RequiredFaction()
 	}
 	return nil, false
 }
@@ -48449,6 +48783,10 @@ func (m *ZoneMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldColor(ctx)
 	case zone.FieldRoomIds:
 		return m.OldRoomIds(ctx)
+	case zone.FieldCombatPolicy:
+		return m.OldCombatPolicy(ctx)
+	case zone.FieldRequiredFaction:
+		return m.OldRequiredFaction(ctx)
 	}
 	return nil, fmt.Errorf("unknown Zone field %s", name)
 }
@@ -48507,6 +48845,20 @@ func (m *ZoneMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRoomIds(v)
 		return nil
+	case zone.FieldCombatPolicy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCombatPolicy(v)
+		return nil
+	case zone.FieldRequiredFaction:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequiredFaction(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Zone field %s", name)
 }
@@ -48518,6 +48870,9 @@ func (m *ZoneMutation) AddedFields() []string {
 	if m.addmin_level != nil {
 		fields = append(fields, zone.FieldMinLevel)
 	}
+	if m.addrequired_faction != nil {
+		fields = append(fields, zone.FieldRequiredFaction)
+	}
 	return fields
 }
 
@@ -48528,6 +48883,8 @@ func (m *ZoneMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case zone.FieldMinLevel:
 		return m.AddedMinLevel()
+	case zone.FieldRequiredFaction:
+		return m.AddedRequiredFaction()
 	}
 	return nil, false
 }
@@ -48543,6 +48900,13 @@ func (m *ZoneMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMinLevel(v)
+		return nil
+	case zone.FieldRequiredFaction:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequiredFaction(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Zone numeric field %s", name)
@@ -48563,6 +48927,9 @@ func (m *ZoneMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(zone.FieldRoomIds) {
 		fields = append(fields, zone.FieldRoomIds)
+	}
+	if m.FieldCleared(zone.FieldRequiredFaction) {
+		fields = append(fields, zone.FieldRequiredFaction)
 	}
 	return fields
 }
@@ -48589,6 +48956,9 @@ func (m *ZoneMutation) ClearField(name string) error {
 		return nil
 	case zone.FieldRoomIds:
 		m.ClearRoomIds()
+		return nil
+	case zone.FieldRequiredFaction:
+		m.ClearRequiredFaction()
 		return nil
 	}
 	return fmt.Errorf("unknown Zone nullable field %s", name)
@@ -48618,6 +48988,12 @@ func (m *ZoneMutation) ResetField(name string) error {
 		return nil
 	case zone.FieldRoomIds:
 		m.ResetRoomIds()
+		return nil
+	case zone.FieldCombatPolicy:
+		m.ResetCombatPolicy()
+		return nil
+	case zone.FieldRequiredFaction:
+		m.ResetRequiredFaction()
 		return nil
 	}
 	return fmt.Errorf("unknown Zone field %s", name)

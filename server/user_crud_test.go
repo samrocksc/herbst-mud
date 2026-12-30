@@ -19,6 +19,7 @@ func uniqueUserEmail(prefix string) string {
 	return prefix + "_" + strconv.FormatInt(time.Now().UnixNano(), 10) + "@example.com"
 }
 
+// TestUserCRUD is part of the Herbst Mud implementation.
 func TestUserCRUD(t *testing.T) {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)

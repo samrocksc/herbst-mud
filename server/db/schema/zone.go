@@ -33,6 +33,13 @@ func (Zone) Fields() []ent.Field {
 		field.Ints("room_ids").
 			Optional().
 			Comment("Explicit list of room IDs in this zone. Edge Zone.rooms is the joinable view; room_ids is the persistent membership list, including rooms that may have been removed (shown as 'ghost' / red chips in admin)."),
+		field.String("combat_policy").
+			Default("free").
+			Comment("Combat policy for this zone: free | no_combat | practice (ADR-0007)"),
+		field.Int("required_faction").
+			Optional().
+			Nillable().
+			Comment("Faction id required to enter this zone (nullable)"),
 	}
 }
 

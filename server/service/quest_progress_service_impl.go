@@ -12,11 +12,13 @@ import (
 )
 
 type questProgressService struct {
-	qpRepo  repository.QuestProgressRepo
-	qRepo   repository.QuestRepo
+	qpRepo   repository.QuestProgressRepo
+	qRepo    repository.QuestRepo
 	charRepo repository.CharacterRepo
 }
 
+// NewQuestProgressService returns a QuestProgressService backed by the
+// quest-progress, quest, and character repositories.
 func NewQuestProgressService(
 	qpRepo repository.QuestProgressRepo,
 	qRepo repository.QuestRepo,

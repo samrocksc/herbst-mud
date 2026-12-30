@@ -13,6 +13,7 @@ import (
 	"herbst-server/repository"
 )
 
+// ExamineDisplayConfig controls which sections of a character or NPC examine response are shown.
 type ExamineDisplayConfig struct {
 	ShowName        bool `json:"showName"`
 	ShowDescription bool `json:"showDescription"`
@@ -22,6 +23,8 @@ type ExamineDisplayConfig struct {
 	ShowUnequipped  bool `json:"showUnequipped"`
 }
 
+// EquipmentItem is a single equipment entry shown in the equipped or
+// unequipped lists of an examine response.
 type EquipmentItem struct {
 	ID          int    `json:"id"`
 	Name        string `json:"name"`
@@ -30,13 +33,15 @@ type EquipmentItem struct {
 	ItemType    string `json:"item_type,omitempty"`
 }
 
+// CharacterExamineResponse is the JSON body returned by the character and
+// NPC examine endpoints.
 type CharacterExamineResponse struct {
-	Name            string           `json:"name,omitempty"`
-	Description     string           `json:"description,omitempty"`
-	Race            string           `json:"race,omitempty"`
-	Level           int              `json:"level,omitempty"`
-	EquippedItems   []EquipmentItem  `json:"equipped_items,omitempty"`
-	UnequippedItems []EquipmentItem  `json:"unequipped_items,omitempty"`
+	Name            string          `json:"name,omitempty"`
+	Description     string          `json:"description,omitempty"`
+	Race            string          `json:"race,omitempty"`
+	Level           int             `json:"level,omitempty"`
+	EquippedItems   []EquipmentItem `json:"equipped_items,omitempty"`
+	UnequippedItems []EquipmentItem `json:"unequipped_items,omitempty"`
 }
 
 func parseBoolQuery(c *gin.Context, key string, defaultVal bool) bool {
@@ -48,6 +53,8 @@ func parseBoolQuery(c *gin.Context, key string, defaultVal bool) bool {
 	return defaultVal
 }
 
+// RegisterCharacterExamineRoutes mounts the character and NPC instance examine
+// endpoints on the given router group.
 func RegisterCharacterExamineRoutes(router *gin.RouterGroup, repos *repository.Container, client *db.Client) {
 	// Character examine endpoint
 	router.GET("/characters/:id/examine", func(c *gin.Context) {

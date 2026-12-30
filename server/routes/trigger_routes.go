@@ -46,15 +46,15 @@ type triggerView struct {
 
 // triggerInput is the request body for create and update.
 type triggerInput struct {
-	Name        string  `json:"name"`
-	WorldID     string  `json:"world_id"`
-	TriggerType string  `json:"trigger_type"`
-	TargetType  string  `json:"target_type"`
-	TargetID    int     `json:"target_id"`
-	RoomID      *int    `json:"room_id,omitempty"`
-	EquipmentID *int    `json:"equipment_id,omitempty"`
-	Condition   string  `json:"condition"`
-	Enabled     bool    `json:"enabled"`
+	Name        string `json:"name"`
+	WorldID     string `json:"world_id"`
+	TriggerType string `json:"trigger_type"`
+	TargetType  string `json:"target_type"`
+	TargetID    int    `json:"target_id"`
+	RoomID      *int   `json:"room_id,omitempty"`
+	EquipmentID *int   `json:"equipment_id,omitempty"`
+	Condition   string `json:"condition"`
+	Enabled     bool   `json:"enabled"`
 }
 
 func triggerToView(t *db.Trigger) triggerView {

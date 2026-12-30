@@ -21,11 +21,11 @@ type Manager struct {
 	mu sync.RWMutex
 
 	// Content registries
-	Skills  *SkillRegistry
-	NPCs    *NPCRegistry
-	Items   *ItemRegistry
-	Rooms   *RoomRegistry
-	Quests  *QuestRegistry
+	Skills *SkillRegistry
+	NPCs   *NPCRegistry
+	Items  *ItemRegistry
+	Rooms  *RoomRegistry
+	Quests *QuestRegistry
 }
 
 // NewManager creates a new content manager
@@ -287,6 +287,7 @@ type ValidationError struct {
 	Message string
 }
 
+// Error formats the validation failure as "[type] id.field: message".
 func (e ValidationError) Error() string {
 	return fmt.Sprintf("[%s] %s.%s: %s", e.Type, e.ID, e.Field, e.Message)
 }

@@ -11,30 +11,30 @@ import (
 
 // WorldManager manages multiple MUD worlds
 type WorldManager struct {
-	mu     sync.RWMutex
-	worlds map[string]*World
-	managers map[string]*Manager  // world_id -> content manager
+	mu           sync.RWMutex
+	worlds       map[string]*World
+	managers     map[string]*Manager // world_id -> content manager
 	defaultWorld string
 }
 
 // World represents a MUD world configuration
 type World struct {
-	ID             string            `json:"id"`
-	Name           string            `json:"name"`
-	Description    string            `json:"description"`
-	Status         string            `json:"status"` // active, development, maintenance
-	ContentPath    string            `json:"content_path"`
-	DatabasePrefix string            `json:"database_prefix"`
-	Features       []string          `json:"features"`
-	Settings       WorldSettings     `json:"settings"`
+	ID             string        `json:"id"`
+	Name           string        `json:"name"`
+	Description    string        `json:"description"`
+	Status         string        `json:"status"` // active, development, maintenance
+	ContentPath    string        `json:"content_path"`
+	DatabasePrefix string        `json:"database_prefix"`
+	Features       []string      `json:"features"`
+	Settings       WorldSettings `json:"settings"`
 }
 
 // WorldSettings contains world-specific game settings
 type WorldSettings struct {
-	PvPEnabled       bool    `json:"pvp_enabled"`
-	Permadeath       bool    `json:"permadeath"`
-	XPMultiplier     float64 `json:"xp_multiplier"`
-	GoldMultiplier   float64 `json:"gold_multiplier"`
+	PvPEnabled     bool    `json:"pvp_enabled"`
+	Permadeath     bool    `json:"permadeath"`
+	XPMultiplier   float64 `json:"xp_multiplier"`
+	GoldMultiplier float64 `json:"gold_multiplier"`
 }
 
 // WorldRegistry represents the worlds.yaml structure

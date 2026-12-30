@@ -9,7 +9,7 @@ import (
 
 type debugLogInput struct {
 	CharacterID int    `json:"character_id"`
-	RoomID     int    `json:"room_id,omitempty"`
+	RoomID      int    `json:"room_id,omitempty"`
 	Message     string `json:"message"`
 }
 

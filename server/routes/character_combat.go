@@ -1,18 +1,19 @@
 package routes
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"herbst-server/dblog"
 	"herbst-server/db"
+	"herbst-server/dblog"
 	"herbst-server/repository"
 	"herbst-server/service"
 )
 
 // applyDamage handles POST /characters/:id/damage.
-func applyDamage(svc *service.Container) gin.HandlerFunc {
+func applyDamage(svc *service.Container, repos *repository.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, ok := getIDParam(c)
 		if !ok {
@@ -35,6 +36,13 @@ func applyDamage(svc *service.Container) gin.HandlerFunc {
 			result, applyErr = svc.Combat.ApplyDamage(c.Request.Context(), 0, id, req.Damage)
 		}
 		if applyErr != nil {
+			// ADR-0007 §2: zone-policy refusals are conflicts, not missing rows,
+			// and their message names the zone for the client to render.
+			var zoneErr *service.CombatNotAllowedError
+			if errors.As(applyErr, &zoneErr) {
+				c.JSON(http.StatusConflict, gin.H{"error": applyErr.Error()})
+				return
+			}
 			c.JSON(http.StatusNotFound, gin.H{"error": applyErr.Error()})
 			return
 		}
@@ -48,6 +56,12 @@ func applyDamage(svc *service.Container) gin.HandlerFunc {
 		if result.Immortal {
 			resp["immortal"] = true
 			resp["message"] = result.Message
+		}
+		// TASK-008: push the killer's fresh state (gold is credited
+		// synchronously; XP is awarded asynchronously by the defeat event
+		// subscriber, which pushes its own player_state via the XP hook).
+		if result.Defeated && req.AttackerID > 0 {
+			SendPlayerStateToCharacter(repos, req.AttackerID)
 		}
 		slog.Info("damage applied", slog.String("service", "characters"), slog.Int("character_id", id), slog.Int("damage", req.Damage), slog.Int("attacker_id", req.AttackerID))
 		c.JSON(http.StatusOK, resp)
@@ -156,7 +170,7 @@ func getCombatStatus(svc *service.Container) gin.HandlerFunc {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Character not found"})
 			return
 		}
-		c.JSON(http.StatusOK, gin.H{"id": result.ID, "hp": result.HP, "maxHp": result.MaxHP, "isNPC": result.IsNPC})
+		c.JSON(http.StatusOK, gin.H{"id": result.ID, "hp": result.HP, "maxHp": result.MaxHP, "isNPC": result.IsNPC, "level": result.Level})
 	}
 }
 
@@ -286,7 +300,7 @@ func listAllNPCs(repos *repository.Container) gin.HandlerFunc {
 				"dexterity":     npc.Dexterity,
 				"intelligence":  npc.Intelligence,
 				"wisdom":        npc.Wisdom,
-			"charisma":      npc.Charisma,
+				"charisma":      npc.Charisma,
 			}
 		}
 		c.JSON(http.StatusOK, gin.H{"npcs": result, "count": len(result)})

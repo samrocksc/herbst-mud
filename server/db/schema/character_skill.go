@@ -11,6 +11,7 @@ type CharacterSkill struct {
 	ent.Schema
 }
 
+// Fields of the CharacterSkill entity.
 func (CharacterSkill) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("character_id").
@@ -26,6 +27,7 @@ func (CharacterSkill) Fields() []ent.Field {
 	}
 }
 
+// Edges of the CharacterSkill entity.
 func (CharacterSkill) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("character", Character.Type).

@@ -12,6 +12,7 @@ type Skill struct {
 	ent.Schema
 }
 
+// Fields of the Skill entity.
 func (Skill) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("world_id").
@@ -42,6 +43,7 @@ func (Skill) Fields() []ent.Field {
 	}
 }
 
+// Edges of the Skill entity.
 func (Skill) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("world", World.Type).
@@ -59,6 +61,7 @@ func (Skill) Edges() []ent.Edge {
 	}
 }
 
+// Indexes of the Skill entity.
 func (Skill) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("name", "world_id").Unique(),

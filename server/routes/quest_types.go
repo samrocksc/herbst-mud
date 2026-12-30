@@ -6,16 +6,16 @@ import (
 
 // questView is the JSON response shape for a Quest entity.
 type questView struct {
-	ID                   int                  `json:"id"`
-	Name                 string               `json:"name"`
-	WorldID              string               `json:"world_id"`
-	Description          string               `json:"description"`
-	PrerequisiteQuestIDs []string             `json:"prerequisite_quest_ids"`
+	ID                   int                   `json:"id"`
+	Name                 string                `json:"name"`
+	WorldID              string                `json:"world_id"`
+	Description          string                `json:"description"`
+	PrerequisiteQuestIDs []string              `json:"prerequisite_quest_ids"`
 	Objectives           []questObjectiveInput `json:"objectives"`
-	Rewards              questRewardsInput    `json:"rewards"`
-	RepeatMode           string               `json:"repeat_mode"`
-	CooldownHours        int                  `json:"cooldown_hours"`
-	IsActive             bool                 `json:"is_active"`
+	Rewards              questRewardsInput     `json:"rewards"`
+	RepeatMode           string                `json:"repeat_mode"`
+	CooldownHours        int                   `json:"cooldown_hours"`
+	IsActive             bool                  `json:"is_active"`
 }
 
 // questObjectiveInput mirrors schema.QuestObjective for JSON input/output.

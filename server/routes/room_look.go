@@ -12,6 +12,7 @@ import (
 	"herbst-server/dblog"
 	"herbst-server/service"
 )
+
 // roomClient holds both service container and raw DB client
 // for handlers still needing direct DB access during migration.
 type roomClient struct {

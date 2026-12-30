@@ -37,9 +37,9 @@ func getCharacterTags(repos *repository.Container) gin.HandlerFunc {
 		result := make([]gin.H, len(tags))
 		for i, t := range tags {
 			result[i] = gin.H{
-				"id":       t.ID,
-				"tag":      t.Tag,
-				"source":   t.Source,
+				"id":        t.ID,
+				"tag":       t.Tag,
+				"source":    t.Source,
 				"earned_at": t.EarnedAt,
 			}
 		}

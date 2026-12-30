@@ -49,16 +49,16 @@ func (s *npcService) CreateTemplate(ctx context.Context, input CreateNPCTemplate
 
 func (s *npcService) UpdateTemplate(ctx context.Context, id string, input UpdateNPCTemplateInput) (*db.NPCTemplate, error) {
 	updates := repository.NPCTemplateUpdates{
-		Name:             input.Name,
-		Description:      input.Description,
-		Disposition:      input.Disposition,
-		Level:            input.Level,
-		XPValue:          input.XPValue,
-		Skills:           input.Skills,
-		TradesWith:       input.TradesWith,
-		Greeting:         input.Greeting,
-		RespawnRooms:     input.RespawnRooms,
-		RespawnCooldown:  input.RespawnCooldown,
+		Name:            input.Name,
+		Description:     input.Description,
+		Disposition:     input.Disposition,
+		Level:           input.Level,
+		XPValue:         input.XPValue,
+		Skills:          input.Skills,
+		TradesWith:      input.TradesWith,
+		Greeting:        input.Greeting,
+		RespawnRooms:    input.RespawnRooms,
+		RespawnCooldown: input.RespawnCooldown,
 	}
 	return s.repo.Update(ctx, id, updates)
 }

@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"herbst-server/db"
 	"herbst-server/backup/types"
+	"herbst-server/db"
 	"herbst-server/db/npctemplate"
 	"herbst-server/db/race"
 )

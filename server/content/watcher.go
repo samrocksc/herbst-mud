@@ -118,7 +118,7 @@ func (cw *ContentWatcher) watchLoop() {
 func (cw *ContentWatcher) reloadFile(path string) error {
 	// Determine content type from path
 	contentType := cw.detectContentType(path)
-	
+
 	switch contentType {
 	case "skill":
 		return cw.reloadSkill(path)

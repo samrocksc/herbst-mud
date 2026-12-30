@@ -50,7 +50,7 @@ func setupTestRouter(client *db.Client) *gin.Engine {
 
 	// Other real route groups used by integration tests.
 	routes.RegisterEquipmentRoutes(router, repos, client)
-	routes.RegisterEquipmentEquipRoutes(router, repos)
+	routes.RegisterEquipmentEquipRoutes(router, services)
 	routes.RegisterShopRoutes(router, repos, services)
 	routes.RegisterAbilityRoutes(router, repos, client)
 	routes.RegisterEffectRoutes(router, repos, client)

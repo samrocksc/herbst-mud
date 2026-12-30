@@ -17,6 +17,7 @@ import (
 	"herbst-server/service"
 )
 
+// TestNPCRoomVisibility is part of the Herbst Mud implementation.
 func TestNPCRoomVisibility(t *testing.T) {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)
@@ -72,8 +73,8 @@ func TestNPCRoomVisibility(t *testing.T) {
 	var npcID int
 	t.Run("CreateNPCCharacter", func(t *testing.T) {
 		npcData := map[string]interface{}{
-			"name":         "Guard Bot",
-			"isNPC":        true,
+			"name":          "Guard Bot",
+			"isNPC":         true,
 			"currentRoomId": testRoomID,
 		}
 
@@ -153,11 +154,11 @@ func TestNPCRoomVisibility(t *testing.T) {
 	t.Run("QueryNPCsByFlag", func(t *testing.T) {
 		// This tests that we can distinguish NPCs from player characters
 		// The character schema already has isNPC field, so this is a structural test
-		
+
 		// Create a player character for comparison
 		playerData := map[string]interface{}{
-			"name":         "TestPlayer",
-			"isNPC":        false,
+			"name":          "TestPlayer",
+			"isNPC":         false,
 			"currentRoomId": testRoomID,
 		}
 
@@ -199,7 +200,7 @@ func TestNPCRoomVisibility(t *testing.T) {
 		}
 
 		t.Logf("Found %d NPCs and %d players", npcCount, playerCount)
-		
+
 		// Verify we have at least our test NPC
 		if npcCount == 0 {
 			t.Error("Should have at least one NPC (Guard Bot)")
@@ -209,17 +210,17 @@ func TestNPCRoomVisibility(t *testing.T) {
 	// Cleanup
 	t.Cleanup(func() {
 		ctx := context.Background()
-		
+
 		// Delete NPC
 		if npcID > 0 {
 			client.Character.DeleteOneID(npcID).Exec(ctx)
 		}
-		
+
 		// Delete test room
 		if testRoomID > 0 {
 			client.Room.DeleteOneID(testRoomID).Exec(ctx)
 		}
-		
+
 		// Delete any test player characters
 		chars, _ := client.Character.Query().Where(
 			dbcharacter.NameIn("Guard Bot", "TestPlayer"),

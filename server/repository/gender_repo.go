@@ -11,6 +11,7 @@ type entGenderRepo struct {
 	client *db.Client
 }
 
+// NewEntGenderRepo returns an ent-backed implementation of the GenderRepo interface.
 func NewEntGenderRepo(client *db.Client) GenderRepo {
 	return &entGenderRepo{client: client}
 }

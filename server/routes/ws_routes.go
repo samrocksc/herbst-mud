@@ -15,11 +15,14 @@ import (
 	"github.com/gorilla/websocket"
 	"herbst-server/db"
 	"herbst-server/db/character"
+	"herbst-server/db/characterfaction"
 	"herbst-server/db/characterskill"
 	"herbst-server/db/skill"
 	"herbst-server/dblog"
+	"herbst-server/events"
 	"herbst-server/middleware"
 	"herbst-server/repository"
+	"herbst-server/service"
 )
 
 // ─── Message protocol ─────────────────────────────────────────────────────────
@@ -33,24 +36,46 @@ type ClientMessage struct {
 
 // ServerMessage is sent to the WebSocket client.
 type ServerMessage struct {
-	Type      string      `json:"type"`           // "output" | "system" | "error" | "ping" | "screen" | "vitals"
-	Text      string      `json:"text"`           // human-readable content
-	Data      interface{} `json:"data,omitempty"` // structured data (e.g. screen payload)
-	Timestamp int64       `json:"timestamp"`      // Unix ms
+	Type      string      `json:"type"`
+	Kind      string      `json:"kind,omitempty"`
+	Tone      string      `json:"tone,omitempty"`
+	Room      int         `json:"room,omitempty"`
+	Text      string      `json:"text"`
+	Data      interface{} `json:"data,omitempty"`
+	Timestamp int64       `json:"timestamp"`
 }
 
+// WebSocket message kinds sent by the server over the /ws connection.
 const (
-	MsgOutput    = "output"
-	MsgSystem    = "system"
-	MsgError     = "error"
-	MsgPing      = "ping"
-	MsgScreen    = "screen"
-	MsgVitals    = "vitals"
-	MsgNotify    = "notification"  // Notification events (quest completed, etc.)
+	MsgRefusal     = "refusal"
+	MsgOutput      = "output"
+	MsgSystem      = "system"
+	MsgError       = "error"
+	MsgPing        = "ping"
+	MsgScreen      = "screen"
+	MsgVitals      = "vitals"
+	MsgNotify      = "notification" // Notification events (quest completed, etc.)
+	MsgPlayerState = "player_state" // Header-synced gold/XP/vitals (TASK-008)
 )
 
 // VitalsPayload represents character vitality stats
 type VitalsPayload struct {
+	HP         int `json:"hp"`
+	MaxHP      int `json:"max_hp"`
+	Stamina    int `json:"stamina"`
+	MaxStamina int `json:"max_stamina"`
+	Mana       int `json:"mana"`
+	MaxMana    int `json:"max_mana"`
+}
+
+// PlayerStatePayload carries the player-facing scalars (gold/XP/level plus
+// vitals) pushed to the client whenever server-side changes affect the
+// header. TASK-008: fixes "kill shows gold but header stays 0" by mirroring
+// the tryShop ws payload pattern.
+type PlayerStatePayload struct {
+	Gold       int `json:"gold"`
+	XP         int `json:"xp"`
+	Level      int `json:"level"`
 	HP         int `json:"hp"`
 	MaxHP      int `json:"max_hp"`
 	Stamina    int `json:"stamina"`
@@ -136,6 +161,50 @@ func sendVitals(wsc *WSConn, payload VitalsPayload) {
 		Data:      payload,
 		Timestamp: time.Now().UnixMilli(),
 	})
+}
+
+func sendPlayerState(wsc *WSConn, payload PlayerStatePayload) {
+	wsc.send(ServerMessage{
+		Type:      MsgPlayerState,
+		Text:      "player_state",
+		Data:      payload,
+		Timestamp: time.Now().UnixMilli(),
+	})
+}
+
+// playerStateFrom builds the player_state payload for a character row.
+// TASK-008.
+func playerStateFrom(ch *db.Character) PlayerStatePayload {
+	return PlayerStatePayload{
+		Gold:       ch.GoldCredits,
+		XP:         ch.Xp,
+		Level:      ch.Level,
+		HP:         ch.Hitpoints,
+		MaxHP:      ch.MaxHitpoints,
+		Stamina:    ch.Stamina,
+		MaxStamina: ch.MaxStamina,
+		Mana:       ch.Mana,
+		MaxMana:    ch.MaxMana,
+	}
+}
+
+// SendPlayerStateToCharacter pushes the latest gold/XP/vitals for a character
+// to its active WebSocket connection (TASK-008; same pattern as tryShop).
+// No-op when the character is not connected.
+func SendPlayerStateToCharacter(repos *repository.Container, characterID int) {
+	ch, err := repos.Character.Get(context.Background(), characterID)
+	if err != nil {
+		dblog.Error("player_state: failed to get character", err, slog.Int("character_id", characterID))
+		return
+	}
+	connMu.RLock()
+	defer connMu.RUnlock()
+	for _, wsc := range connections {
+		if wsc.CharacterID == characterID {
+			sendPlayerState(wsc, playerStateFrom(ch))
+			return
+		}
+	}
 }
 
 // sendNotification sends a notification message to the WebSocket client
@@ -260,6 +329,12 @@ func buildRoomScreen(ctx context.Context, roomID int, worldID string, repos *rep
 
 // RegisterWSRoutes registers the WebSocket upgrade endpoint.
 func RegisterWSRoutes(router *gin.Engine, repos *repository.Container, client *db.Client) {
+	// TASK-008: kill XP is awarded asynchronously by the defeat event
+	// subscriber; this hook pushes fresh player state to the connected
+	// player right after that award so the header (GOLD/XP/vitals) syncs.
+	events.XPChangedHook = func(characterID, _, _ int) {
+		SendPlayerStateToCharacter(repos, characterID)
+	}
 	router.GET("/ws", wsHandler(repos, client))
 }
 
@@ -370,6 +445,10 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 			})
 		}
 
+		// TASK-008: push current gold/XP/vitals up front so the client
+		// header never starts desynced from the DB.
+		SendPlayerStateToCharacter(repos, charID)
+
 		// Start goroutines
 		go wsc.writePump()
 		wsc.readPump(repos, client)
@@ -405,7 +484,7 @@ func (wsc *WSConn) readPump(repos *repository.Container, client *db.Client) {
 			wsc.send(ServerMessage{Type: MsgPing, Text: "pong", Timestamp: time.Now().UnixMilli()})
 
 		case "command":
-			response := handleCommand(msg.Payload, wsc, repos, client)
+			response := handleChatCommand(msg.Payload, wsc, repos, client)
 			wsc.send(ServerMessage{Type: MsgOutput, Text: response, Timestamp: time.Now().UnixMilli()})
 
 		default:
@@ -675,8 +754,8 @@ func tryDrop(targetName string, wsc *WSConn, repos *repository.Container) string
 	// Move item from inventory to room
 	isEquipped := false
 	_, err = repos.Equipment.Update(ctx, targetItem.ID, repository.EquipmentUpdates{
-		RoomID:    &char.CurrentRoomId,
-		OwnerID:   nil, // clears ownership
+		RoomID:     &char.CurrentRoomId,
+		OwnerID:    nil, // clears ownership
 		IsEquipped: &isEquipped,
 	})
 	if err != nil {
@@ -696,6 +775,131 @@ func tryDrop(targetName string, wsc *WSConn, repos *repository.Container) string
 }
 
 // ─── Command handler ──────────────────────────────────────────────────────────
+
+// maxStackedCommands caps how many ';'-separated commands one chat message
+// may contain (TASK-010).
+const maxStackedCommands = 10
+
+// splitCommandStack splits a raw chat command on ';' into trimmed, non-empty
+// segments (TASK-010). Stray or trailing semicolons ("e;e;n;") yield no
+// empty entries — they are skipped.
+func splitCommandStack(raw string) []string {
+	parts := strings.Split(raw, ";")
+	segments := make([]string, 0, len(parts))
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part != "" {
+			segments = append(segments, part)
+		}
+	}
+	return segments
+}
+
+// handleChatCommand is the entry point for every incoming chat command
+// (TASK-010). A single command is delegated to handleCommand unchanged; a
+// ';'-separated stack is executed sequentially with per-segment result
+// lines; over the cap, the whole line is rejected before anything runs.
+func handleChatCommand(raw string, wsc *WSConn, repos *repository.Container, client *db.Client) string {
+	if strings.TrimSpace(raw) == "" {
+		return handleCommand("", wsc, repos, client)
+	}
+	segments := splitCommandStack(raw)
+	if len(segments) == 0 {
+		return handleCommand("", wsc, repos, client)
+	}
+	if len(segments) == 1 {
+		return handleCommand(segments[0], wsc, repos, client)
+	}
+	if len(segments) > maxStackedCommands {
+		return fmt.Sprintf("Too many commands in one line (max %d). Send the rest as separate messages.", maxStackedCommands)
+	}
+	return handleStackedCommand(segments, wsc, repos, client)
+}
+
+// handleStackedCommand runs a ';'-separated command stack in order and
+// returns one aggregated multi-line reply (TASK-010). Each segment logs its
+// result on its own line so the player can trace the path; the chain stops
+// at the first hard failure and names the failing segment. Soft output
+// (look results, flavor lines, dialog screens) never stops the chain.
+func handleStackedCommand(segments []string, wsc *WSConn, repos *repository.Container, client *db.Client) string {
+	total := len(segments)
+	lines := make([]string, 0, total+1)
+	for i, segment := range segments {
+		resp := strings.TrimSpace(handleCommand(segment, wsc, repos, client))
+		if resp == "" {
+			// tryTalk/handleDialogChoice return "" after pushing a
+			// conversation screen to the client.
+			resp = "(dialog opened)"
+		}
+		lines = append(lines, fmt.Sprintf("[%d/%d] %s: %s", i+1, total, segment, resp))
+		if isHardCommandFailure(resp) {
+			lines = append(lines, fmt.Sprintf("Chain stopped at segment %d of %d: %q.", i+1, total, segment))
+			break
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+// chatFailurePrefixes are server-owned response markers for hard failures.
+// They classify only text produced by the ws command handlers — never
+// player-supplied input — so a room or item name cannot forge a stop.
+var chatFailurePrefixes = []string{
+	// movement / character lookups (tryMove, tryShop)
+	"You can't go that way.",
+	"Something prevents you from moving.",
+	"You can't figure out where you are.",
+	"Cannot find your character.",
+	// missing targets (examine, take, drop, talk, attack, shop)
+	"You don't see ",
+	"You don't have any ",
+	"There is no ",
+	// unknown commands and usage prompts
+	`You typed: "`,
+	"Invalid dialog command.",
+	"Attack whom?",
+	"Examine what?",
+	"Shop with whom?",
+	// per-handler character-load errors
+	"You try to ",
+	// inventory items
+	"You can't take the ",
+	"You can't drop the ",
+	"Failed to ",
+	"You look for items, but",
+	"You check your inventory, but it's empty.",
+	// attack
+	"You swing at empty air",
+	"You swing your weapon, but",
+	"You cannot attack",
+	// shop lookup errors
+	"Something went wrong with",
+}
+
+// chatFailureContains marks hard failures whose subject (an NPC or item
+// name) precedes the marker, so prefix matching cannot see them.
+var chatFailureContains = []string{
+	" is friendly.",                   // attack on a non-hostile NPC refused
+	" is currently closed.",           // shop closed
+	" doesn't have anything to sell.", // vendor without stock list
+	" doesn't have a shop set up.",    // vendor without shop template
+	" is too heavy for you to lift",   // take exceeds strength
+}
+
+// isHardCommandFailure reports whether a command reply should stop a stacked
+// command chain (TASK-010).
+func isHardCommandFailure(resp string) bool {
+	for _, prefix := range chatFailurePrefixes {
+		if strings.HasPrefix(resp, prefix) {
+			return true
+		}
+	}
+	for _, marker := range chatFailureContains {
+		if strings.Contains(resp, marker) {
+			return true
+		}
+	}
+	return false
+}
 
 func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client *db.Client) string {
 	if cmd == "" {
@@ -823,6 +1027,11 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 		return handleDialogChoice(parts[1], parts[2], choiceStr, wsc, repos, client)
 	}
 
+	// bare attack/fight: explain usage instead of the generic stub
+	if cmd == "attack" || cmd == "fight" {
+		return "Attack whom? (attack <npc_name> — or click a hostile target)"
+	}
+
 	// attack <target> and fight <target>
 	if strings.HasPrefix(cmd, "attack ") {
 		target := strings.TrimPrefix(cmd, "attack ")
@@ -880,6 +1089,12 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 		}
 		return "You look around."
 
+	case "attack", "fight":
+		return "Attack whom? (attack <npc_name> — or click a hostile target)"
+
+	case "examine":
+		return "Examine what? (examine <target>)"
+
 	case "take", "get":
 		target := strings.TrimPrefix(cmd, "take ")
 		if target == cmd {
@@ -933,7 +1148,33 @@ func tryMove(dir string, wsc *WSConn, repos *repository.Container, client *db.Cl
 		return "You can't go that way."
 	}
 
-	// Move the character
+	// Resolve zones of the DESTINATION room; block move if they require a faction not held.
+	// (T-014 defect fix: code originally checked the CURRENT room's zones — that gates
+	// LEAVING, never entering. The gate must evaluate the room being moved INTO.)
+	if dest, derr := repos.Room.Get(ctx, targetID); derr == nil && len(dest.ZoneIds) > 0 && !char.IsAdmin {
+		for _, zid := range dest.ZoneIds {
+			z, err := repos.Zone.Get(ctx, zid)
+			if err != nil || z == nil || z.RequiredFaction == nil || *z.RequiredFaction == 0 {
+				continue
+			}
+			allowed := false
+			memberships, err := client.CharacterFaction.Query().
+				Where(characterfaction.HasCharacterWith(character.ID(char.ID))).
+				WithFaction().All(ctx)
+			if err == nil {
+				for _, m := range memberships {
+					if m.Edges.Faction != nil && m.Edges.Faction.ID == *z.RequiredFaction {
+						allowed = true
+					}
+				}
+			}
+			if !allowed {
+				wsc.send(ServerMessage{Type: MsgRefusal, Kind: "refusal", Text: "You are not allowed in this area", Tone: "negative", Room: targetID, Timestamp: time.Now().UnixMilli()})
+				return ""
+			}
+		}
+	}
+	// Move the character (only reached when the zone gate above passed).
 	_, err = repos.Character.Update(ctx, char.ID, repository.CharacterUpdates{
 		CurrentRoomID: &targetID,
 	})
@@ -1033,6 +1274,13 @@ func tryAttack(targetName string, wsc *WSConn, repos *repository.Container, clie
 	if err != nil {
 		dblog.Error("tryAttack: failed to get character", err, slog.Int("character_id", wsc.CharacterID))
 		return "You try to attack, but something is wrong with your character."
+	}
+
+	// ADR-0007 §2: no_combat zones refuse hostile actions at every combat
+	// entry point — the ws attack/fight chat path included. The client only
+	// renders what the server sends.
+	if policy, zoneName, gateErr := service.CombatAllowedHere(ctx, repos.Room, repos.Zone, char); gateErr == nil && policy == service.CombatPolicyNoCombat {
+		return service.CombatZoneRefusalMessage(zoneName)
 	}
 
 	// Find NPC by name in current room

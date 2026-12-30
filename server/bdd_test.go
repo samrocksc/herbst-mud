@@ -8,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// TestBDD is part of the Herbst Mud implementation.
 func TestBDD(t *testing.T) {
 	t.Run("Healthz_endpoint_returns_expected_status_code", func(t *testing.T) {
 		// Set Gin to test mode

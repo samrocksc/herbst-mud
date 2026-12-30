@@ -11,7 +11,6 @@ import (
 	"herbst-server/service"
 )
 
-
 // getConstitutionModifier calculates HP regen from CON (matching client logic)
 func getConstitutionModifier(constitution int) int {
 	if constitution <= 0 {

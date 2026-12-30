@@ -22,12 +22,12 @@ import (
 // Patterns:
 //   - static:      never moves (skipped)
 //   - wander:      pick a random exit from the current room, with 10% chance
-//                  of leaving the zone if a zone restriction is set
+//     of leaving the zone if a zone restriction is set
 //   - patrol:      round-robin through the current room's exits in insertion
-//                  order; revisits the same room every N ticks
+//     order; revisits the same room every N ticks
 //   - return_home: if the NPC's current room is in its home (respawn_rooms)
-//                  list, no-op; otherwise pick the exit that brings it closest
-//                  (shortest BFS depth) to any home room
+//     list, no-op; otherwise pick the exit that brings it closest
+//     (shortest BFS depth) to any home room
 type RoamingService struct {
 	client   *db.Client
 	logger   *slog.Logger
@@ -348,5 +348,3 @@ func exitKeyFor(exits map[string]int, dest int) string {
 	}
 	return ""
 }
-
-

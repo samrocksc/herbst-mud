@@ -6,8 +6,8 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"herbst-server/dblog"
 	"herbst-server/db"
+	"herbst-server/dblog"
 	"herbst-server/repository"
 )
 

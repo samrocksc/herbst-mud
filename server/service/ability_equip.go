@@ -181,7 +181,7 @@ func (s *abilityService) SwapClasslessSkills(ctx context.Context, charID int, sl
 // FormatAbilitySlot formats a character ability with its details for API responses.
 func FormatAbilitySlot(ca *db.CharacterAbility) map[string]interface{} {
 	entry := map[string]interface{}{
-		"slot":       ca.Slot,
+		"slot": ca.Slot,
 	}
 	if ca.Edges.Ability != nil {
 		ab := ca.Edges.Ability

@@ -21,27 +21,27 @@ func NewItemRegistry() *ItemRegistry {
 
 // ItemDef represents an item definition
 type ItemDef struct {
-	ID                string            `json:"id"`
-	Name              string            `json:"name"`
-	Description       string            `json:"description"`
-	Type              string            `json:"type"`
-	Slot              string            `json:"slot"`
-	LevelRequirement  int               `json:"level_requirement"`
-	ClassRequirement  []string          `json:"class_requirement,omitempty"`
-	StatRequirements  StatReqDef        `json:"stat_requirements,omitempty"`
-	Damage            *DamageDef        `json:"damage,omitempty"`
-	Armor             int               `json:"armor,omitempty"`
-	Stats             StatBonusDef      `json:"stats,omitempty"`
-	Effects           []ItemEffectDef   `json:"effects,omitempty"`
-	Uses              int               `json:"uses"`
-	Stackable         bool              `json:"stackable"`
-	MaxStack          int               `json:"max_stack"`
-	Weight            float64           `json:"weight"`
-	Value             ValueDef          `json:"value"`
-	Rarity            string            `json:"rarity"`
-	Durability        *DurabilityDef    `json:"durability,omitempty"`
-	Visual            VisualDef         `json:"visual"`
-	DropTable         *DropTableDef     `json:"drop_table,omitempty"`
+	ID               string          `json:"id"`
+	Name             string          `json:"name"`
+	Description      string          `json:"description"`
+	Type             string          `json:"type"`
+	Slot             string          `json:"slot"`
+	LevelRequirement int             `json:"level_requirement"`
+	ClassRequirement []string        `json:"class_requirement,omitempty"`
+	StatRequirements StatReqDef      `json:"stat_requirements,omitempty"`
+	Damage           *DamageDef      `json:"damage,omitempty"`
+	Armor            int             `json:"armor,omitempty"`
+	Stats            StatBonusDef    `json:"stats,omitempty"`
+	Effects          []ItemEffectDef `json:"effects,omitempty"`
+	Uses             int             `json:"uses"`
+	Stackable        bool            `json:"stackable"`
+	MaxStack         int             `json:"max_stack"`
+	Weight           float64         `json:"weight"`
+	Value            ValueDef        `json:"value"`
+	Rarity           string          `json:"rarity"`
+	Durability       *DurabilityDef  `json:"durability,omitempty"`
+	Visual           VisualDef       `json:"visual"`
+	DropTable        *DropTableDef   `json:"drop_table,omitempty"`
 }
 
 // StatReqDef represents stat requirements
@@ -72,8 +72,8 @@ type StatBonusDef struct {
 
 // ItemEffectDef represents item effect
 type ItemEffectDef struct {
-	Type   string         `json:"type"`
-	Effect EffectDataDef  `json:"effect"`
+	Type   string        `json:"type"`
+	Effect EffectDataDef `json:"effect"`
 }
 
 // EffectDataDef represents effect data

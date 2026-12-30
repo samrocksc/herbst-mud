@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"herbst-server/db"
-	"herbst-server/dblog"
-	"herbst-server/db/questprogress"
 	"herbst-server/db/character"
+	"herbst-server/db/questprogress"
+	"herbst-server/dblog"
 )
 
 // QuestTriggerSubscriber returns a subscriber that checks active quest progress against

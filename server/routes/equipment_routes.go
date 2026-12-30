@@ -36,7 +36,7 @@ func RegisterEquipmentRoutes(router *gin.Engine, repos *repository.Container, cl
 			Weight      int    `json:"weight"`
 			IsEquipped  bool   `json:"isEquipped"`
 			// Item system fields (GitHub #89)
-			IsImmovable bool `json:"isImmovable"`
+			IsImmovable bool   `json:"isImmovable"`
 			Color       string `json:"color"`
 			IsVisible   bool   `json:"isVisible"`
 			ItemType    string `json:"itemType"`
@@ -206,22 +206,22 @@ func RegisterEquipmentRoutes(router *gin.Engine, repos *repository.Container, cl
 
 		// Add reveal conditions to response
 		type EqWithReveal struct {
-			ID              int            `json:"id"`
-			Name            string         `json:"name"`
-			Description     string         `json:"description"`
-			Slot            string         `json:"slot"`
-			Level           int            `json:"level"`
-			Weight          int            `json:"weight"`
-			IsEquipped      bool           `json:"isEquipped"`
-			IsImmovable     bool           `json:"isImmovable"`
-			Color           string         `json:"color"`
-			IsVisible       bool           `json:"isVisible"`
-			ItemType        string         `json:"itemType"`
-			OwnerID             *int           `json:"ownerId"`
-			EquipmentTemplateID int            `json:"equipment_template_id"`
-			Healing             int            `json:"healing"`
-			Effect          string         `json:"effect"`
-			RevealCondition map[string]any `json:"revealCondition,omitempty"`
+			ID                    int            `json:"id"`
+			Name                  string         `json:"name"`
+			Description           string         `json:"description"`
+			Slot                  string         `json:"slot"`
+			Level                 int            `json:"level"`
+			Weight                int            `json:"weight"`
+			IsEquipped            bool           `json:"isEquipped"`
+			IsImmovable           bool           `json:"isImmovable"`
+			Color                 string         `json:"color"`
+			IsVisible             bool           `json:"isVisible"`
+			ItemType              string         `json:"itemType"`
+			OwnerID               *int           `json:"ownerId"`
+			EquipmentTemplateID   int            `json:"equipment_template_id"`
+			Healing               int            `json:"healing"`
+			Effect                string         `json:"effect"`
+			RevealCondition       map[string]any `json:"revealCondition,omitempty"`
 			ArmorRating           int            `json:"armor_rating"`
 			ArmorType             string         `json:"armor_type"`
 			Stats                 map[string]int `json:"stats,omitempty"`
@@ -240,31 +240,31 @@ func RegisterEquipmentRoutes(router *gin.Engine, repos *repository.Container, cl
 		revealMutex.RLock()
 		for i, item := range items {
 			result[i] = EqWithReveal{
-				ID:          item.ID,
-				Name:        item.Name,
-				Description: item.Description,
-				Slot:        item.Slot,
-				Level:       item.Level,
-				Weight:      item.Weight,
-				IsEquipped:  item.IsEquipped,
-				IsImmovable: item.IsImmovable,
-				Color:       item.Color,
-				IsVisible:   item.IsVisible,
+				ID:                  item.ID,
+				Name:                item.Name,
+				Description:         item.Description,
+				Slot:                item.Slot,
+				Level:               item.Level,
+				Weight:              item.Weight,
+				IsEquipped:          item.IsEquipped,
+				IsImmovable:         item.IsImmovable,
+				Color:               item.Color,
+				IsVisible:           item.IsVisible,
 				ItemType:            item.ItemType,
 				OwnerID:             item.OwnerId,
 				EquipmentTemplateID: item.EquipmentTemplateID,
 				Healing:             item.Healing,
-				Effect:      item.Effect,
-				ArmorRating:           item.ArmorRating,
-				ArmorType:             item.ArmorType,
-				Stats:                 item.Stats,
-				DamageDiceCount:       item.DamageDiceCount,
-				DamageDiceSides:       item.DamageDiceSides,
-				DamageBonus:           item.DamageBonus,
-				DamageType:            item.DamageType,
-				WeaponType:            item.WeaponType,
-				IsTwoHanded:           item.IsTwoHanded,
-				Rarity:                item.Rarity,
+				Effect:              item.Effect,
+				ArmorRating:         item.ArmorRating,
+				ArmorType:           item.ArmorType,
+				Stats:               item.Stats,
+				DamageDiceCount:     item.DamageDiceCount,
+				DamageDiceSides:     item.DamageDiceSides,
+				DamageBonus:         item.DamageBonus,
+				DamageType:          item.DamageType,
+				WeaponType:          item.WeaponType,
+				IsTwoHanded:         item.IsTwoHanded,
+				Rarity:              item.Rarity,
 			}
 			if cond, ok := revealConditions[item.ID]; ok {
 				result[i].RevealCondition = cond
@@ -358,20 +358,20 @@ func RegisterEquipmentRoutes(router *gin.Engine, repos *repository.Container, cl
 
 		// Add reveal condition to response
 		type EqWithReveal struct {
-			ID              int            `json:"id"`
-			Name            string         `json:"name"`
-			Description     string         `json:"description"`
-			Slot            string         `json:"slot"`
-			Level           int            `json:"level"`
-			Weight          int            `json:"weight"`
-			IsEquipped      bool           `json:"isEquipped"`
-			IsImmovable     bool           `json:"isImmovable"`
-			Color           string         `json:"color"`
-			IsVisible       bool           `json:"isVisible"`
-			ItemType        string         `json:"itemType"`
-			OwnerID             *int           `json:"ownerId,omitempty"`
-			EquipmentTemplateID int            `json:"equipment_template_id"`
-			RevealCondition     map[string]any `json:"revealCondition,omitempty"`
+			ID                    int            `json:"id"`
+			Name                  string         `json:"name"`
+			Description           string         `json:"description"`
+			Slot                  string         `json:"slot"`
+			Level                 int            `json:"level"`
+			Weight                int            `json:"weight"`
+			IsEquipped            bool           `json:"isEquipped"`
+			IsImmovable           bool           `json:"isImmovable"`
+			Color                 string         `json:"color"`
+			IsVisible             bool           `json:"isVisible"`
+			ItemType              string         `json:"itemType"`
+			OwnerID               *int           `json:"ownerId,omitempty"`
+			EquipmentTemplateID   int            `json:"equipment_template_id"`
+			RevealCondition       map[string]any `json:"revealCondition,omitempty"`
 			ArmorRating           int            `json:"armor_rating"`
 			ArmorType             string         `json:"armor_type"`
 			Stats                 map[string]int `json:"stats,omitempty"`
@@ -387,19 +387,19 @@ func RegisterEquipmentRoutes(router *gin.Engine, repos *repository.Container, cl
 		}
 
 		result := EqWithReveal{
-			ID:          eq.ID,
-			Name:        eq.Name,
-			Description: eq.Description,
-			Slot:        eq.Slot,
-			Level:       eq.Level,
-			Weight:      eq.Weight,
-			IsEquipped:  eq.IsEquipped,
-			IsImmovable: eq.IsImmovable,
-			Color:       eq.Color,
-			IsVisible:   eq.IsVisible,
-			ItemType:            eq.ItemType,
-			OwnerID:             eq.OwnerId,
-			EquipmentTemplateID: eq.EquipmentTemplateID,
+			ID:                    eq.ID,
+			Name:                  eq.Name,
+			Description:           eq.Description,
+			Slot:                  eq.Slot,
+			Level:                 eq.Level,
+			Weight:                eq.Weight,
+			IsEquipped:            eq.IsEquipped,
+			IsImmovable:           eq.IsImmovable,
+			Color:                 eq.Color,
+			IsVisible:             eq.IsVisible,
+			ItemType:              eq.ItemType,
+			OwnerID:               eq.OwnerId,
+			EquipmentTemplateID:   eq.EquipmentTemplateID,
 			ArmorRating:           eq.ArmorRating,
 			ArmorType:             eq.ArmorType,
 			Stats:                 eq.Stats,
@@ -445,24 +445,24 @@ func RegisterEquipmentRoutes(router *gin.Engine, repos *repository.Container, cl
 			IsVisible       *bool          `json:"isVisible"`
 			ItemType        string         `json:"itemType"`
 			RoomID          *int           `json:"roomId"`
-				ClearRoom       bool    `json:"clearRoom,omitempty"`
+			ClearRoom       bool           `json:"clearRoom,omitempty"`
 			OwnerID         *int           `json:"ownerId"`
 			RevealCondition map[string]any `json:"revealCondition"`
 			// Corpse rotting (GitHub #22)
 			ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 			// Combat fields (EQUIP-002)
-			ArmorRating           *int            `json:"armor_rating"`
-			ArmorType             *string         `json:"armor_type"`
+			ArmorRating           *int           `json:"armor_rating"`
+			ArmorType             *string        `json:"armor_type"`
 			Stats                 map[string]int `json:"stats"`
-			Rarity                *string         `json:"rarity"`
-			SkillRequirement      *string         `json:"skill_requirement"`
-			SkillRequirementLevel *int            `json:"skill_requirement_level"`
-			DamageDiceCount       *int            `json:"damage_dice_count"`
-			DamageDiceSides       *int            `json:"damage_dice_sides"`
-			DamageBonus           *int            `json:"damage_bonus"`
-			DamageType            *string         `json:"damage_type"`
-			WeaponType            *string         `json:"weapon_type"`
-			IsTwoHanded           *bool           `json:"is_two_handed"`
+			Rarity                *string        `json:"rarity"`
+			SkillRequirement      *string        `json:"skill_requirement"`
+			SkillRequirementLevel *int           `json:"skill_requirement_level"`
+			DamageDiceCount       *int           `json:"damage_dice_count"`
+			DamageDiceSides       *int           `json:"damage_dice_sides"`
+			DamageBonus           *int           `json:"damage_bonus"`
+			DamageType            *string        `json:"damage_type"`
+			WeaponType            *string        `json:"weapon_type"`
+			IsTwoHanded           *bool          `json:"is_two_handed"`
 		}
 
 		if err := c.ShouldBindJSON(&req); err != nil {
@@ -641,16 +641,16 @@ func RegisterEquipmentRoutes(router *gin.Engine, repos *repository.Container, cl
 
 		// Return examine response
 		c.JSON(http.StatusOK, gin.H{
-			"id":              eq.ID,
-			"name":            eq.Name,
-			"description":     eq.Description,
-			"type":            eq.ItemType,
-			"is_immovable":    eq.IsImmovable,
-			"is_visible":      eq.IsVisible,
-			"color":           eq.Color,
-			"examine_level":   examineLevel,
-			"hidden_details":  hiddenDetails,
-			"examine_xp":      1, // Grant XP for examining
+			"id":             eq.ID,
+			"name":           eq.Name,
+			"description":    eq.Description,
+			"type":           eq.ItemType,
+			"is_immovable":   eq.IsImmovable,
+			"is_visible":     eq.IsVisible,
+			"color":          eq.Color,
+			"examine_level":  examineLevel,
+			"hidden_details": hiddenDetails,
+			"examine_xp":     1, // Grant XP for examining
 		})
 	})
 

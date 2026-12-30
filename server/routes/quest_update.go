@@ -1,7 +1,6 @@
 package routes
 
 import (
-
 	"net/http"
 	"strconv"
 
@@ -30,10 +29,10 @@ func updateQuest(svc *service.Container) gin.HandlerFunc {
 		updateInput := service.UpdateQuestInput{
 			Name:                 input.Name,
 			Description:          input.Description,
-				WorldID:              input.WorldID,
+			WorldID:              input.WorldID,
 			PrerequisiteQuestIDs: input.PrerequisiteQuestIDs,
-			CooldownHours:       input.CooldownHours,
-			IsActive:            input.IsActive,
+			CooldownHours:        input.CooldownHours,
+			IsActive:             input.IsActive,
 		}
 		if input.RepeatMode != nil {
 			rm := *input.RepeatMode
@@ -61,12 +60,12 @@ func objectivesToSchema(objs []questObjectiveInput) []schema.QuestObjective {
 	result := make([]schema.QuestObjective, len(objs))
 	for i, o := range objs {
 		result[i] = schema.QuestObjective{
-			Type:       o.Type,
-			TargetID:   o.TargetID,
-			TagFilter:  o.TagFilter,
-			Count:      o.Count,
-			Labels:     o.Labels,
-			Hint:       o.Hint,
+			Type:      o.Type,
+			TargetID:  o.TargetID,
+			TagFilter: o.TagFilter,
+			Count:     o.Count,
+			Labels:    o.Labels,
+			Hint:      o.Hint,
 		}
 	}
 	return result

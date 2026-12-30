@@ -21,24 +21,24 @@ func NewQuestRegistry() *QuestRegistry {
 
 // QuestDef represents a quest definition (supports both legacy 'steps' and new 'objectives' format)
 type QuestDef struct {
-	ID             string          `json:"id"`
-	Name           string          `json:"name"`
-	Description    string          `json:"description"`
-	Type           string          `json:"type"`
-	Difficulty     string          `json:"difficulty"`
-	LevelRequired  int             `json:"level_required"`
-	Steps          []QuestStep     `json:"steps,omitempty"`        // Legacy format
-	Objectives     []QuestObjective `json:"objectives,omitempty"`   // New format
-	Rewards        QuestRewards    `json:"rewards"`
-	QuestGiver     string          `json:"quest_giver"`
-	AutoComplete   bool            `json:"auto_complete"`
-	Repeatable     bool            `json:"repeatable"`
-	RepeatCooldown int             `json:"repeat_cooldown,omitempty"`
-	Flavor         QuestFlavor     `json:"flavor,omitempty"`
-	RepeatMode     string          `json:"repeat_mode,omitempty"`
-	IsActive       bool            `json:"is_active,omitempty"`
-	WorldID        string          `json:"world_id,omitempty"`
-	MainType       string          `json:"main_type,omitempty"`
+	ID             string           `json:"id"`
+	Name           string           `json:"name"`
+	Description    string           `json:"description"`
+	Type           string           `json:"type"`
+	Difficulty     string           `json:"difficulty"`
+	LevelRequired  int              `json:"level_required"`
+	Steps          []QuestStep      `json:"steps,omitempty"`      // Legacy format
+	Objectives     []QuestObjective `json:"objectives,omitempty"` // New format
+	Rewards        QuestRewards     `json:"rewards"`
+	QuestGiver     string           `json:"quest_giver"`
+	AutoComplete   bool             `json:"auto_complete"`
+	Repeatable     bool             `json:"repeatable"`
+	RepeatCooldown int              `json:"repeat_cooldown,omitempty"`
+	Flavor         QuestFlavor      `json:"flavor,omitempty"`
+	RepeatMode     string           `json:"repeat_mode,omitempty"`
+	IsActive       bool             `json:"is_active,omitempty"`
+	WorldID        string           `json:"world_id,omitempty"`
+	MainType       string           `json:"main_type,omitempty"`
 }
 
 // QuestObjective represents a single objective (new format)
@@ -68,7 +68,7 @@ type QuestStep struct {
 type QuestRewards struct {
 	Experience int           `json:"experience"`
 	Items      []QuestReward `json:"items,omitempty"`
-	Reputation *RepReward  `json:"reputation,omitempty"`
+	Reputation *RepReward    `json:"reputation,omitempty"`
 }
 
 // QuestReward represents an item reward
@@ -85,20 +85,20 @@ type RepReward struct {
 
 // QuestFlavor contains flavor text
 type QuestFlavor struct {
-	Start     string `json:"start,omitempty"`
-	Progress  string `json:"progress,omitempty"`
-	Complete  string `json:"complete,omitempty"`
+	Start    string `json:"start,omitempty"`
+	Progress string `json:"progress,omitempty"`
+	Complete string `json:"complete,omitempty"`
 }
 
 // Register adds a quest to the registry
 func (r *QuestRegistry) Register(quest *QuestDef) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	
+
 	if quest.ID == "" {
 		return fmt.Errorf("quest ID cannot be empty")
 	}
-	
+
 	id := strings.ToLower(quest.ID)
 	r.quests[id] = quest
 	return nil
@@ -108,7 +108,7 @@ func (r *QuestRegistry) Register(quest *QuestDef) error {
 func (r *QuestRegistry) Get(id string) (*QuestDef, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	quest, exists := r.quests[strings.ToLower(id)]
 	return quest, exists
 }
@@ -117,7 +117,7 @@ func (r *QuestRegistry) Get(id string) (*QuestDef, bool) {
 func (r *QuestRegistry) GetAll() []*QuestDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	result := make([]*QuestDef, 0, len(r.quests))
 	for _, quest := range r.quests {
 		result = append(result, quest)
@@ -129,10 +129,10 @@ func (r *QuestRegistry) GetAll() []*QuestDef {
 func (r *QuestRegistry) GetByDifficulty(difficulty string) []*QuestDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	var result []*QuestDef
 	diff := strings.ToLower(difficulty)
-	
+
 	for _, quest := range r.quests {
 		if strings.ToLower(quest.Difficulty) == diff {
 			result = append(result, quest)
@@ -145,10 +145,10 @@ func (r *QuestRegistry) GetByDifficulty(difficulty string) []*QuestDef {
 func (r *QuestRegistry) GetByType(questType string) []*QuestDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	var result []*QuestDef
 	qt := strings.ToLower(questType)
-	
+
 	for _, quest := range r.quests {
 		if strings.ToLower(quest.Type) == qt {
 			result = append(result, quest)

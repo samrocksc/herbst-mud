@@ -7,6 +7,7 @@ import (
 	"herbst-server/db/channelconfig"
 )
 
+// ChannelConfigRepo defines CRUD operations for chat channel configuration, keyed by channel name.
 type ChannelConfigRepo interface {
 	List(ctx context.Context, filter ChannelConfigFilter) ([]*db.ChannelConfig, error)
 	GetByName(ctx context.Context, name string) (*db.ChannelConfig, error)
@@ -15,8 +16,10 @@ type ChannelConfigRepo interface {
 	Delete(ctx context.Context, name string) error
 }
 
+// ChannelConfigFilter narrows channel config listings to configs whose name contains Search.
 type ChannelConfigFilter struct{ Search string }
 
+// CreateChannelConfigInput carries the values used to create a new channel configuration.
 type CreateChannelConfigInput struct {
 	Name            string
 	Description     string
@@ -26,6 +29,7 @@ type CreateChannelConfigInput struct {
 	AdminOnly       bool
 }
 
+// ChannelConfigUpdates holds optional partial updates for a channel configuration; nil fields are left unchanged.
 type ChannelConfigUpdates struct {
 	Description     *string
 	Color           *string
@@ -36,6 +40,7 @@ type ChannelConfigUpdates struct {
 
 type entChannelConfigRepo struct{ client *db.Client }
 
+// NewEntChannelConfigRepo returns an ent-backed implementation of the ChannelConfigRepo interface.
 func NewEntChannelConfigRepo(client *db.Client) ChannelConfigRepo {
 	return &entChannelConfigRepo{client: client}
 }

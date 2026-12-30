@@ -99,6 +99,11 @@ func Version(v int) predicate.Room {
 	return predicate.Room(sql.FieldEQ(FieldVersion, v))
 }
 
+// ParentRoomID applies equality check predicate on the "parent_room_id" field. It's identical to ParentRoomIDEQ.
+func ParentRoomID(v int) predicate.Room {
+	return predicate.Room(sql.FieldEQ(FieldParentRoomID, v))
+}
+
 // NameEQ applies the EQ predicate on the "name" field.
 func NameEQ(v string) predicate.Room {
 	return predicate.Room(sql.FieldEQ(FieldName, v))
@@ -544,6 +549,36 @@ func ZoneIdsNotNil() predicate.Room {
 	return predicate.Room(sql.FieldNotNull(FieldZoneIds))
 }
 
+// ParentRoomIDEQ applies the EQ predicate on the "parent_room_id" field.
+func ParentRoomIDEQ(v int) predicate.Room {
+	return predicate.Room(sql.FieldEQ(FieldParentRoomID, v))
+}
+
+// ParentRoomIDNEQ applies the NEQ predicate on the "parent_room_id" field.
+func ParentRoomIDNEQ(v int) predicate.Room {
+	return predicate.Room(sql.FieldNEQ(FieldParentRoomID, v))
+}
+
+// ParentRoomIDIn applies the In predicate on the "parent_room_id" field.
+func ParentRoomIDIn(vs ...int) predicate.Room {
+	return predicate.Room(sql.FieldIn(FieldParentRoomID, vs...))
+}
+
+// ParentRoomIDNotIn applies the NotIn predicate on the "parent_room_id" field.
+func ParentRoomIDNotIn(vs ...int) predicate.Room {
+	return predicate.Room(sql.FieldNotIn(FieldParentRoomID, vs...))
+}
+
+// ParentRoomIDIsNil applies the IsNil predicate on the "parent_room_id" field.
+func ParentRoomIDIsNil() predicate.Room {
+	return predicate.Room(sql.FieldIsNull(FieldParentRoomID))
+}
+
+// ParentRoomIDNotNil applies the NotNil predicate on the "parent_room_id" field.
+func ParentRoomIDNotNil() predicate.Room {
+	return predicate.Room(sql.FieldNotNull(FieldParentRoomID))
+}
+
 // HasCharacters applies the HasEdge predicate on the "characters" edge.
 func HasCharacters() predicate.Room {
 	return predicate.Room(func(s *sql.Selector) {
@@ -605,6 +640,52 @@ func HasZones() predicate.Room {
 func HasZonesWith(preds ...predicate.Zone) predicate.Room {
 	return predicate.Room(func(s *sql.Selector) {
 		step := newZonesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasChildren applies the HasEdge predicate on the "children" edge.
+func HasChildren() predicate.Room {
+	return predicate.Room(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ChildrenTable, ChildrenColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasChildrenWith applies the HasEdge predicate on the "children" edge with a given conditions (other predicates).
+func HasChildrenWith(preds ...predicate.Room) predicate.Room {
+	return predicate.Room(func(s *sql.Selector) {
+		step := newChildrenStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasParent applies the HasEdge predicate on the "parent" edge.
+func HasParent() predicate.Room {
+	return predicate.Room(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ParentTable, ParentColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasParentWith applies the HasEdge predicate on the "parent" edge with a given conditions (other predicates).
+func HasParentWith(preds ...predicate.Room) predicate.Room {
+	return predicate.Room(func(s *sql.Selector) {
+		step := newParentStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

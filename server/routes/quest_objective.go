@@ -103,8 +103,7 @@ func advanceQuestObjective(ctx context.Context, client *db.Client, repos *reposi
 		}
 		if updated.Status == questprogress.StatusCompleted {
 			messages = append(messages, fmt.Sprintf("Quest completed: %s!", q.Name))
-			rewardSummary := applyQuestRewards(q.Rewards)
-			messages = append(messages, fmt.Sprintf("Rewards: XP=%d, Items=%v", rewardSummary["xp"], rewardSummary["item_ids"]))
+			messages = append(messages, formatQuestRewards(ctx, q.Rewards, repos))
 		}
 	}
 	return messages

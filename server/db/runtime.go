@@ -998,4 +998,8 @@ func init() {
 	zoneDescMinLevel := zoneFields[4].Descriptor()
 	// zone.DefaultMinLevel holds the default value on creation for the min_level field.
 	zone.DefaultMinLevel = zoneDescMinLevel.Default.(int)
+	// zoneDescCombatPolicy is the schema descriptor for combat_policy field.
+	zoneDescCombatPolicy := zoneFields[8].Descriptor()
+	// zone.DefaultCombatPolicy holds the default value on creation for the combat_policy field.
+	zone.DefaultCombatPolicy = zoneDescCombatPolicy.Default.(string)
 }

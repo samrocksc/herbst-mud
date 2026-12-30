@@ -18,15 +18,15 @@ import (
 // On overflow, the oldest buffered entry is dropped. On DB error, the handler
 // retries once, then logs the failure to stderr.
 type DBHandler struct {
-	client       *db.Client
-	level        slog.Leveler
-	minLevel     slog.Level
-	svcFilter    map[string]bool
-	broadcastFn  BroadcastFunc
-	mu           sync.RWMutex
-	ch           chan logEntry
-	stop         chan struct{}
-	wg           sync.WaitGroup
+	client      *db.Client
+	level       slog.Leveler
+	minLevel    slog.Level
+	svcFilter   map[string]bool
+	broadcastFn BroadcastFunc
+	mu          sync.RWMutex
+	ch          chan logEntry
+	stop        chan struct{}
+	wg          sync.WaitGroup
 }
 
 // BroadcastFunc is called after each log entry is persisted.
@@ -84,6 +84,9 @@ func NewDBHandler(client *db.Client, opts *slog.HandlerOptions) *DBHandler {
 	return h
 }
 
+// Enabled reports whether a record at the given level passes the handler's
+// configured minimum, preferring the dynamic slog Leveler when one was
+// provided.
 func (h *DBHandler) Enabled(_ context.Context, level slog.Level) bool {
 	if h.level != nil {
 		return level >= h.level.Level()
@@ -91,6 +94,11 @@ func (h *DBHandler) Enabled(_ context.Context, level slog.Level) bool {
 	return level >= h.minLevel
 }
 
+// Handle converts a slog record into a logEntry, mapping known attributes
+// (service, character_id, room_id, template_id, world_id) to typed fields and
+// stashing the rest as metadata. Accepted entries are queued on a bounded
+// channel for batch flushing to the applogs table, dropping the oldest entry
+// when the buffer is full.
 func (h *DBHandler) Handle(_ context.Context, r slog.Record) error {
 	entry := logEntry{
 		Level:   r.Level,
@@ -198,9 +206,9 @@ func (h *DBHandler) flush(batch []logEntry) {
 		if e.RoomID != nil {
 			b.SetRoomID(*e.RoomID)
 		}
-			if e.WorldID != "" {
-				b.SetWorldID(e.WorldID)
-			}
+		if e.WorldID != "" {
+			b.SetWorldID(e.WorldID)
+		}
 		if e.TemplateID != "" {
 			b.SetTemplateID(e.TemplateID)
 		}
@@ -232,6 +240,8 @@ func (h *DBHandler) SetBroadcastFunc(fn BroadcastFunc) {
 	h.broadcastFn = fn
 }
 
+// GracefulShutdown stops the flusher, waits for it to drain and flush
+// buffered entries, and then closes the entry channel.
 func (h *DBHandler) GracefulShutdown() {
 	close(h.stop)
 	h.wg.Wait()

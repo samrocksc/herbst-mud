@@ -27,7 +27,7 @@ type IDMapping struct {
 	Users        map[int]int       `json:"users"`
 	Rooms        map[int]int       `json:"rooms"`
 	Skills       map[int]int       `json:"skills"`
-	NPCTemplates  map[string]string `json:"npc_templates"`
+	NPCTemplates map[string]string `json:"npc_templates"`
 	Characters   map[int]int       `json:"characters"`
 	Equipment    map[int]int       `json:"equipment"`
 }

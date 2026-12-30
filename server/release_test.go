@@ -49,9 +49,9 @@ func TestVersionParsing(t *testing.T) {
 // TestVersionBumpType tests the commit message analysis for determining bump type
 func TestVersionBumpType(t *testing.T) {
 	tests := []struct {
-		name        string
-		commits     string
-		expected    string
+		name     string
+		commits  string
+		expected string
 	}{
 		{"only fixes - patch", "fix: resolve bug\nfix: another bug", "patch"},
 		{"feat with fixes - minor", "fix: resolve bug\nfeat: add new feature", "minor"},
@@ -73,10 +73,10 @@ func TestVersionBumpType(t *testing.T) {
 // TestVersionCalculation tests the version number calculation after bump type
 func TestVersionCalculation(t *testing.T) {
 	tests := []struct {
-		name         string
-		prevVersion  string
-		bumpType     string
-		expected     string
+		name        string
+		prevVersion string
+		bumpType    string
+		expected    string
 	}{
 		{"patch bump", "v1.2.3", "patch", "v1.2.4"},
 		{"minor bump", "v1.2.3", "minor", "v1.3.0"},

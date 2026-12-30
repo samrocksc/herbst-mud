@@ -12,6 +12,7 @@ type CharacterTag struct {
 	ent.Schema
 }
 
+// Fields of the CharacterTag entity.
 func (CharacterTag) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("tag").
@@ -24,6 +25,7 @@ func (CharacterTag) Fields() []ent.Field {
 	}
 }
 
+// Edges of the CharacterTag entity.
 func (CharacterTag) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("character", Character.Type).

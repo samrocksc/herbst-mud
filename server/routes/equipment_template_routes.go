@@ -120,8 +120,8 @@ func createEquipmentTemplate(repos *repository.Container) gin.HandlerFunc {
 		existing, err := repos.EquipmentTemplate.GetBySlug(c.Request.Context(), slug, worldID)
 		if err == nil && existing != nil {
 			c.JSON(http.StatusConflict, gin.H{
-				"error":       "An item template with this name already exists",
-				"existing":    templateToMap(existing),
+				"error":    "An item template with this name already exists",
+				"existing": templateToMap(existing),
 				"suggestions": []string{
 					"Choose a different name",
 					"Edit the existing template instead",
@@ -207,35 +207,35 @@ func updateEquipmentTemplate(repos *repository.Container) gin.HandlerFunc {
 		}
 
 		var req struct {
-			Name                *string         `json:"name"`
-			Description         *string         `json:"description"`
-			Slot                *string         `json:"slot"`
-			Level               *int            `json:"level"`
-			Weight              *int            `json:"weight"`
-			ItemType            *string         `json:"item_type"`
-			Stats               map[string]int  `json:"stats"`
-			Color               *string         `json:"color"`
-			IsVisible           *bool           `json:"is_visible"`
-			IsImmovable         *bool           `json:"is_immovable"`
-			EffectType          *string         `json:"effect_type"`
-			EffectValue         *int            `json:"effect_value"`
-			EffectDuration      *int            `json:"effect_duration"`
-			IsContainer         *bool           `json:"is_container"`
-			ContainerCapacity   *int            `json:"container_capacity"`
-			IsLocked            *bool           `json:"is_locked"`
-			KeyItemID           *string         `json:"key_item_id"`
-			RevealCondition     *string         `json:"reveal_condition"`
-			ArmorRating         *int            `json:"armor_rating"`
-			ArmorType           *string         `json:"armor_type"`
-			Rarity              *string         `json:"rarity"`
-			SkillRequirement    *string         `json:"skill_requirement"`
-			SkillRequirementLvl *int            `json:"skill_requirement_level"`
-			DamageDiceCount     *int            `json:"damage_dice_count"`
-			DamageDiceSides     *int            `json:"damage_dice_sides"`
-			DamageBonus         *int            `json:"damage_bonus"`
-			DamageType          *string         `json:"damage_type"`
-			WeaponType          *string         `json:"weapon_type"`
-			IsTwoHanded         *bool           `json:"is_two_handed"`
+			Name                *string        `json:"name"`
+			Description         *string        `json:"description"`
+			Slot                *string        `json:"slot"`
+			Level               *int           `json:"level"`
+			Weight              *int           `json:"weight"`
+			ItemType            *string        `json:"item_type"`
+			Stats               map[string]int `json:"stats"`
+			Color               *string        `json:"color"`
+			IsVisible           *bool          `json:"is_visible"`
+			IsImmovable         *bool          `json:"is_immovable"`
+			EffectType          *string        `json:"effect_type"`
+			EffectValue         *int           `json:"effect_value"`
+			EffectDuration      *int           `json:"effect_duration"`
+			IsContainer         *bool          `json:"is_container"`
+			ContainerCapacity   *int           `json:"container_capacity"`
+			IsLocked            *bool          `json:"is_locked"`
+			KeyItemID           *string        `json:"key_item_id"`
+			RevealCondition     *string        `json:"reveal_condition"`
+			ArmorRating         *int           `json:"armor_rating"`
+			ArmorType           *string        `json:"armor_type"`
+			Rarity              *string        `json:"rarity"`
+			SkillRequirement    *string        `json:"skill_requirement"`
+			SkillRequirementLvl *int           `json:"skill_requirement_level"`
+			DamageDiceCount     *int           `json:"damage_dice_count"`
+			DamageDiceSides     *int           `json:"damage_dice_sides"`
+			DamageBonus         *int           `json:"damage_bonus"`
+			DamageType          *string        `json:"damage_type"`
+			WeaponType          *string        `json:"weapon_type"`
+			IsTwoHanded         *bool          `json:"is_two_handed"`
 		}
 		if err := c.ShouldBindJSON(&req); err != nil {
 			slog.Warn("bad request", slog.String("service", "equipment"), slog.String("error", err.Error()))
@@ -258,7 +258,7 @@ func updateEquipmentTemplate(repos *repository.Container) gin.HandlerFunc {
 			EffectValue:           req.EffectValue,
 			EffectDuration:        req.EffectDuration,
 			IsContainer:           req.IsContainer,
-			ContainerCapacity:      req.ContainerCapacity,
+			ContainerCapacity:     req.ContainerCapacity,
 			IsLocked:              req.IsLocked,
 			KeyItemID:             req.KeyItemID,
 			RevealCondition:       req.RevealCondition,

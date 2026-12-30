@@ -70,6 +70,7 @@ var ChefClass = ChefClassConfig{
 	StartingMana: 100,
 }
 
+// TestChefClassConfig is part of the Herbst Mud implementation.
 func TestChefClassConfig(t *testing.T) {
 	if ChefClass.Name != "Chef" {
 		t.Errorf("Expected Chef class name, got %s", ChefClass.Name)
@@ -85,12 +86,14 @@ func TestChefClassConfig(t *testing.T) {
 	}
 }
 
+// TestChefTalentsCount is part of the Herbst Mud implementation.
 func TestChefTalentsCount(t *testing.T) {
 	if len(ChefTalents) != 13 {
 		t.Errorf("Expected 13 Chef talents, got %d", len(ChefTalents))
 	}
 }
 
+// TestChefTalentsHaveIDs is part of the Herbst Mud implementation.
 func TestChefTalentsHaveIDs(t *testing.T) {
 	for _, talent := range ChefTalents {
 		if talent.ID == "" {
@@ -102,15 +105,16 @@ func TestChefTalentsHaveIDs(t *testing.T) {
 	}
 }
 
+// TestChefTalentTypes is part of the Herbst Mud implementation.
 func TestChefTalentTypes(t *testing.T) {
 	validTypes := map[string]bool{
-		"Attack":    true,
-		"Defense":   true,
-		"Buff":      true,
-		"Utility":   true,
-		"Passive":   true,
-		"Ultimate":  true,
-		"AoE":       true,
+		"Attack":   true,
+		"Defense":  true,
+		"Buff":     true,
+		"Utility":  true,
+		"Passive":  true,
+		"Ultimate": true,
+		"AoE":      true,
 	}
 	for _, talent := range ChefTalents {
 		if !validTypes[talent.Type] {
@@ -119,12 +123,14 @@ func TestChefTalentTypes(t *testing.T) {
 	}
 }
 
+// TestChefSkillsCount is part of the Herbst Mud implementation.
 func TestChefSkillsCount(t *testing.T) {
 	if len(ChefSkills) != 4 {
 		t.Errorf("Expected 4 Chef skill categories, got %d", len(ChefSkills))
 	}
 }
 
+// TestChefSkillsHaveValidStats is part of the Herbst Mud implementation.
 func TestChefSkillsHaveValidStats(t *testing.T) {
 	validStats := map[string]bool{
 		"STR": true,
@@ -140,6 +146,7 @@ func TestChefSkillsHaveValidStats(t *testing.T) {
 	}
 }
 
+// TestPizzaCombatTalents is part of the Herbst Mud implementation.
 func TestPizzaCombatTalents(t *testing.T) {
 	pizzaTalents := []string{"dough_ball", "sauce_splash", "pizza_cutter_dash", "pizza_meteor"}
 	for _, id := range pizzaTalents {
@@ -159,6 +166,7 @@ func TestPizzaCombatTalents(t *testing.T) {
 	}
 }
 
+// TestChefClassHasPizzaCombat is part of the Herbst Mud implementation.
 func TestChefClassHasPizzaCombat(t *testing.T) {
 	pizzaTalents := 0
 	for _, talent := range ChefTalents {

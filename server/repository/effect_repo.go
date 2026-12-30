@@ -11,6 +11,7 @@ type entEffectRepo struct {
 	client *db.Client
 }
 
+// NewEntEffectRepo returns an ent-backed implementation of the EffectRepo interface.
 func NewEntEffectRepo(client *db.Client) EffectRepo {
 	return &entEffectRepo{client: client}
 }

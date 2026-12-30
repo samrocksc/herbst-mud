@@ -17,20 +17,20 @@ type ShopItemRepo interface {
 
 // CreateShopItemInput is the input for creating a ShopItem.
 type CreateShopItemInput struct {
-	ShopID               int    `json:"shop_id"`
-	EquipmentTemplateID  int    `json:"equipment_template_id"`
-	Category             string `json:"category"`
-	Price                int    `json:"price"`
-	Quantity             int    `json:"quantity"`
-	MaxStock             int    `json:"max_stock"`
-	IsEnabled            bool   `json:"is_enabled"`
+	ShopID              int    `json:"shop_id"`
+	EquipmentTemplateID int    `json:"equipment_template_id"`
+	Category            string `json:"category"`
+	Price               int    `json:"price"`
+	Quantity            int    `json:"quantity"`
+	MaxStock            int    `json:"max_stock"`
+	IsEnabled           bool   `json:"is_enabled"`
 }
 
 // ShopItemUpdates is the input for updating a ShopItem.
 type ShopItemUpdates struct {
-	Category    *string `json:"category,omitempty"`
-	Price       *int    `json:"price,omitempty"`
-	Quantity    *int    `json:"quantity,omitempty"`
-	MaxStock    *int    `json:"max_stock,omitempty"`
-	IsEnabled   *bool   `json:"is_enabled,omitempty"`
+	Category  *string `json:"category,omitempty"`
+	Price     *int    `json:"price,omitempty"`
+	Quantity  *int    `json:"quantity,omitempty"`
+	MaxStock  *int    `json:"max_stock,omitempty"`
+	IsEnabled *bool   `json:"is_enabled,omitempty"`
 }

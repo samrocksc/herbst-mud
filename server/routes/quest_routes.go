@@ -31,14 +31,14 @@ func RegisterQuestRoutes(r *gin.Engine, svc *service.Container) {
 
 // questLookups holds all lookup data for quest form fields.
 type questLookups struct {
-	QuestTypes        []lookupItem        `json:"quest_types"`
-	NPCs              []lookupItem        `json:"npcs"`
-	Rooms             []lookupItem        `json:"rooms"`
-	Items             []lookupItem        `json:"items"`
-	Effects           []lookupItem        `json:"effects"`
-	Tags              []lookupItem        `json:"tags"`
-	Achievements      []lookupItem        `json:"achievements"`
-	PrerequisiteQuest []lookupItem        `json:"prerequisite_quests"`
+	QuestTypes        []lookupItem `json:"quest_types"`
+	NPCs              []lookupItem `json:"npcs"`
+	Rooms             []lookupItem `json:"rooms"`
+	Items             []lookupItem `json:"items"`
+	Effects           []lookupItem `json:"effects"`
+	Tags              []lookupItem `json:"tags"`
+	Achievements      []lookupItem `json:"achievements"`
+	PrerequisiteQuest []lookupItem `json:"prerequisite_quests"`
 }
 
 type lookupItem struct {
@@ -150,14 +150,14 @@ func getQuestLookups(svc *service.Container) gin.HandlerFunc {
 		sort.Slice(prereqQuestItems, func(i, j int) bool { return prereqQuestItems[i].Name < prereqQuestItems[j].Name })
 
 		c.JSON(http.StatusOK, questLookups{
-			QuestTypes:         questTypes,
-			NPCs:               npcItems,
-			Rooms:              roomItems,
-			Items:              itemItems,
-			Effects:            effectItems,
-			Tags:               tagItems,
-			Achievements:       achievementItems,
-			PrerequisiteQuest:  prereqQuestItems,
+			QuestTypes:        questTypes,
+			NPCs:              npcItems,
+			Rooms:             roomItems,
+			Items:             itemItems,
+			Effects:           effectItems,
+			Tags:              tagItems,
+			Achievements:      achievementItems,
+			PrerequisiteQuest: prereqQuestItems,
 		})
 	}
 }

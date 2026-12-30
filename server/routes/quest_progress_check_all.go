@@ -6,10 +6,10 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"herbst-server/dblog"
 	"herbst-server/db"
 	"herbst-server/db/character"
 	"herbst-server/db/questprogress"
+	"herbst-server/dblog"
 	"herbst-server/repository"
 )
 

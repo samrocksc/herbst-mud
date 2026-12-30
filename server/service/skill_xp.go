@@ -134,7 +134,7 @@ func (s *skillXPService) AwardSkillXP(ctx context.Context, characterID int, skil
 				"skill_name":   skillName,
 				"skill_id":     skillObj.ID,
 				"new_level":    newLevel,
-				"new_xp":      newXP,
+				"new_xp":       newXP,
 				"source":       source,
 			},
 			Timestamp: time.Now().UnixMilli(),

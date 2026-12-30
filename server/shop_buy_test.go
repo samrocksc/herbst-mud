@@ -288,6 +288,7 @@ func openShopTestDB(t *testing.T) *db.Client {
 	return client
 }
 
+// TestBuyShopItemSuccess is part of the Herbst Mud implementation.
 func TestBuyShopItemSuccess(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -327,6 +328,7 @@ func TestBuyShopItemSuccess(t *testing.T) {
 	}
 }
 
+// TestBuyShopItemInsufficientGold is part of the Herbst Mud implementation.
 func TestBuyShopItemInsufficientGold(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -346,6 +348,7 @@ func TestBuyShopItemInsufficientGold(t *testing.T) {
 	assert.Equal(t, 0, ownedEquipmentCount(t, client, fix.playerID))
 }
 
+// TestBuyShopItemInsufficientStock is part of the Herbst Mud implementation.
 func TestBuyShopItemInsufficientStock(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -364,6 +367,7 @@ func TestBuyShopItemInsufficientStock(t *testing.T) {
 	assert.Equal(t, 0, ownedEquipmentCount(t, client, fix.playerID))
 }
 
+// TestBuyShopItemRollbackOnMissingTemplate is part of the Herbst Mud implementation.
 func TestBuyShopItemRollbackOnMissingTemplate(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -384,6 +388,7 @@ func TestBuyShopItemRollbackOnMissingTemplate(t *testing.T) {
 	assert.Equal(t, 0, ownedEquipmentCount(t, client, fix.playerID))
 }
 
+// TestBuyShopItemRaceOversellProtection is part of the Herbst Mud implementation.
 func TestBuyShopItemRaceOversellProtection(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -425,6 +430,7 @@ func TestBuyShopItemRaceOversellProtection(t *testing.T) {
 	assert.Equal(t, stock, ownedEquipmentCount(t, client, fix.playerID))
 }
 
+// TestBuyShopItemRequiresAuth is part of the Herbst Mud implementation.
 func TestBuyShopItemRequiresAuth(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -436,6 +442,7 @@ func TestBuyShopItemRequiresAuth(t *testing.T) {
 	assert.Equal(t, fix.initialStock, itemStock(t, client, fix.itemID))
 }
 
+// TestBuyShopItemRejectsForeignCharacter is part of the Herbst Mud implementation.
 func TestBuyShopItemRejectsForeignCharacter(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -450,6 +457,7 @@ func TestBuyShopItemRejectsForeignCharacter(t *testing.T) {
 	assert.Equal(t, 0, ownedEquipmentCount(t, client, fix.strangerID))
 }
 
+// TestBuyShopItemRejectsWrongLocation is part of the Herbst Mud implementation.
 func TestBuyShopItemRejectsWrongLocation(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -467,6 +475,7 @@ func TestBuyShopItemRejectsWrongLocation(t *testing.T) {
 	assert.Equal(t, 0, ownedEquipmentCount(t, client, fix.playerID))
 }
 
+// TestBuyShopItemRejectsWrongWorld is part of the Herbst Mud implementation.
 func TestBuyShopItemRejectsWrongWorld(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -484,6 +493,7 @@ func TestBuyShopItemRejectsWrongWorld(t *testing.T) {
 	assert.Equal(t, 0, ownedEquipmentCount(t, client, fix.playerID))
 }
 
+// TestBuyShopItemRejectsClosedShop is part of the Herbst Mud implementation.
 func TestBuyShopItemRejectsClosedShop(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -499,6 +509,7 @@ func TestBuyShopItemRejectsClosedShop(t *testing.T) {
 	assert.Equal(t, fix.initialStock, itemStock(t, client, fix.itemID))
 }
 
+// TestBuyShopItemRejectsDisabledItem is part of the Herbst Mud implementation.
 func TestBuyShopItemRejectsDisabledItem(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -514,6 +525,7 @@ func TestBuyShopItemRejectsDisabledItem(t *testing.T) {
 	assert.Equal(t, fix.initialStock, itemStock(t, client, fix.itemID))
 }
 
+// TestBuyShopItemRejectsNPCBuyer is part of the Herbst Mud implementation.
 func TestBuyShopItemRejectsNPCBuyer(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)
@@ -530,6 +542,7 @@ func TestBuyShopItemRejectsNPCBuyer(t *testing.T) {
 	assert.Equal(t, fix.initialStock, itemStock(t, client, fix.itemID))
 }
 
+// TestBuyShopItemValidation is part of the Herbst Mud implementation.
 func TestBuyShopItemValidation(t *testing.T) {
 	client := openShopTestDB(t)
 	router := setupTestRouter(client)

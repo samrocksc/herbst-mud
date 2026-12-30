@@ -11,6 +11,7 @@ type entAppLogRepo struct {
 	client *db.Client
 }
 
+// NewEntAppLogRepo returns an ent-backed implementation of the AppLogRepo interface.
 func NewEntAppLogRepo(client *db.Client) AppLogRepo {
 	return &entAppLogRepo{client: client}
 }

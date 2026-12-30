@@ -68,4 +68,3 @@ func CharacterAbilities(ctx context.Context, client *db.Client, filePath string)
 	}
 	return len(abilities), writeJSON(filePath, abilities)
 }
-

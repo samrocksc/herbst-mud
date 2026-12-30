@@ -112,8 +112,8 @@ func RegisterWorldCRUDRoutes(router *gin.Engine, repos *repository.Container) {
 					c.JSON(http.StatusBadRequest, gin.H{
 						"error": "World cannot be activated without at least 1 room, 1 race, and 1 gender",
 						"details": gin.H{
-							"rooms":  roomCount,
-							"races":  raceCount,
+							"rooms":   roomCount,
+							"races":   raceCount,
 							"genders": genderCount,
 						},
 					})

@@ -1,8 +1,8 @@
 package routes
 
 import (
-	"log/slog"
 	"herbst-server/dblog"
+	"log/slog"
 
 	"net/http"
 

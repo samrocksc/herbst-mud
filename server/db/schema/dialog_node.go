@@ -8,12 +8,12 @@ import (
 
 // DialogResponse is a player response option within a dialog node.
 type DialogResponse struct {
-	Label        string `json:"label"`
-	NextNodeID   string `json:"next_node_id"`
-	Condition    string `json:"condition,omitempty"`
-	QuestOfferID string `json:"quest_offer_id,omitempty"`
+	Label         string `json:"label"`
+	NextNodeID    string `json:"next_node_id"`
+	Condition     string `json:"condition,omitempty"`
+	QuestOfferID  string `json:"quest_offer_id,omitempty"`
 	DeclineNodeID string `json:"decline_node_id,omitempty"`
-	Effects      []int  `json:"effects,omitempty"`
+	Effects       []int  `json:"effects,omitempty"`
 }
 
 // DialogNode holds the schema for NPC dialog tree nodes.

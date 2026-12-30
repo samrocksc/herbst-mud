@@ -7,12 +7,15 @@ import (
 	"herbst-server/db/zone"
 )
 
+// ZoneRepoImpl is an empty struct with no methods; zone persistence is handled by implementations of the ZoneRepository interface.
 type ZoneRepoImpl struct{}
 
+// NewZoneRepoImpl returns a new empty ZoneRepoImpl value.
 func NewZoneRepoImpl() *ZoneRepoImpl {
 	return &ZoneRepoImpl{}
 }
 
+// ZoneRepository defines CRUD operations for zones, including lookups by name and listings by world or parent zone.
 type ZoneRepository interface {
 	Create(ctx context.Context, input CreateZoneInput) (*db.Zone, error)
 	Get(ctx context.Context, id string) (*db.Zone, error)
@@ -27,6 +30,7 @@ type entZoneRepo struct {
 	client *db.Client
 }
 
+// NewEntZoneRepo returns an ent-backed implementation of the ZoneRepository interface.
 func NewEntZoneRepo(client *db.Client) ZoneRepository {
 	return &entZoneRepo{client: client}
 }
@@ -50,6 +54,12 @@ func (r *entZoneRepo) Create(ctx context.Context, input CreateZoneInput) (*db.Zo
 	}
 	if len(input.RoomIDs) > 0 {
 		builder = builder.SetRoomIds(input.RoomIDs)
+	}
+	if input.CombatPolicy != "" {
+		builder = builder.SetCombatPolicy(input.CombatPolicy)
+	}
+	if input.RequiredFaction != nil && *input.RequiredFaction > 0 {
+		builder = builder.SetRequiredFaction(*input.RequiredFaction)
 	}
 	return builder.Save(ctx)
 }
@@ -89,6 +99,16 @@ func (r *entZoneRepo) Update(ctx context.Context, id string, updates ZoneUpdates
 	}
 	if updates.RoomIDs != nil {
 		builder = builder.SetRoomIds(*updates.RoomIDs)
+	}
+	if updates.CombatPolicy != nil {
+		builder = builder.SetCombatPolicy(*updates.CombatPolicy)
+	}
+	if updates.RequiredFaction != nil {
+		if *updates.RequiredFaction <= 0 {
+			builder = builder.ClearRequiredFaction()
+		} else {
+			builder = builder.SetRequiredFaction(*updates.RequiredFaction)
+		}
 	}
 	return builder.Save(ctx)
 }
@@ -149,6 +169,7 @@ func (r *entZoneRepo) GetByParent(ctx context.Context, parentZoneID string) ([]*
 		All(ctx)
 }
 
+// CreateZoneInput carries the values used to create a new zone; empty or nil optional fields are left unset.
 type CreateZoneInput struct {
 	ID           string
 	WorldID      string
@@ -158,8 +179,14 @@ type CreateZoneInput struct {
 	ParentZoneID string
 	Color        string
 	RoomIDs      []int
+	// CombatPolicy (ADR-0007): free | no_combat | practice. Empty keeps the
+	// schema default ("free").
+	CombatPolicy string
+	// RequiredFaction is the faction id required to enter (nil = no gate).
+	RequiredFaction *int
 }
 
+// ZoneUpdates holds optional partial updates for a zone; nil fields are left unchanged.
 type ZoneUpdates struct {
 	Name         *string
 	Description  *string
@@ -167,4 +194,8 @@ type ZoneUpdates struct {
 	ParentZoneID *string
 	Color        *string
 	RoomIDs      *[]int
+	// CombatPolicy (ADR-0007): nil leaves the value unchanged.
+	CombatPolicy *string
+	// RequiredFaction: nil leaves the value unchanged; 0 clears the gate.
+	RequiredFaction *int
 }

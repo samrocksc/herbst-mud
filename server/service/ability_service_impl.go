@@ -8,15 +8,17 @@ import (
 	"herbst-server/repository"
 )
 
+// Ability equip/unequip domain errors. Route handlers map these to HTTP
+// statuses.
 var (
 	ErrSlotOutOfRange    = errors.New("slot must be between 1 and 5")
 	ErrAbilityNotFound   = errors.New("ability not found")
-	ErrNoAvailableSlots   = errors.New("no available slots")
+	ErrNoAvailableSlots  = errors.New("no available slots")
 	ErrAlreadyEquipped   = errors.New("ability already equipped for this character")
 	ErrNotPassive        = errors.New("ability is not a passive ability")
 	ErrNotEquipped       = errors.New("ability not equipped for this character")
 	ErrMaxAbilities      = errors.New("cannot equip more than 5 abilities")
-	ErrSkillRequirements  = errors.New("skill requirements not met")
+	ErrSkillRequirements = errors.New("skill requirements not met")
 )
 
 type abilityService struct {
@@ -25,6 +27,8 @@ type abilityService struct {
 	charRepo        repository.CharacterRepo
 }
 
+// NewAbilityService returns an AbilityService backed by the character-ability,
+// ability, and character repositories.
 func NewAbilityService(
 	charAbilityRepo repository.CharacterAbilityRepo,
 	abilityRepo repository.AbilityRepo,
@@ -57,21 +61,21 @@ func (s *abilityService) CreateAbility(ctx context.Context, input CreateAbilityI
 	return s.abilityRepo.Create(ctx, repository.CreateAbilityInput{
 		Name:            input.Name,
 		Description:     input.Description,
-		AbilityType:    input.AbilityType,
-		AbilityClass:   input.AbilityClass,
-		Cost:           input.Cost,
-		Cooldown:       input.Cooldown,
-		ManaCost:       input.ManaCost,
-		StaminaCost:    input.StaminaCost,
-		HPCost:         input.HPCost,
-		Requirements:   input.Requirements,
-		RequiredTag:    input.RequiredTag,
-		ProcChance:     input.ProcChance,
-		ProcEvent:      input.ProcEvent,
+		AbilityType:     input.AbilityType,
+		AbilityClass:    input.AbilityClass,
+		Cost:            input.Cost,
+		Cooldown:        input.Cooldown,
+		ManaCost:        input.ManaCost,
+		StaminaCost:     input.StaminaCost,
+		HPCost:          input.HPCost,
+		Requirements:    input.Requirements,
+		RequiredTag:     input.RequiredTag,
+		ProcChance:      input.ProcChance,
+		ProcEvent:       input.ProcEvent,
 		CooldownSeconds: input.CooldownSeconds,
-		Slug:           input.Slug,
-		FactionID:      input.FactionID,
-		WorldID:        input.WorldID,
+		Slug:            input.Slug,
+		FactionID:       input.FactionID,
+		WorldID:         input.WorldID,
 	})
 }
 
@@ -79,21 +83,21 @@ func (s *abilityService) UpdateAbility(ctx context.Context, id int, input Update
 	return s.abilityRepo.Update(ctx, id, repository.AbilityUpdates{
 		Name:            input.Name,
 		Description:     input.Description,
-		AbilityType:    input.AbilityType,
-		AbilityClass:   input.AbilityClass,
-		Cost:           input.Cost,
-		Cooldown:       input.Cooldown,
-		ManaCost:       input.ManaCost,
-		StaminaCost:    input.StaminaCost,
-		HPCost:         input.HPCost,
-		Requirements:   input.Requirements,
-		RequiredTag:    input.RequiredTag,
-		ProcChance:     input.ProcChance,
-		ProcEvent:      input.ProcEvent,
+		AbilityType:     input.AbilityType,
+		AbilityClass:    input.AbilityClass,
+		Cost:            input.Cost,
+		Cooldown:        input.Cooldown,
+		ManaCost:        input.ManaCost,
+		StaminaCost:     input.StaminaCost,
+		HPCost:          input.HPCost,
+		Requirements:    input.Requirements,
+		RequiredTag:     input.RequiredTag,
+		ProcChance:      input.ProcChance,
+		ProcEvent:       input.ProcEvent,
 		CooldownSeconds: input.CooldownSeconds,
-		Slug:           input.Slug,
-		FactionID:      input.FactionID,
-		WorldID:        input.WorldID,
+		Slug:            input.Slug,
+		FactionID:       input.FactionID,
+		WorldID:         input.WorldID,
 	})
 }
 

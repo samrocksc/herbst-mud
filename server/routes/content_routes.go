@@ -1,9 +1,9 @@
 package routes
 
 import (
+	"encoding/json"
 	"herbst-server/dblog"
 	"log/slog"
-	"encoding/json"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -131,7 +131,7 @@ func RegisterContentRoutes(router *gin.Engine, mgr *content.Manager) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Room not found"})
 			return
 		}
-		
+
 		exits := make(map[string]interface{})
 		for direction, targetID := range room.Exits {
 			if targetRoom, exists := mgr.Rooms.Get(targetID); exists {
@@ -202,7 +202,7 @@ func RegisterContentRoutes(router *gin.Engine, mgr *content.Manager) {
 
 		// Validate based on content type
 		valid, errors := mgr.ValidateContentChange(request.Type, request.Data)
-		
+
 		c.JSON(http.StatusOK, gin.H{
 			"valid":  valid,
 			"errors": errors,

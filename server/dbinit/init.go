@@ -6,18 +6,19 @@ import (
 	"log"
 	"math/rand"
 
+	"golang.org/x/crypto/bcrypt"
 	"herbst-server/db"
 	"herbst-server/db/character"
 	"herbst-server/db/equipment"
 	"herbst-server/db/equipmenttemplate"
+	"herbst-server/db/npctemplate"
 	"herbst-server/db/quest"
 	"herbst-server/db/race"
 	"herbst-server/db/room"
 	"herbst-server/db/schema"
-	"herbst-server/db/npctemplate"
-	"golang.org/x/crypto/bcrypt"
 )
 
+// Default admin account credentials seeded on first boot by InitAdminUser when no users exist.
 const (
 	DefaultAdminEmail    = "admin@herbstmud.local"
 	DefaultAdminPassword = "herb5t2026!"
@@ -253,7 +254,7 @@ func InitCharacters(client *db.Client) error {
 	testCharacterNames := []string{"Aragorn", "Legolas", "Gimli", "Frodo", "Sam"}
 	for _, name := range testCharacterNames {
 		randomRoom := rooms[rand.Intn(len(rooms))]
-		
+
 		create := client.Character.
 			Create().
 			SetName(name).
@@ -261,12 +262,12 @@ func InitCharacters(client *db.Client) error {
 			SetCurrentRoomId(randomRoom.ID).
 			SetStartingRoomId(randomRoom.ID).
 			SetIsAdmin(false)
-		
+
 		// Aragorn gets Druid healing skill
 		if name == "Aragorn" {
 			create = create.SetNpcSkillID("druid_heal")
 		}
-		
+
 		_, err := create.Save(ctx)
 		if err != nil {
 			log.Printf("Warning: failed to create character %s: %v", name, err)
@@ -320,7 +321,6 @@ func InitCharacters(client *db.Client) error {
 	log.Println("Character seed data initialized successfully")
 	return nil
 }
-
 
 // InitJunkyard creates the Junkyard area - a newbie-friendly zone east of the center
 func InitJunkyard(client *db.Client) error {
@@ -376,7 +376,7 @@ func InitJunkyard(client *db.Client) error {
 	roomTypes := []struct {
 		name        string
 		description string
-	 атмосфера   string
+		атмосфера   string
 	}{
 		{
 			name:        "Scrap Heap",
@@ -409,11 +409,11 @@ func InitJunkyard(client *db.Client) error {
 	// Layout: rows 0-4, columns 0-4
 	// Entrance is at (2, 0) - middle of west wall, connects to The Hole
 	type gridRoom struct {
-		id       int
-		row      int
-		col      int
-		name     string
-		desc     string
+		id         int
+		row        int
+		col        int
+		name       string
+		desc       string
 		atmosphere string
 	}
 
@@ -426,7 +426,7 @@ func InitJunkyard(client *db.Client) error {
 	for row := 0; row < 5; row++ {
 		for col := 0; col < 5; col++ {
 			roomType := roomTypes[rand.Intn(len(roomTypes))]
-			
+
 			// Customize based on position
 			name := roomType.name
 			desc := roomType.description
@@ -460,11 +460,11 @@ func InitJunkyard(client *db.Client) error {
 			}
 
 			grid[row][col] = &gridRoom{
-				id:       room.ID,
-				row:      row,
-				col:      col,
-				name:     name,
-				desc:     desc,
+				id:         room.ID,
+				row:        row,
+				col:        col,
+				name:       name,
+				desc:       desc,
 				atmosphere: atmosphere,
 			}
 		}
@@ -472,9 +472,9 @@ func InitJunkyard(client *db.Client) error {
 
 	// Connect rooms with exits
 	directions := []struct {
-		dx, dy     int
-		dir        string
-		opp        string
+		dx, dy int
+		dir    string
+		opp    string
 	}{
 		{0, -1, "north", "south"},
 		{0, 1, "south", "north"},
@@ -629,24 +629,24 @@ func InitConsumables(client *db.Client) error {
 
 	// Define all potions
 	potions := []struct {
-		name          string
-		description   string
-		effectType    string
-		effectValue   int
+		name           string
+		description    string
+		effectType     string
+		effectValue    int
 		effectDuration int
 	}{
 		{
-			name:          "tiny green potion",
-			description:   "A tiny green glass vial containing a weak healing elixir. Restores 15 HP when consumed. Press R in combat to use.",
-			effectType:    "heal",
-			effectValue:   15,
+			name:           "tiny green potion",
+			description:    "A tiny green glass vial containing a weak healing elixir. Restores 15 HP when consumed. Press R in combat to use.",
+			effectType:     "heal",
+			effectValue:    15,
 			effectDuration: 0,
 		},
 		{
-			name:          "small green potion",
-			description:   "A small green glass vial containing a healing elixir. Restores 25 HP when consumed. Press R in combat to use.",
-			effectType:    "heal",
-			effectValue:   25,
+			name:           "small green potion",
+			description:    "A small green glass vial containing a healing elixir. Restores 25 HP when consumed. Press R in combat to use.",
+			effectType:     "heal",
+			effectValue:    25,
 			effectDuration: 0,
 		},
 	}
@@ -754,8 +754,8 @@ func InitJunkyardQuest(client *db.Client) error {
 
 	// Define rewards: 800 XP + green XP potion (effect: double XP for 30 minutes)
 	rewards := schema.QuestRewards{
-		XP:      800,
-		ItemIDs: []string{"green_xp_potion"},
+		XP:        800,
+		ItemIDs:   []string{"green_xp_potion"},
 		EffectIDs: []int{},
 	}
 
@@ -899,7 +899,7 @@ func ensureGreenXPPotion(client *db.Client) error {
 		SetRarity("uncommon").
 		SetItemType("consumable").
 		SetEffectType("xp_multiplier").
-		SetEffectValue(2).     // 2x XP multiplier
+		SetEffectValue(2).       // 2x XP multiplier
 		SetEffectDuration(1800). // 30 minutes (1800 seconds)
 		SetIsVisible(true).
 		SetIsImmovable(false).
@@ -947,8 +947,8 @@ func initJunkyardDialogNodes(client *db.Client) error {
 					QuestOfferID: "junkyard_reclamation",
 				},
 				{
-					Label:        "I'm not interested",
-					NextNodeID:   "bort_goodbye",
+					Label:      "I'm not interested",
+					NextNodeID: "bort_goodbye",
 				},
 			},
 		},
@@ -958,12 +958,12 @@ func initJunkyardDialogNodes(client *db.Client) error {
 			isEntry: false,
 			responses: []schema.DialogResponse{
 				{
-					Label:        "I'll do it!",
-					NextNodeID:   "bort_goodbye",
+					Label:      "I'll do it!",
+					NextNodeID: "bort_goodbye",
 				},
 				{
-					Label:        "Wait, what do I need to do?",
-					NextNodeID:   "bort_details",
+					Label:      "Wait, what do I need to do?",
+					NextNodeID: "bort_details",
 				},
 			},
 		},
@@ -980,9 +980,9 @@ func initJunkyardDialogNodes(client *db.Client) error {
 			},
 		},
 		{
-			id:      "bort_goodbye",
-			npcText: "Good luck, hero! I'll be waiting here.",
-			isEntry: false,
+			id:        "bort_goodbye",
+			npcText:   "Good luck, hero! I'll be waiting here.",
+			isEntry:   false,
 			responses: []schema.DialogResponse{},
 		},
 		{
@@ -991,8 +991,8 @@ func initJunkyardDialogNodes(client *db.Client) error {
 			isEntry: false,
 			responses: []schema.DialogResponse{
 				{
-					Label:        "Thank you!",
-					NextNodeID:   "bort_goodbye",
+					Label:      "Thank you!",
+					NextNodeID: "bort_goodbye",
 				},
 			},
 		},

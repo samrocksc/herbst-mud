@@ -51,18 +51,18 @@ func createCharacter(svc *service.Container, repos *repository.Container) gin.Ha
 			}
 		}
 		char, err := repos.Character.Create(c.Request.Context(), repository.CreateCharacterInput{
-			Name:      req.Name,
-			UserID:    req.UserID,
-			RoomID:    req.CurrentRoom,
-			IsAdmin:   req.IsAdmin,
-			IsNPC:     req.IsNPC,
-			HP:        100,
-			MaxHP:     100,
-			Stamina:   50,
+			Name:       req.Name,
+			UserID:     req.UserID,
+			RoomID:     req.CurrentRoom,
+			IsAdmin:    req.IsAdmin,
+			IsNPC:      req.IsNPC,
+			HP:         100,
+			MaxHP:      100,
+			Stamina:    50,
 			MaxStamina: 50,
-			Mana:      50,
-			MaxMana:   50,
-			Level:     1,
+			Mana:       50,
+			MaxMana:    50,
+			Level:      1,
 		})
 		if err != nil {
 			dblog.Error("failed to create character", err, slog.String("service", "characters"), slog.String("name", req.Name), slog.Int("user_id", req.UserID))

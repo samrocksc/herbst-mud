@@ -12,6 +12,7 @@ type entCompetencyRepo struct {
 	client *db.Client
 }
 
+// NewEntCompetencyRepo returns an ent-backed implementation of the CompetencyRepo interface.
 func NewEntCompetencyRepo(client *db.Client) CompetencyRepo {
 	return &entCompetencyRepo{client: client}
 }

@@ -11,6 +11,8 @@ import (
 	"herbst-server/repository"
 )
 
+// RegisterCraftingRecipeRoutes mounts the crafting recipe CRUD endpoints
+// under the /api group protected by auth, admin, and world-access middleware.
 func RegisterCraftingRecipeRoutes(r *gin.Engine, repos *repository.Container, client *db.Client) {
 	recipes := r.Group("/api")
 	recipes.Use(middleware.AuthMiddleware(nil))
@@ -26,17 +28,17 @@ func RegisterCraftingRecipeRoutes(r *gin.Engine, repos *repository.Container, cl
 }
 
 type recipeInput struct {
-	Name               string                   `json:"name"`
-	DisplayName        string                   `json:"display_name"`
-	Description        string                   `json:"description"`
-	RequiredStationTag string                   `json:"required_station_tag"`
-	RequiredClass      string                   `json:"required_class"`
-	RequiredSkillLevel *int                     `json:"required_skill_level"`
-	RequiredSkill      string                   `json:"required_skill"`
-	Inputs             []map[string]any         `json:"inputs"`
-	Outputs            []map[string]any         `json:"outputs"`
-	CraftTimeSecs      *int                     `json:"craft_time_secs"`
-	WorldID            string                   `json:"world_id"`
+	Name               string           `json:"name"`
+	DisplayName        string           `json:"display_name"`
+	Description        string           `json:"description"`
+	RequiredStationTag string           `json:"required_station_tag"`
+	RequiredClass      string           `json:"required_class"`
+	RequiredSkillLevel *int             `json:"required_skill_level"`
+	RequiredSkill      string           `json:"required_skill"`
+	Inputs             []map[string]any `json:"inputs"`
+	Outputs            []map[string]any `json:"outputs"`
+	CraftTimeSecs      *int             `json:"craft_time_secs"`
+	WorldID            string           `json:"world_id"`
 }
 
 func recipeToMap(r *db.CraftingRecipe) gin.H {

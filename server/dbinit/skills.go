@@ -32,13 +32,13 @@ func InitSkillsAndAbilities(client *db.Client) error {
 	}
 
 	type abilityDef struct {
-		Name         string
-		Desc         string
-		AbilityType  string
-		Cooldown     int
-		ManaCost     int
-		StaminaCost  int
-		Effects      []effectDef
+		Name        string
+		Desc        string
+		AbilityType string
+		Cooldown    int
+		ManaCost    int
+		StaminaCost int
+		Effects     []effectDef
 	}
 
 	abilities := []abilityDef{

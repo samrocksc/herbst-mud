@@ -47,14 +47,14 @@ func RegisterShopRoutes(r *gin.Engine, repos *repository.Container, services *se
 // ─── Shop Template Views ─────────────────────────────────────────────────────
 
 type shopTemplateView struct {
-	ID                int    `json:"id"`
-	Name              string `json:"name"`
-	WorldID           string `json:"world_id"`
-	NPCTemplateID     string `json:"npc_template_id"`
-	CurrencyItemType  int    `json:"currency_item_type"`
-	MaxInventory      int    `json:"max_inventory"`
-	GoldReserves      int    `json:"gold_reserves"`
-	IsActive          bool   `json:"is_active"`
+	ID               int    `json:"id"`
+	Name             string `json:"name"`
+	WorldID          string `json:"world_id"`
+	NPCTemplateID    string `json:"npc_template_id"`
+	CurrencyItemType int    `json:"currency_item_type"`
+	MaxInventory     int    `json:"max_inventory"`
+	GoldReserves     int    `json:"gold_reserves"`
+	IsActive         bool   `json:"is_active"`
 }
 
 func toShopTemplateView(t *db.ShopTemplate) shopTemplateView {
@@ -92,13 +92,13 @@ func listShopTemplates(repos *repository.Container) gin.HandlerFunc {
 func createShopTemplate(repos *repository.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req struct {
-			Name              string `json:"name"`
-			WorldID           string `json:"world_id"`
-			NPCTemplateID     string `json:"npc_template_id"`
-			CurrencyItemType  int    `json:"currency_item_type"`
-			MaxInventory      int    `json:"max_inventory"`
-			GoldReserves      int    `json:"gold_reserves"`
-			IsActive          bool   `json:"is_active"`
+			Name             string `json:"name"`
+			WorldID          string `json:"world_id"`
+			NPCTemplateID    string `json:"npc_template_id"`
+			CurrencyItemType int    `json:"currency_item_type"`
+			MaxInventory     int    `json:"max_inventory"`
+			GoldReserves     int    `json:"gold_reserves"`
+			IsActive         bool   `json:"is_active"`
 		}
 		if err := c.ShouldBindJSON(&req); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -411,12 +411,12 @@ func GetShopByNPC(repos *repository.Container) gin.HandlerFunc {
 		}
 
 		c.JSON(http.StatusOK, gin.H{
-			"id":            shop.ID,
-			"name":          shop.Name,
+			"id":              shop.ID,
+			"name":            shop.Name,
 			"npc_template_id": shop.NpcTemplateID,
-			"currency_name": "gold",
-			"gold":          shop.GoldReserves,
-			"items":         clientItems,
+			"currency_name":   "gold",
+			"gold":            shop.GoldReserves,
+			"items":           clientItems,
 		})
 	}
 }

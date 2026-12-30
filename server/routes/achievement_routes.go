@@ -14,12 +14,12 @@ import (
 
 // achievementView is the JSON shape returned by the API.
 type achievementView struct {
-	ID        int    `json:"id"`
-	Name      string `json:"name"`
-	Desc      string `json:"description"`
-	Icon      string `json:"icon"`
-	XPReward  int    `json:"xp_reward"`
-	Criteria  string `json:"criteria"`
+	ID       int    `json:"id"`
+	Name     string `json:"name"`
+	Desc     string `json:"description"`
+	Icon     string `json:"icon"`
+	XPReward int    `json:"xp_reward"`
+	Criteria string `json:"criteria"`
 }
 
 // achievementInput is the request body for create and update.
@@ -27,7 +27,7 @@ type achievementInput struct {
 	Name     string `json:"name"`
 	Desc     string `json:"description"`
 	Icon     string `json:"icon"`
-	XPReward *int  `json:"xp_reward"`
+	XPReward *int   `json:"xp_reward"`
 	Criteria string `json:"criteria"`
 }
 

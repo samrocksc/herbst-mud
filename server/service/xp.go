@@ -25,8 +25,8 @@ const DefaultXPPerLevel = 200
 
 // Default stat growth values (per level) used when world config is absent.
 const (
-	DefaultHPPerLevel     = 10
-	DefaultManaPerLevel   = 5
+	DefaultHPPerLevel      = 10
+	DefaultManaPerLevel    = 5
 	DefaultStaminaPerLevel = 5
 )
 
@@ -162,10 +162,10 @@ func (s *xpAwardService) AwardXPWithSource(ctx context.Context, characterID, xpG
 		Type: events.EventXPGained,
 		Payload: map[string]interface{}{
 			"character_id": characterID,
-			"amount":        xpGained,
-			"new_xp":        charXP,
-			"new_level":     charLevel,
-			"source":        source,
+			"amount":       xpGained,
+			"new_xp":       charXP,
+			"new_level":    charLevel,
+			"source":       source,
 		},
 	})
 
@@ -250,8 +250,8 @@ type WorldConfig struct {
 		Thresholds []int   `json:"thresholds"`
 	} `json:"level_curve"`
 	StatGrowth struct {
-		HPPerLevel     int `json:"hp_per_level"`
-		ManaPerLevel   int `json:"mana_per_level"`
+		HPPerLevel      int `json:"hp_per_level"`
+		ManaPerLevel    int `json:"mana_per_level"`
 		StaminaPerLevel int `json:"stamina_per_level"`
 	} `json:"stat_growth"`
 	SkillXP struct {

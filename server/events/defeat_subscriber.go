@@ -1,9 +1,9 @@
 package events
 
 import (
-	"herbst-server/dblog"
 	"context"
 	"fmt"
+	"herbst-server/dblog"
 	"log/slog"
 	"math"
 	"math/rand"
@@ -149,6 +149,12 @@ func DefeatXPSubscriber(xpSvc XPAwarder, client *db.Client, logger *slog.Logger)
 					Save(ctx)
 			}
 
+			// TASK-008: notify the routes layer so the connected player's
+			// header (GOLD/XP/vitals) refreshes immediately after a kill.
+			if XPChangedHook != nil {
+				XPChangedHook(attackerID, newXP, adjustedXP)
+			}
+
 			if leveledUp {
 				logger.Info("character leveled up from defeat",
 					"attacker_id", attackerID,
@@ -290,4 +296,3 @@ func (s *RespawnService) processRespawns() error {
 
 	return nil
 }
-

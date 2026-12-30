@@ -44,18 +44,18 @@ func raceToView(r *db.Race) raceView {
 	}
 
 	return raceView{
-		ID:             r.ID,
-		Name:           r.Name,
-		DisplayName:    r.DisplayName,
-		Description:    r.Description,
-		StatModifiers:  statMod,
-		SkillGrants:    skillGrants,
-		EquipmentSlots: r.EquipmentSlots,
+		ID:              r.ID,
+		Name:            r.Name,
+		DisplayName:     r.DisplayName,
+		Description:     r.Description,
+		StatModifiers:   statMod,
+		SkillGrants:     skillGrants,
+		EquipmentSlots:  r.EquipmentSlots,
 		RequirementTags: r.RequirementTags,
-		Color:          r.Color,
-		Tags:           tagNames,
-		WorldID:        r.WorldID,
-		Resistances:    r.Resistances,
+		Color:           r.Color,
+		Tags:            tagNames,
+		WorldID:         r.WorldID,
+		Resistances:     r.Resistances,
 		Vulnerabilities: r.Vulnerabilities,
 	}
 }

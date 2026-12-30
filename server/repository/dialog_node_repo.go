@@ -12,6 +12,7 @@ type entDialogNodeRepo struct {
 	client *db.Client
 }
 
+// NewEntDialogNodeRepo returns an ent-backed implementation of the DialogNodeRepo interface.
 func NewEntDialogNodeRepo(client *db.Client) DialogNodeRepo {
 	return &entDialogNodeRepo{client: client}
 }

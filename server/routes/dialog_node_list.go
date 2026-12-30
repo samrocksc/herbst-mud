@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"herbst-server/db"
-	"herbst-server/dblog"
 	"herbst-server/db/dialognode"
+	"herbst-server/dblog"
 	"herbst-server/repository"
 )
 

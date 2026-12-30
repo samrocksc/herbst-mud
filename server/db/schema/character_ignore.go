@@ -12,6 +12,7 @@ type CharacterIgnore struct {
 	ent.Schema
 }
 
+// Fields of the CharacterIgnore entity.
 func (CharacterIgnore) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("ignoredCharacterId").
@@ -24,6 +25,7 @@ func (CharacterIgnore) Fields() []ent.Field {
 	}
 }
 
+// Edges of the CharacterIgnore entity.
 func (CharacterIgnore) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("ignorer", Character.Type).

@@ -29,6 +29,7 @@ type ClassSpecialty struct {
 	Description string `json:"description,omitempty"`
 }
 
+// Fields of the Faction.
 func (Faction) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name"),
@@ -51,6 +52,7 @@ func (Faction) Fields() []ent.Field {
 	}
 }
 
+// Edges of the Faction.
 func (Faction) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("category", FactionCategory.Type).

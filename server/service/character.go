@@ -19,16 +19,20 @@ import (
 )
 
 type characterService struct {
-	repos   *repository.Container
-	client  *db.Client
+	repos  *repository.Container
+	client *db.Client
 }
 
+// NewCharacterService returns a CharacterService backed by a repository
+// container and the shared DB client.
 func NewCharacterService(client *db.Client, repos *repository.Container) CharacterService {
 	return &characterService{repos: repos, client: client}
 }
 
+// Character service domain errors. Route handlers map these to HTTP
+// statuses.
 var (
-	ErrCharacterNotFound = errors.New("character not found")
+	ErrCharacterNotFound  = errors.New("character not found")
 	ErrCharacterNameTaken = errors.New("character name already exists")
 	ErrTooManyCharacters  = errors.New("maximum of 3 characters per user reached")
 	ErrInvalidRace        = errors.New("invalid race")
@@ -36,15 +40,18 @@ var (
 	ErrWorldNotReady      = errors.New("world is not ready for character creation")
 )
 
+// CreateCharacterInput carries the fields for creating a new character:
+// owner id, name, race, gender, class, description, target world, and
+// faction names.
 type CreateCharacterInput struct {
-	UserID   int
-	Name     string
-	Race     string
-	Gender   string
-	Class    string
+	UserID      int
+	Name        string
+	Race        string
+	Gender      string
+	Class       string
 	Description string
-	WorldID  string
-	Factions []string
+	WorldID     string
+	Factions    []string
 }
 
 func (s *characterService) CreateCharacter(ctx context.Context, input CreateCharacterInput) (*db.Character, error) {
@@ -137,33 +144,33 @@ func (s *characterService) CreateCharacter(ctx context.Context, input CreateChar
 		startingRoomID = rootRooms[0].ID
 	}
 	char, err := s.repos.Character.Create(ctx, repository.CreateCharacterInput{
-		Name:            input.Name,
-		UserID:          input.UserID,
-		RoomID:          startingRoomID,
-		StartingRoomID:  startingRoomID,
-		RespawnRoomID:   startingRoomID,
-		WorldID:         input.WorldID,
-		WorldIntID:      worldIntID,
-		IsNPC:           false,
-		Race:            race,
-		Gender:          gen,
-		Description:     input.Description,
-		Class:           class,
-		Specialty:       specialty,
-		HP:              100,
-		MaxHP:           100,
-		Stamina:         50,
-		MaxStamina:      50,
-		Mana:            50,
-		MaxMana:         50,
-		Level:           1,
-		XP:              0,
-		Strength:        baseStrength,
-		Dexterity:       baseDexterity,
-		Constitution:    baseConstitution,
-		Intelligence:    baseIntelligence,
-		Wisdom:          baseWisdom,
-		Charisma:        baseCharisma,
+		Name:           input.Name,
+		UserID:         input.UserID,
+		RoomID:         startingRoomID,
+		StartingRoomID: startingRoomID,
+		RespawnRoomID:  startingRoomID,
+		WorldID:        input.WorldID,
+		WorldIntID:     worldIntID,
+		IsNPC:          false,
+		Race:           race,
+		Gender:         gen,
+		Description:    input.Description,
+		Class:          class,
+		Specialty:      specialty,
+		HP:             100,
+		MaxHP:          100,
+		Stamina:        50,
+		MaxStamina:     50,
+		Mana:           50,
+		MaxMana:        50,
+		Level:          1,
+		XP:             0,
+		Strength:       baseStrength,
+		Dexterity:      baseDexterity,
+		Constitution:   baseConstitution,
+		Intelligence:   baseIntelligence,
+		Wisdom:         baseWisdom,
+		Charisma:       baseCharisma,
 	})
 	if err != nil {
 		return nil, err
@@ -217,6 +224,8 @@ func (s *characterService) DeleteCharacter(ctx context.Context, charID int) erro
 	return s.repos.Character.Delete(ctx, charID)
 }
 
+// HashPassword hashes a plaintext password with bcrypt at the default cost
+// and returns the resulting hash string.
 func HashPassword(password string) (string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {

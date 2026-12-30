@@ -12,6 +12,7 @@ type CharacterFaction struct {
 	ent.Schema
 }
 
+// Fields of the CharacterFaction entity.
 func (CharacterFaction) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("reputation").
@@ -25,6 +26,7 @@ func (CharacterFaction) Fields() []ent.Field {
 	}
 }
 
+// Edges of the CharacterFaction entity.
 func (CharacterFaction) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("character", Character.Type).

@@ -11,6 +11,7 @@ type FactionRequiredTag struct {
 	ent.Schema
 }
 
+// Fields of the FactionRequiredTag entity.
 func (FactionRequiredTag) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("required_tag").
@@ -18,6 +19,7 @@ func (FactionRequiredTag) Fields() []ent.Field {
 	}
 }
 
+// Edges of the FactionRequiredTag entity.
 func (FactionRequiredTag) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("faction", Faction.Type).

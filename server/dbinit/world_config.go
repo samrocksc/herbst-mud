@@ -11,10 +11,10 @@ import (
 // defaultWorldConfig is the default config seeded for worlds that don't have one.
 var defaultWorldConfig = map[string]interface{}{
 	"level_curve": map[string]interface{}{
-		"mode":      "percentage",
-		"base_xp":   1000,
+		"mode":       "percentage",
+		"base_xp":    1000,
 		"percentage": 50,
-		"max_level": 50,
+		"max_level":  50,
 	},
 	"stat_growth": map[string]interface{}{
 		"hp_per_level":      10,
@@ -22,8 +22,8 @@ var defaultWorldConfig = map[string]interface{}{
 		"stamina_per_level": 5,
 	},
 	"skill_xp": map[string]interface{}{
-		"usage_diminishing_returns":  true,
-		"usage_cap_per_hour":         100,
+		"usage_diminishing_returns": true,
+		"usage_cap_per_hour":        100,
 		"anti_grind_kill_threshold": 20,
 	},
 }

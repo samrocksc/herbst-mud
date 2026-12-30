@@ -24,7 +24,7 @@ func getCharacterGold(repos *repository.Container) gin.HandlerFunc {
 		}
 
 		c.JSON(http.StatusOK, gin.H{
-			"character_id":  id,
+			"character_id": id,
 			"gold_credits": char.GoldCredits,
 		})
 	}
@@ -66,9 +66,9 @@ func addCharacterGold(repos *repository.Container) gin.HandlerFunc {
 
 		slog.Info("gold added", slog.String("service", "characters"), slog.Int("character_id", id), slog.Int("amount", req.Amount), slog.String("source", req.Source))
 		c.JSON(http.StatusOK, gin.H{
-			"character_id":  id,
+			"character_id": id,
 			"gold_credits": updated.GoldCredits,
-			"amount_added":  req.Amount,
+			"amount_added": req.Amount,
 		})
 	}
 }
@@ -114,7 +114,7 @@ func spendCharacterGold(repos *repository.Container) gin.HandlerFunc {
 
 		slog.Info("gold spent", slog.String("service", "characters"), slog.Int("character_id", id), slog.Int("amount", req.Amount), slog.String("reason", req.Reason))
 		c.JSON(http.StatusOK, gin.H{
-			"character_id":  id,
+			"character_id": id,
 			"gold_credits": updated.GoldCredits,
 			"amount_spent": req.Amount,
 		})

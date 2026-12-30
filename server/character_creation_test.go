@@ -44,6 +44,7 @@ func uniqueNameSuffix(n int) string {
 	return string(b)
 }
 
+// TestCharacterCreationFlow is part of the Herbst Mud implementation.
 func TestCharacterCreationFlow(t *testing.T) {
 	client := setupTestClient(t)
 	defer client.Close()
@@ -110,7 +111,7 @@ func TestCharacterCreationFlow(t *testing.T) {
 		ID             int    `json:"id"`
 		Name           string `json:"name"`
 		Hitpoints      int    `json:"hitpoints"`
-		MaxHitpoints    int    `json:"max_hitpoints"`
+		MaxHitpoints   int    `json:"max_hitpoints"`
 		StartingRoomId int    `json:"startingRoomId"`
 	}
 	json.Unmarshal(charWriter.Body.Bytes(), &createdChar)

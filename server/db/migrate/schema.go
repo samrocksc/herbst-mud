@@ -1022,12 +1022,21 @@ var (
 		{Name: "version", Type: field.TypeInt, Default: 1},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "zone_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "parent_room_id", Type: field.TypeInt, Nullable: true},
 	}
 	// RoomsTable holds the schema information for the "rooms" table.
 	RoomsTable = &schema.Table{
 		Name:       "rooms",
 		Columns:    RoomsColumns,
 		PrimaryKey: []*schema.Column{RoomsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "rooms_rooms_children",
+				Columns:    []*schema.Column{RoomsColumns[14]},
+				RefColumns: []*schema.Column{RoomsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
 	}
 	// ShopItemsColumns holds the columns for the "shop_items" table.
 	ShopItemsColumns = []*schema.Column{
@@ -1330,6 +1339,8 @@ var (
 		{Name: "min_level", Type: field.TypeInt, Default: 1},
 		{Name: "color", Type: field.TypeString, Nullable: true},
 		{Name: "room_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "combat_policy", Type: field.TypeString, Default: "free"},
+		{Name: "required_faction", Type: field.TypeInt, Nullable: true},
 		{Name: "parent_zone_id", Type: field.TypeString, Nullable: true},
 	}
 	// ZonesTable holds the schema information for the "zones" table.
@@ -1340,7 +1351,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "zones_zones_children",
-				Columns:    []*schema.Column{ZonesColumns[7]},
+				Columns:    []*schema.Column{ZonesColumns[9]},
 				RefColumns: []*schema.Column{ZonesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1668,6 +1679,7 @@ func init() {
 	NpcTemplatesTable.ForeignKeys[0].RefTable = RacesTable
 	QuestProgressesTable.ForeignKeys[0].RefTable = CharactersTable
 	QuestProgressesTable.ForeignKeys[1].RefTable = QuestsTable
+	RoomsTable.ForeignKeys[0].RefTable = RoomsTable
 	ShopTemplatesTable.ForeignKeys[0].RefTable = CharactersTable
 	SkillsTable.ForeignKeys[0].RefTable = SkillsTable
 	SkillsTable.ForeignKeys[1].RefTable = WorldsTable

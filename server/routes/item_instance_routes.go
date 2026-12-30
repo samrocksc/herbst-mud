@@ -8,9 +8,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"herbst-server/db"
-	"herbst-server/dblog"
 	"herbst-server/db/equipment"
 	"herbst-server/db/room"
+	"herbst-server/dblog"
 	"herbst-server/middleware"
 	"herbst-server/repository"
 )
@@ -183,7 +183,7 @@ func listItemInstances(repos *repository.Container, client *db.Client) gin.Handl
 func createItemInstance(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req struct {
-			WorldID            string `json:"world_id"`
+			WorldID             string `json:"world_id"`
 			EquipmentTemplateID int    `json:"equipment_template_id"`
 			Name                string `json:"name"`
 			Description         string `json:"description"`
@@ -206,8 +206,8 @@ func createItemInstance(repos *repository.Container, client *db.Client) gin.Hand
 			IsLocked            bool   `json:"isLocked"`
 			KeyItemID           string `json:"keyItemID"`
 			ContainedItems      string `json:"containedItems"`
-			RevealCondition     string         `json:"revealCondition"`
-			RoomID              int            `json:"room_id"`
+			RevealCondition     string `json:"revealCondition"`
+			RoomID              int    `json:"room_id"`
 			// Combat fields (EQUIP-002)
 			ArmorRating           int            `json:"armor_rating"`
 			ArmorType             string         `json:"armor_type"`
@@ -435,20 +435,20 @@ func updateItemInstance(repos *repository.Container, client *db.Client) gin.Hand
 			IsLocked          *bool   `json:"isLocked"`
 			KeyItemID         *string `json:"keyItemID"`
 			ContainedItems    *string `json:"containedItems"`
-			RevealCondition   *string         `json:"revealCondition"`
+			RevealCondition   *string `json:"revealCondition"`
 			// Combat fields (EQUIP-002)
-			ArmorRating           *int            `json:"armor_rating"`
-			ArmorType             *string         `json:"armor_type"`
+			ArmorRating           *int           `json:"armor_rating"`
+			ArmorType             *string        `json:"armor_type"`
 			Stats                 map[string]int `json:"stats"`
-			Rarity                *string         `json:"rarity"`
-			SkillRequirement      *string         `json:"skill_requirement"`
-			SkillRequirementLevel *int            `json:"skill_requirement_level"`
-			DamageDiceCount       *int            `json:"damage_dice_count"`
-			DamageDiceSides       *int            `json:"damage_dice_sides"`
-			DamageBonus           *int            `json:"damage_bonus"`
-			DamageType            *string         `json:"damage_type"`
-			WeaponType            *string         `json:"weapon_type"`
-			IsTwoHanded           *bool           `json:"is_two_handed"`
+			Rarity                *string        `json:"rarity"`
+			SkillRequirement      *string        `json:"skill_requirement"`
+			SkillRequirementLevel *int           `json:"skill_requirement_level"`
+			DamageDiceCount       *int           `json:"damage_dice_count"`
+			DamageDiceSides       *int           `json:"damage_dice_sides"`
+			DamageBonus           *int           `json:"damage_bonus"`
+			DamageType            *string        `json:"damage_type"`
+			WeaponType            *string        `json:"weapon_type"`
+			IsTwoHanded           *bool          `json:"is_two_handed"`
 		}
 		if err := c.ShouldBindJSON(&req); err != nil {
 			slog.Warn("bad request", slog.String("service", "items"), slog.String("reason", "invalid request body"), slog.String("error", err.Error()))

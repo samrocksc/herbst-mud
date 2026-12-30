@@ -11,6 +11,7 @@ type entGameConfigRepo struct {
 	client *db.Client
 }
 
+// NewEntGameConfigRepo returns an ent-backed implementation of the GameConfigRepo interface.
 func NewEntGameConfigRepo(client *db.Client) GameConfigRepo {
 	return &entGameConfigRepo{client: client}
 }

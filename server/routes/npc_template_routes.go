@@ -46,8 +46,8 @@ type npcTemplateView struct {
 	Greeting        string         `json:"greeting"`
 	RespawnRooms    []string       `json:"respawn_rooms"`
 	RespawnCooldown int            `json:"respawn_cooldown"`
-	GoldMin          int            `json:"gold_min"`
-	GoldMax          int            `json:"gold_max"`
+	GoldMin         int            `json:"gold_min"`
+	GoldMax         int            `json:"gold_max"`
 	WorldID         string         `json:"world_id"`
 }
 
@@ -90,8 +90,8 @@ func listNPCTemplates(repos *repository.Container) gin.HandlerFunc {
 				Greeting:        t.Greeting,
 				RespawnRooms:    t.RespawnRooms,
 				RespawnCooldown: t.RespawnCooldown,
-				GoldMin:          t.GoldMin,
-				GoldMax:          t.GoldMax,
+				GoldMin:         t.GoldMin,
+				GoldMax:         t.GoldMax,
 				WorldID:         t.WorldID,
 			}
 		}
@@ -128,8 +128,8 @@ func getNPCTemplate(repos *repository.Container) gin.HandlerFunc {
 			Greeting:        tmpl.Greeting,
 			RespawnRooms:    tmpl.RespawnRooms,
 			RespawnCooldown: tmpl.RespawnCooldown,
-			GoldMin:          tmpl.GoldMin,
-			GoldMax:          tmpl.GoldMax,
+			GoldMin:         tmpl.GoldMin,
+			GoldMax:         tmpl.GoldMax,
 			WorldID:         tmpl.WorldID,
 		})
 	}
@@ -151,8 +151,8 @@ func createNPCTemplate(repos *repository.Container) gin.HandlerFunc {
 			Greeting        string         `json:"greeting"`
 			RespawnRooms    []string       `json:"respawn_rooms"`
 			RespawnCooldown int            `json:"respawn_cooldown"`
-			GoldMin          int            `json:"gold_min"`
-			GoldMax          int            `json:"gold_max"`
+			GoldMin         int            `json:"gold_min"`
+			GoldMax         int            `json:"gold_max"`
 			WorldID         string         `json:"world_id"`
 		}
 		if err := c.ShouldBindJSON(&req); err != nil {
@@ -196,8 +196,8 @@ func createNPCTemplate(repos *repository.Container) gin.HandlerFunc {
 			Greeting:        req.Greeting,
 			RespawnRooms:    req.RespawnRooms,
 			RespawnCooldown: &cooldown,
-			GoldMin:          req.GoldMin,
-			GoldMax:          req.GoldMax,
+			GoldMin:         req.GoldMin,
+			GoldMax:         req.GoldMax,
 			WorldID:         req.WorldID,
 		})
 		if err != nil {
@@ -221,8 +221,8 @@ func createNPCTemplate(repos *repository.Container) gin.HandlerFunc {
 			Greeting:        created.Greeting,
 			RespawnRooms:    created.RespawnRooms,
 			RespawnCooldown: created.RespawnCooldown,
-			GoldMin:          created.GoldMin,
-			GoldMax:          created.GoldMax,
+			GoldMin:         created.GoldMin,
+			GoldMax:         created.GoldMax,
 			WorldID:         created.WorldID,
 		})
 	}
@@ -243,8 +243,8 @@ type updateNPCTemplateRequest struct {
 	Greeting        *string         `json:"greeting"`
 	RespawnRooms    *[]string       `json:"respawn_rooms"`
 	RespawnCooldown *int            `json:"respawn_cooldown"`
-	GoldMin          *int            `json:"gold_min"`
-	GoldMax          *int            `json:"gold_max"`
+	GoldMin         *int            `json:"gold_min"`
+	GoldMax         *int            `json:"gold_max"`
 	WorldID         *string         `json:"world_id"`
 }
 
@@ -276,9 +276,9 @@ func updateNPCTemplate(repos *repository.Container) gin.HandlerFunc {
 			Greeting:        req.Greeting,
 			RespawnRooms:    req.RespawnRooms,
 			RespawnCooldown: req.RespawnCooldown,
-			GoldMin:          req.GoldMin,
-			GoldMax:          req.GoldMax,
-			}
+			GoldMin:         req.GoldMin,
+			GoldMax:         req.GoldMax,
+		}
 		if req.Disposition != nil {
 			switch *req.Disposition {
 			case "hostile", "friendly", "neutral", "shopkeeper":
@@ -312,9 +312,9 @@ func updateNPCTemplate(repos *repository.Container) gin.HandlerFunc {
 			Greeting:        updated.Greeting,
 			RespawnRooms:    updated.RespawnRooms,
 			RespawnCooldown: updated.RespawnCooldown,
-			GoldMin:          updated.GoldMin,
-			GoldMax:          updated.GoldMax,
-			})
+			GoldMin:         updated.GoldMin,
+			GoldMax:         updated.GoldMax,
+		})
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 	"herbst-server/db/schema"
 )
 
+// CraftingRecipeRepo defines CRUD operations for crafting recipes, keyed by recipe name.
 type CraftingRecipeRepo interface {
 	Get(ctx context.Context, name string) (*db.CraftingRecipe, error)
 	List(ctx context.Context, worldID, stationTag string) ([]*db.CraftingRecipe, error)
@@ -20,6 +21,7 @@ type entCraftingRecipeRepo struct {
 	client *db.Client
 }
 
+// NewEntCraftingRecipeRepo returns an ent-backed implementation of the CraftingRecipeRepo interface.
 func NewEntCraftingRecipeRepo(client *db.Client) CraftingRecipeRepo {
 	return &entCraftingRecipeRepo{client: client}
 }
@@ -39,18 +41,19 @@ func (r *entCraftingRecipeRepo) List(ctx context.Context, worldID, stationTag st
 	return query.All(ctx)
 }
 
+// CreateCraftingRecipeInput carries the values used to create a crafting recipe, including its requirements and ingredient/output lists.
 type CreateCraftingRecipeInput struct {
-	Name                string
-	DisplayName         string
-	Description         string
-	RequiredStationTag  string
-	RequiredClass       string
-	RequiredSkillLevel  int
-	RequiredSkill       string
-	Inputs              []schema.CraftingInput
-	Outputs             []schema.CraftingOutput
-	CraftTimeSecs       int
-	WorldID             string
+	Name               string
+	DisplayName        string
+	Description        string
+	RequiredStationTag string
+	RequiredClass      string
+	RequiredSkillLevel int
+	RequiredSkill      string
+	Inputs             []schema.CraftingInput
+	Outputs            []schema.CraftingOutput
+	CraftTimeSecs      int
+	WorldID            string
 }
 
 func (r *entCraftingRecipeRepo) Create(ctx context.Context, input CreateCraftingRecipeInput) (*db.CraftingRecipe, error) {
@@ -77,6 +80,7 @@ func (r *entCraftingRecipeRepo) Create(ctx context.Context, input CreateCrafting
 	return builder.Save(ctx)
 }
 
+// CraftingRecipeUpdates holds optional partial updates for a crafting recipe; nil fields are left unchanged.
 type CraftingRecipeUpdates struct {
 	DisplayName        *string
 	Description        *string

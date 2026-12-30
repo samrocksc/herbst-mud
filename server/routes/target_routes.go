@@ -13,12 +13,16 @@ import (
 	"log/slog"
 )
 
+// TargetSearchResult is a single hit from the target lookup, identifying an
+// effect, dialog node, or crafting recipe by ID, name, and type.
 type TargetSearchResult struct {
-	ID     int    `json:"id"`
-	Name   string `json:"name"`
-	Type   string `json:"type"`
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	Type string `json:"type"`
 }
 
+// RegisterTargetRoutes mounts the target search endpoints under the /api
+// group protected by auth, admin, and world-access middleware.
 func RegisterTargetRoutes(r *gin.Engine, repos *repository.Container, client *db.Client) {
 	targets := r.Group("/api")
 	targets.Use(middleware.AuthMiddleware(nil))

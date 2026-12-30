@@ -40,12 +40,18 @@ const (
 	FieldTags = "tags"
 	// FieldZoneIds holds the string denoting the zone_ids field in the database.
 	FieldZoneIds = "zone_ids"
+	// FieldParentRoomID holds the string denoting the parent_room_id field in the database.
+	FieldParentRoomID = "parent_room_id"
 	// EdgeCharacters holds the string denoting the characters edge name in mutations.
 	EdgeCharacters = "characters"
 	// EdgeEquipment holds the string denoting the equipment edge name in mutations.
 	EdgeEquipment = "equipment"
 	// EdgeZones holds the string denoting the zones edge name in mutations.
 	EdgeZones = "zones"
+	// EdgeChildren holds the string denoting the children edge name in mutations.
+	EdgeChildren = "children"
+	// EdgeParent holds the string denoting the parent edge name in mutations.
+	EdgeParent = "parent"
 	// Table holds the table name of the room in the database.
 	Table = "rooms"
 	// CharactersTable is the table that holds the characters relation/edge.
@@ -67,6 +73,14 @@ const (
 	// ZonesInverseTable is the table name for the Zone entity.
 	// It exists in this package in order to avoid circular dependency with the "zone" package.
 	ZonesInverseTable = "zones"
+	// ChildrenTable is the table that holds the children relation/edge.
+	ChildrenTable = "rooms"
+	// ChildrenColumn is the table column denoting the children relation/edge.
+	ChildrenColumn = "parent_room_id"
+	// ParentTable is the table that holds the parent relation/edge.
+	ParentTable = "rooms"
+	// ParentColumn is the table column denoting the parent relation/edge.
+	ParentColumn = "parent_room_id"
 )
 
 // Columns holds all SQL columns for room fields.
@@ -85,6 +99,7 @@ var Columns = []string{
 	FieldVersion,
 	FieldTags,
 	FieldZoneIds,
+	FieldParentRoomID,
 }
 
 var (
@@ -205,6 +220,11 @@ func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
+// ByParentRoomID orders the results by the parent_room_id field.
+func ByParentRoomID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldParentRoomID, opts...).ToFunc()
+}
+
 // ByCharactersCount orders the results by characters count.
 func ByCharactersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -246,6 +266,27 @@ func ByZones(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newZonesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByChildrenCount orders the results by children count.
+func ByChildrenCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newChildrenStep(), opts...)
+	}
+}
+
+// ByChildren orders the results by children terms.
+func ByChildren(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newChildrenStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByParentField orders the results by parent field.
+func ByParentField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newParentStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newCharactersStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -265,5 +306,19 @@ func newZonesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ZonesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2M, false, ZonesTable, ZonesPrimaryKey...),
+	)
+}
+func newChildrenStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(Table, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ChildrenTable, ChildrenColumn),
+	)
+}
+func newParentStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(Table, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ParentTable, ParentColumn),
 	)
 }

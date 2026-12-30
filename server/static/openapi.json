@@ -2539,6 +2539,100 @@
           "Skills"
         ]
       }
+    },
+    "/api/exits/connect": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "link result"
+          },
+          "400": {
+            "description": "invalid body/self-room/cross-world"
+          },
+          "401": {
+            "description": "unauthorized"
+          },
+          "403": {
+            "description": "forbidden"
+          },
+          "404": {
+            "description": "source or target room not found"
+          },
+          "409": {
+            "description": "source or target slot occupied; ADR-0008 enclosure boundary refusal - exits crossing an enclosure boundary are only allowed through the enclosure entry room"
+          }
+        }
+      }
+    },
+    "/api/zones": {
+      "get": {
+        "summary": "List zones"
+      },
+      "post": {
+        "summary": "Create zone"
+      }
+    },
+    "/api/zones/{id}": {
+      "get": {
+        "summary": "Get zone"
+      },
+      "put": {
+        "summary": "Update zone with combat_policy/required_faction"
+      },
+      "delete": {
+        "summary": "Delete zone"
+      }
+    },
+    "/api/zones/{id}/rooms": {
+      "get": {
+        "summary": "List zone rooms"
+      }
+    },
+    "/api/rooms/{id}/interior": {
+      "get": {
+        "summary": "List interior rooms of an enclosure",
+        "description": "Children rooms of the enclosure room (ADR-0008), same orthogonal shape as the standard rooms list - clients compute layout from exits as today.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "rooms inside the enclosure (possibly empty array)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Room"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid room id"
+          },
+          "401": {
+            "description": "unauthorized"
+          },
+          "403": {
+            "description": "forbidden (admin only)"
+          },
+          "404": {
+            "description": "room not found"
+          }
+        },
+        "tags": [
+          "Rooms"
+        ]
+      }
     }
   },
   "components": {
@@ -2738,6 +2832,11 @@
           },
           "atmosphere": {
             "type": "string"
+          },
+          "parent_room_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Enclosure: room this room sits inside of (ADR-0008). Null = outside plane. Max 2 levels deep."
           }
         }
       },
@@ -2759,6 +2858,11 @@
           },
           "exits": {
             "type": "object"
+          },
+          "parent_room_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Create: place the room inside the given enclosure entry room. Update: absent = unchanged, 0 = move out. Same world required; nesting stays within 2 levels (outside -> enclosure -> interior)."
           }
         }
       },
@@ -2836,34 +2940,29 @@
           "name": {
             "type": "string"
           },
-          "description": {
+          "slug": {
             "type": "string"
           },
-          "skillType": {
-            "type": "string"
+          "skill_class": {
+            "type": "string",
+            "description": "passive or active"
           },
-          "effectType": {
-            "type": "string"
+          "required_tag": {
+            "type": "string",
+            "description": "Tag required to unlock this skill beyond faction membership"
           },
-          "effectValue": {
-            "type": "number"
+          "proc_chance": {
+            "type": "number",
+            "format": "double",
+            "description": "For passives: % chance to proc (0.15 = 15%)"
           },
-          "cooldown": {
+          "proc_event": {
+            "type": "string",
+            "description": "What triggers the proc: on_hit, on_hit_received, on_crit, on_kill"
+          },
+          "cooldown_seconds": {
             "type": "integer",
-            "description": "ticks"
-          },
-          "cooldownSeconds": {
-            "type": "integer",
-            "description": "seconds"
-          },
-          "manaCost": {
-            "type": "integer"
-          },
-          "staminaCost": {
-            "type": "integer"
-          },
-          "hpCost": {
-            "type": "integer"
+            "description": "For actives: cooldown in seconds"
           }
         }
       },
@@ -3076,41 +3175,6 @@
           },
           "size": {
             "type": "string"
-          }
-        }
-      },
-      "Skill": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "skill_class": {
-            "type": "string",
-            "description": "passive or active"
-          },
-          "required_tag": {
-            "type": "string",
-            "description": "Tag required to unlock this skill beyond faction membership"
-          },
-          "proc_chance": {
-            "type": "number",
-            "format": "double",
-            "description": "For passives: % chance to proc (0.15 = 15%)"
-          },
-          "proc_event": {
-            "type": "string",
-            "description": "What triggers the proc: on_hit, on_hit_received, on_crit, on_kill"
-          },
-          "cooldown_seconds": {
-            "type": "integer",
-            "description": "For actives: cooldown in seconds"
           }
         }
       },

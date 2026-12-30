@@ -6,10 +6,11 @@ import (
 	"herbst-server/db/room"
 	"testing"
 
-	_ "herbst-server/db/runtime"
 	_ "github.com/mattn/go-sqlite3"
+	_ "herbst-server/db/runtime"
 )
 
+// TestInitJunkyard is part of the Herbst Mud implementation.
 func TestInitJunkyard(t *testing.T) {
 	client, err := db.Open("sqlite3", "file:junkyard_test?mode=memory&_foreign_keys=on")
 	if err != nil {
@@ -75,6 +76,7 @@ func TestInitJunkyard(t *testing.T) {
 	t.Logf("Junkyard test passed: created %d rooms total", len(allRooms))
 }
 
+// TestInitJunkyardIdempotent is part of the Herbst Mud implementation.
 func TestInitJunkyardIdempotent(t *testing.T) {
 	client, err := db.Open("sqlite3", "file:junkyard_idempotent_test?mode=memory&_foreign_keys=on")
 	if err != nil {
@@ -115,6 +117,7 @@ func TestInitJunkyardIdempotent(t *testing.T) {
 	t.Logf("Idempotency test passed: %d rooms (unchanged)", roomsAfter)
 }
 
+// TestInitJunkyardGolemSpawns is part of the Herbst Mud implementation.
 func TestInitJunkyardGolemSpawns(t *testing.T) {
 	client, err := db.Open("sqlite3", "file:junkyard_golem_test?mode=memory&_foreign_keys=on")
 	if err != nil {

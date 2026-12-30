@@ -1,13 +1,13 @@
 package routes
 
 import (
+	"github.com/gin-gonic/gin"
 	"herbst-server/db"
 	"herbst-server/db/dialognode"
 	"herbst-server/dblog"
 	"herbst-server/middleware"
-	"log/slog"
-	"github.com/gin-gonic/gin"
 	"herbst-server/repository"
+	"log/slog"
 )
 
 // RegisterDialogNodeRoutes registers CRUD endpoints for DialogNode definitions.

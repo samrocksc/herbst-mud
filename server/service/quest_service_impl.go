@@ -12,7 +12,7 @@ import (
 
 // questService implements QuestService using repository interfaces.
 type questService struct {
-	repo  repository.QuestRepo
+	repo   repository.QuestRepo
 	qpRepo repository.QuestProgressRepo
 }
 
@@ -23,7 +23,7 @@ func NewQuestService(repo repository.QuestRepo, qpRepo repository.QuestProgressR
 
 // validRepeatModes maps valid repeat mode strings to their ent enum values.
 var validRepeatModes = map[string]bool{
-	string(quest.RepeatModeNone):    true,
+	string(quest.RepeatModeNone):     true,
 	string(quest.RepeatModeCooldown): true,
 	string(quest.RepeatModeAlways):   true,
 }
@@ -76,8 +76,8 @@ func (s *questService) UpdateQuest(ctx context.Context, id int, input UpdateQues
 		Name:                 input.Name,
 		Description:          input.Description,
 		PrerequisiteQuestIDs: input.PrerequisiteQuestIDs,
-		CooldownHours:       input.CooldownHours,
-		IsActive:            input.IsActive,
+		CooldownHours:        input.CooldownHours,
+		IsActive:             input.IsActive,
 	}
 	if input.Objectives != nil {
 		objs := questObjectivesToSchema(*input.Objectives)

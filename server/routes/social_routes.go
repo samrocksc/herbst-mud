@@ -6,9 +6,9 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"herbst-server/dblog"
 	"herbst-server/db"
 	"herbst-server/db/socialcommand"
+	"herbst-server/dblog"
 	"herbst-server/middleware"
 )
 

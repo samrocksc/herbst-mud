@@ -1,15 +1,16 @@
+// Package main is the herbst MUD server entrypoint.
 package main
 
 import (
 	"context"
 	"fmt"
+	_ "github.com/lib/pq"
 	"log"
 	"log/slog"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
-	_ "github.com/lib/pq"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -18,8 +19,8 @@ import (
 	"herbst-server/content"
 	"herbst-server/db"
 	"herbst-server/db/applog"
-	"herbst-server/dblog"
 	"herbst-server/dbinit"
+	"herbst-server/dblog"
 	"herbst-server/events"
 	"herbst-server/middleware"
 	"herbst-server/repository"
@@ -44,7 +45,7 @@ func getDBConfig() string {
 
 	// Check if this is development mode (no env vars set)
 	isDev := host == "" && user == ""
-	
+
 	// For development only - use defaults if all env vars are empty
 	if isDev {
 		log.Println("Warning: Using development database defaults. Set DATABASE_URL or DB_* env vars for production.")
@@ -152,6 +153,11 @@ func main() {
 		log.Printf("Warning: failed to seed default resistances: %v", err)
 	}
 
+	// Seed ADR-0007 guild zones (combat policies) for Denrique's Pizzeria
+	if err := dbinit.SeedGuildZones(client); err != nil {
+		log.Printf("Warning: failed to seed guild zones: %v", err)
+	}
+
 	// Initialize world manager (Week 8: Multi-World Support)
 	worldManager, err := content.NewWorldManager("/home/sam/GitHub/herbst-mud/content")
 	if err != nil {
@@ -175,10 +181,9 @@ func main() {
 		log.Printf("Default world: %s", defaultWorld)
 	}
 
-
 	// Set up Gin router
 	router := gin.Default()
-	
+
 	// Prevent CDN/proxy caching of dynamic API responses (fixes #317:
 	// NPC endpoint returns 304 from non-local due to DO App Platform CDN)
 	router.Use(func(c *gin.Context) {
@@ -230,7 +235,7 @@ func main() {
 	})
 
 	// Rate limiting middleware - prevents DoS/brute force
-	rate := getEnv("RATE_LIMIT", "100") // requests per minute
+	rate := getEnv("RATE_LIMIT", "100")   // requests per minute
 	window := getEnv("RATE_WINDOW", "60") // seconds
 	rateInt, _ := strconv.Atoi(rate)
 	if rateInt == 0 {
@@ -240,7 +245,7 @@ func main() {
 	if windowInt == 0 {
 		windowInt = 60
 	}
-	
+
 	limiterStore := memory.NewStore()
 	limiterRate := limiter.Rate{
 		Period: time.Duration(windowInt) * time.Second,
@@ -300,8 +305,8 @@ func main() {
 	// Register equipment routes (GitHub #89 - Item system)
 	routes.RegisterEquipmentRoutes(router, repos, client)
 
-	// Register equipment equip/unequip routes (EQUIP-003)
-	routes.RegisterEquipmentEquipRoutes(router, repos)
+	// Register equipment equip/unequip routes (TASK-004 / ADR-0005)
+	routes.RegisterEquipmentEquipRoutes(router, services)
 
 	// Register backup routes
 	routes.RegisterBackupRoutes(router, client)
@@ -468,7 +473,7 @@ func main() {
 // slogmulti fans log records to multiple slog.Handler implementations.
 type slogmulti struct {
 	stdout slog.Handler
-	db    slog.Handler
+	db     slog.Handler
 }
 
 func (h slogmulti) Enabled(ctx context.Context, level slog.Level) bool {
@@ -485,14 +490,14 @@ func (h slogmulti) Handle(ctx context.Context, r slog.Record) error {
 func (h slogmulti) WithAttrs(attrs []slog.Attr) slog.Handler {
 	return slogmulti{
 		stdout: h.stdout.WithAttrs(attrs),
-		db:    h.db.WithAttrs(attrs),
+		db:     h.db.WithAttrs(attrs),
 	}
 }
 
 func (h slogmulti) WithGroup(name string) slog.Handler {
 	return slogmulti{
 		stdout: h.stdout.WithGroup(name),
-		db:    h.db.WithGroup(name),
+		db:     h.db.WithGroup(name),
 	}
 }
 

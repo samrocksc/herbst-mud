@@ -198,27 +198,37 @@ func toMaps[T any](items []T) []map[string]interface{} {
 	return out
 }
 
-func roomSliceToMaps(items []*db.Room) []map[string]interface{}     { return toMaps(items) }
-func charSliceToMaps(items []*db.Character) []map[string]interface{} { return toMaps(items) }
+func roomSliceToMaps(items []*db.Room) []map[string]interface{}       { return toMaps(items) }
+func charSliceToMaps(items []*db.Character) []map[string]interface{}  { return toMaps(items) }
 func abilitySliceToMaps(items []*db.Ability) []map[string]interface{} { return toMaps(items) }
-func abilityEffectSliceToMaps(items []*db.AbilityEffect) []map[string]interface{} { return toMaps(items) }
+func abilityEffectSliceToMaps(items []*db.AbilityEffect) []map[string]interface{} {
+	return toMaps(items)
+}
 func npcTemplateSliceToMaps(items []*db.NPCTemplate) []map[string]interface{} { return toMaps(items) }
-func raceSliceToMaps(items []*db.Race) []map[string]interface{}       { return toMaps(items) }
-func genderSliceToMaps(items []*db.Gender) []map[string]interface{}   { return toMaps(items) }
-func factionSliceToMaps(items []*db.Faction) []map[string]interface{} { return toMaps(items) }
-func factionCategorySliceToMaps(items []*db.FactionCategory) []map[string]interface{} { return toMaps(items) }
-func tagSliceToMaps(items []*db.Tag) []map[string]interface{}         { return toMaps(items) }
-func equipmentSliceToMaps(items []*db.EquipmentTemplate) []map[string]interface{} { return toMaps(items) }
-func characterAbilitySliceToMaps(items []*db.CharacterAbility) []map[string]interface{} { return toMaps(items) }
+func raceSliceToMaps(items []*db.Race) []map[string]interface{}               { return toMaps(items) }
+func genderSliceToMaps(items []*db.Gender) []map[string]interface{}           { return toMaps(items) }
+func factionSliceToMaps(items []*db.Faction) []map[string]interface{}         { return toMaps(items) }
+func factionCategorySliceToMaps(items []*db.FactionCategory) []map[string]interface{} {
+	return toMaps(items)
+}
+func tagSliceToMaps(items []*db.Tag) []map[string]interface{} { return toMaps(items) }
+func equipmentSliceToMaps(items []*db.EquipmentTemplate) []map[string]interface{} {
+	return toMaps(items)
+}
+func characterAbilitySliceToMaps(items []*db.CharacterAbility) []map[string]interface{} {
+	return toMaps(items)
+}
 func recipeSliceToMaps(items []*db.CraftingRecipe) []map[string]interface{} { return toMaps(items) }
-func questSliceToMaps(items []*db.Quest) []map[string]interface{}     { return toMaps(items) }
-func triggerSliceToMaps(items []*db.Trigger) []map[string]interface{} { return toMaps(items) }
+func questSliceToMaps(items []*db.Quest) []map[string]interface{}           { return toMaps(items) }
+func triggerSliceToMaps(items []*db.Trigger) []map[string]interface{}       { return toMaps(items) }
 func dialogNodeSliceToMaps(items []*db.DialogNode) []map[string]interface{} { return toMaps(items) }
 func effectHookSliceToMaps(items []*db.EffectHook) []map[string]interface{} { return toMaps(items) }
-func socialCommandSliceToMaps(items []*db.SocialCommand) []map[string]interface{} { return toMaps(items) }
+func socialCommandSliceToMaps(items []*db.SocialCommand) []map[string]interface{} {
+	return toMaps(items)
+}
 func shopTemplateSliceToMaps(items []*db.ShopTemplate) []map[string]interface{} { return toMaps(items) }
-func skillSliceToMaps(items []*db.Skill) []map[string]interface{} { return toMaps(items) }
-func zoneSliceToMaps(items []*db.Zone) []map[string]interface{} { return toMaps(items) }
+func skillSliceToMaps(items []*db.Skill) []map[string]interface{}               { return toMaps(items) }
+func zoneSliceToMaps(items []*db.Zone) []map[string]interface{}                 { return toMaps(items) }
 
 func atoi(s string) int {
 	var n int

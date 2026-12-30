@@ -17,11 +17,13 @@ func RegisterRoomRoutes(router *gin.Engine, client *db.Client, svc *service.Cont
 		rooms.GET("/rooms", listRooms(svc))
 		rooms.POST("/rooms", createRoom(svc, client))
 		rooms.GET("/rooms/:id", getRoom(svc))
+		rooms.GET("/rooms/:id/interior", getRoomInterior(svc))
 		rooms.PUT("/rooms/:id", updateRoom(svc, client))
 		rooms.DELETE("/rooms/:id", deleteRoom(svc))
 		rooms.POST("/rooms/cleanup-orphan-exits", cleanupOrphanExits(svc))
 		rooms.POST("/rooms/:id/exits/bidirectional", createBidirectionalExit(svc))
 		rooms.DELETE("/rooms/:id/exits/bidirectional", deleteBidirectionalExit(svc))
+		rooms.POST("/exits/connect", connectExits(svc, client))
 	}
 	// Look/characters endpoints still need direct DB access until CharacterService is migrated
 	rc := &roomClient{svc: svc, db: client}

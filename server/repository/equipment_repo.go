@@ -12,6 +12,7 @@ type entEquipmentRepo struct {
 	client *db.Client
 }
 
+// NewEntEquipmentRepo returns an ent-backed implementation of the EquipmentRepo interface.
 func NewEntEquipmentRepo(client *db.Client) EquipmentRepo {
 	return &entEquipmentRepo{client: client}
 }

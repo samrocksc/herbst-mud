@@ -12,17 +12,23 @@ import (
 )
 
 type combatService struct {
-	charRepo        repository.CharacterRepo
-	damageRepo      repository.DamageLogRepo
-	npcTmplRepo     repository.NPCTemplateRepo
-	equipRepo       repository.EquipmentRepo
-	resistanceSvc   ResistanceService
-	deathSvc        DeathService
-	logger          *slog.Logger
+	charRepo      repository.CharacterRepo
+	roomRepo      repository.RoomRepo
+	zoneRepo      repository.ZoneRepository
+	damageRepo    repository.DamageLogRepo
+	npcTmplRepo   repository.NPCTemplateRepo
+	equipRepo     repository.EquipmentRepo
+	resistanceSvc ResistanceService
+	deathSvc      DeathService
+	logger        *slog.Logger
 }
 
+// NewCombatService wires the combat-related repositories, the resistance and
+// death services, and a logger into a new CombatService.
 func NewCombatService(
 	charRepo repository.CharacterRepo,
+	roomRepo repository.RoomRepo,
+	zoneRepo repository.ZoneRepository,
 	damageRepo repository.DamageLogRepo,
 	npcTmplRepo repository.NPCTemplateRepo,
 	equipRepo repository.EquipmentRepo,
@@ -32,6 +38,8 @@ func NewCombatService(
 ) CombatService {
 	return &combatService{
 		charRepo:      charRepo,
+		roomRepo:      roomRepo,
+		zoneRepo:      zoneRepo,
 		damageRepo:    damageRepo,
 		npcTmplRepo:   npcTmplRepo,
 		equipRepo:     equipRepo,
@@ -41,11 +49,24 @@ func NewCombatService(
 	}
 }
 
+// ErrCharNotFound is returned when a combat target or status character
+// lookup fails.
 var ErrCharNotFound = errors.New("character not found")
 
 func (s *combatService) ApplyDamage(ctx context.Context, attackerID, targetID int, damage int) (*CombatResult, error) {
 	if damage < 0 {
 		return nil, errors.New("damage must be non-negative")
+	}
+	// ADR-0007 §2: hostile actions are refused inside no_combat zones. The
+	// gate reads the attacker's room and only runs for identifiable
+	// characters — system damage (attackerID == 0) is not a player action.
+	if attackerID > 0 {
+		if attacker, aerr := s.charRepo.Get(ctx, attackerID); aerr == nil {
+			policy, reason, gerr := CombatAllowedHere(ctx, s.roomRepo, s.zoneRepo, attacker)
+			if gerr == nil && policy == CombatPolicyNoCombat {
+				return nil, &CombatNotAllowedError{Zone: reason}
+			}
+		}
 	}
 	char, err := s.charRepo.Get(ctx, targetID)
 	if err != nil {
@@ -158,21 +179,21 @@ func (s *combatService) ApplyDamage(ctx context.Context, attackerID, targetID in
 			// Boss kill: publish boss_killed event for biography + XP
 			payload["is_boss"] = true
 			events.Publish(events.Event{
-				Type:     events.EventBossKilled,
-				Payload:  payload,
+				Type:      events.EventBossKilled,
+				Payload:   payload,
 				Timestamp: time.Now().UnixMilli(),
 			})
 			// Also publish npc_defeated so the XP subscriber still awards XP
 			events.Publish(events.Event{
-				Type:     events.EventNPCDefeated,
-				Payload:  payload,
+				Type:      events.EventNPCDefeated,
+				Payload:   payload,
 				Timestamp: time.Now().UnixMilli(),
 			})
 		} else {
 			// Normal NPC defeat
 			events.Publish(events.Event{
-				Type:     events.EventNPCDefeated,
-				Payload:  payload,
+				Type:      events.EventNPCDefeated,
+				Payload:   payload,
 				Timestamp: time.Now().UnixMilli(),
 			})
 		}
@@ -220,7 +241,7 @@ func (s *combatService) GetCombatStatus(ctx context.Context, charID int) (*Comba
 	if err != nil {
 		return nil, ErrCharNotFound
 	}
-	return &CombatStatusResult{ID: char.ID, HP: char.Hitpoints, MaxHP: char.MaxHitpoints, IsNPC: char.IsNPC}, nil
+	return &CombatStatusResult{ID: char.ID, HP: char.Hitpoints, MaxHP: char.MaxHitpoints, IsNPC: char.IsNPC, Level: char.Level}, nil
 }
 
 // getDamageType determines the damage type from the attacker's equipped weapon.

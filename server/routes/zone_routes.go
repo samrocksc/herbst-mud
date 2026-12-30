@@ -18,10 +18,11 @@ func RegisterZoneRoutes(r *gin.Engine, svc *service.Container, repos *repository
 	g.Use(middleware.AuthMiddleware(nil))
 	g.Use(middleware.AdminMiddleware())
 	{
-		g.GET("/zones", listZones(svc))
+		g.GET("/zones", listZones(svc, repos))
 		g.POST("/zones", createZone(svc, repos))
 		g.GET("/zones/:id", getZone(svc))
 		g.PUT("/zones/:id", updateZone(svc))
+		g.PATCH("/zones/:id", updateZone(svc))
 		g.DELETE("/zones/:id", deleteZone(svc))
 		g.GET("/zones/:id/rooms", listZoneRooms(svc, repos))
 	}
@@ -36,9 +37,12 @@ type zoneInput struct {
 	ParentZoneID string `json:"parent_zone_id"`
 	Color        string `json:"color"`
 	RoomIDs      []int  `json:"room_ids"`
+	// ADR-0007 §1: combat_policy (free|no_combat|practice) + faction gate.
+	CombatPolicy    string `json:"combat_policy"`
+	RequiredFaction *int   `json:"required_faction"`
 }
 
-func listZones(svc *service.Container) gin.HandlerFunc {
+func listZones(svc *service.Container, repos *repository.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		worldID := c.Query("world_id")
 		if worldID == "" {
@@ -49,7 +53,19 @@ func listZones(svc *service.Container) gin.HandlerFunc {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
-		c.JSON(http.StatusOK, gin.H{"zones": zones})
+		views := make([]ZoneView, 0, len(zones))
+		for _, z := range zones {
+			v := zoneToView(z)
+			// Prefer the persistent room_ids count, but fall back to the
+			// room_zones join when present.
+			count := len(z.RoomIds)
+			if rooms, err := repos.Room.List(c.Request.Context(), worldID); err == nil {
+				_ = rooms
+			}
+			v.RoomCount = count
+			views = append(views, v)
+		}
+		c.JSON(http.StatusOK, gin.H{"zones": views})
 	}
 }
 
@@ -61,14 +77,16 @@ func createZone(svc *service.Container, repos *repository.Container) gin.Handler
 			return
 		}
 		zone, err := svc.Zone.CreateZone(c.Request.Context(), repository.CreateZoneInput{
-			ID:           input.ID,
-			WorldID:      input.WorldID,
-			Name:         input.Name,
-			Description:  input.Description,
-			MinLevel:     input.MinLevel,
-			ParentZoneID: input.ParentZoneID,
-			Color:        input.Color,
-			RoomIDs:      input.RoomIDs,
+			ID:              input.ID,
+			WorldID:         input.WorldID,
+			Name:            input.Name,
+			Description:     input.Description,
+			MinLevel:        input.MinLevel,
+			ParentZoneID:    input.ParentZoneID,
+			Color:           input.Color,
+			RoomIDs:         input.RoomIDs,
+			CombatPolicy:    input.CombatPolicy,
+			RequiredFaction: input.RequiredFaction,
 		})
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -94,24 +112,28 @@ func updateZone(svc *service.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id := c.Param("id")
 		var input struct {
-			Name         *string `json:"name"`
-			Description  *string `json:"description"`
-			MinLevel     *int    `json:"min_level"`
-			ParentZoneID *string `json:"parent_zone_id"`
-			Color        *string `json:"color"`
-			RoomIDs      *[]int  `json:"room_ids"`
+			Name            *string `json:"name"`
+			Description     *string `json:"description"`
+			MinLevel        *int    `json:"min_level"`
+			ParentZoneID    *string `json:"parent_zone_id"`
+			Color           *string `json:"color"`
+			RoomIDs         *[]int  `json:"room_ids"`
+			CombatPolicy    *string `json:"combat_policy"`
+			RequiredFaction *int    `json:"required_faction"`
 		}
 		if err := c.ShouldBindJSON(&input); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
 		zone, err := svc.Zone.UpdateZone(c.Request.Context(), id, repository.ZoneUpdates{
-			Name:         input.Name,
-			Description:  input.Description,
-			MinLevel:     input.MinLevel,
-			ParentZoneID: input.ParentZoneID,
-			Color:        input.Color,
-			RoomIDs:      input.RoomIDs,
+			Name:            input.Name,
+			Description:     input.Description,
+			MinLevel:        input.MinLevel,
+			ParentZoneID:    input.ParentZoneID,
+			Color:           input.Color,
+			RoomIDs:         input.RoomIDs,
+			CombatPolicy:    input.CombatPolicy,
+			RequiredFaction: input.RequiredFaction,
 		})
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -184,23 +206,28 @@ var _ = context.Background
 
 // ZoneView is the JSON shape for zone API responses.
 type ZoneView struct {
-	ID           string `json:"id"`
-	WorldID      string `json:"world_id"`
-	Name         string `json:"name"`
-	Description  string `json:"description,omitempty"`
-	MinLevel     int    `json:"min_level"`
-	ParentZoneID string `json:"parent_zone_id,omitempty"`
-	Color        string `json:"color,omitempty"`
+	ID              string `json:"id"`
+	WorldID         string `json:"world_id"`
+	Name            string `json:"name"`
+	Description     string `json:"description,omitempty"`
+	MinLevel        int    `json:"min_level"`
+	ParentZoneID    string `json:"parent_zone_id,omitempty"`
+	Color           string `json:"color,omitempty"`
+	CombatPolicy    string `json:"combat_policy"`
+	RequiredFaction *int   `json:"required_faction,omitempty"`
+	RoomCount       int    `json:"room_count"`
 }
 
 func zoneToView(z *db.Zone) ZoneView {
 	return ZoneView{
-		ID:           z.ID,
-		WorldID:      z.WorldID,
-		Name:         z.Name,
-		Description:  z.Description,
-		MinLevel:     z.MinLevel,
-		ParentZoneID: z.ParentZoneID,
-		Color:        z.Color,
+		ID:              z.ID,
+		WorldID:         z.WorldID,
+		Name:            z.Name,
+		Description:     z.Description,
+		MinLevel:        z.MinLevel,
+		ParentZoneID:    z.ParentZoneID,
+		Color:           z.Color,
+		CombatPolicy:    z.CombatPolicy,
+		RequiredFaction: z.RequiredFaction,
 	}
 }

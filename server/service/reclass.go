@@ -37,11 +37,11 @@ func NewReclassReraceService(client *db.Client, logger *slog.Logger) ReclassRera
 
 // reclassConfig holds the reclass section of world config.
 type reclassConfig struct {
-	Allowed          bool    `json:"allowed"`
-	Cost             int     `json:"cost"`
-	MinLevel         int     `json:"min_level"`
-	CooldownSeconds  int     `json:"cooldown_seconds"`
-	SkillRetention   float64 `json:"skill_retention"`
+	Allowed         bool    `json:"allowed"`
+	Cost            int     `json:"cost"`
+	MinLevel        int     `json:"min_level"`
+	CooldownSeconds int     `json:"cooldown_seconds"`
+	SkillRetention  float64 `json:"skill_retention"`
 }
 
 // reraceConfig holds the rerace section of world config.

@@ -7,13 +7,13 @@ import (
 
 // dialogNodeView is the JSON response shape for a DialogNode entity.
 type dialogNodeView struct {
-	ID              string                    `json:"id"`
-	NpcText         string                    `json:"npc_text"`
-	Responses       []DialogResponseInput     `json:"responses"`
-	IsEntry         bool                      `json:"is_entry"`
-	EntryCondition  string                    `json:"entry_condition,omitempty"`
-	OnEnterEffects  []int                     `json:"on_enter_effects"`
-	NpcTemplateID   string                    `json:"npc_template_id"`
+	ID             string                `json:"id"`
+	NpcText        string                `json:"npc_text"`
+	Responses      []DialogResponseInput `json:"responses"`
+	IsEntry        bool                  `json:"is_entry"`
+	EntryCondition string                `json:"entry_condition,omitempty"`
+	OnEnterEffects []int                 `json:"on_enter_effects"`
+	NpcTemplateID  string                `json:"npc_template_id"`
 }
 
 // DialogResponseInput mirrors schema.DialogResponse for JSON input/output.
@@ -28,13 +28,13 @@ type DialogResponseInput struct {
 
 // dialogNodeInput is the JSON request shape for creating/updating a DialogNode.
 type dialogNodeInput struct {
-	ID              *string                 `json:"id"`
-	NpcText         *string                 `json:"npc_text"`
-	Responses       *[]DialogResponseInput  `json:"responses"`
-	IsEntry         *bool                   `json:"is_entry"`
-	EntryCondition  *string                 `json:"entry_condition"`
-	OnEnterEffects  *[]int                  `json:"on_enter_effects"`
-	NpcTemplateID   *string                 `json:"npc_template_id"`
+	ID             *string                `json:"id"`
+	NpcText        *string                `json:"npc_text"`
+	Responses      *[]DialogResponseInput `json:"responses"`
+	IsEntry        *bool                  `json:"is_entry"`
+	EntryCondition *string                `json:"entry_condition"`
+	OnEnterEffects *[]int                 `json:"on_enter_effects"`
+	NpcTemplateID  *string                `json:"npc_template_id"`
 }
 
 // dialogNodeToView converts a db.DialogNode (with edge loaded) to a dialogNodeView.

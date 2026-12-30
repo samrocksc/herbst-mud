@@ -36,15 +36,15 @@ func createCharacterForUser(svc *service.Container, repos *repository.Container)
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-			char, err := svc.Character.CreateCharacter(c.Request.Context(), service.CreateCharacterInput{
-			UserID:   userID,
-			Name:     req.Name,
-			Race:     req.Race,
-			Gender:   req.Gender,
-			Class:    req.Class,
+		char, err := svc.Character.CreateCharacter(c.Request.Context(), service.CreateCharacterInput{
+			UserID:      userID,
+			Name:        req.Name,
+			Race:        req.Race,
+			Gender:      req.Gender,
+			Class:       req.Class,
 			Description: req.Description,
-			WorldID:  req.World,
-			Factions: req.Factions,
+			WorldID:     req.World,
+			Factions:    req.Factions,
 		})
 		if err != nil {
 			switch {
@@ -70,7 +70,7 @@ func createCharacterForUser(svc *service.Container, repos *repository.Container)
 			"isNPC":          char.IsNPC,
 			"is_admin":       char.IsAdmin,
 			"currentRoomId":  char.CurrentRoomId,
-			"startingRoomId":  char.StartingRoomId,
+			"startingRoomId": char.StartingRoomId,
 			"hitpoints":      char.Hitpoints,
 			"max_hitpoints":  char.MaxHitpoints,
 			"stamina":        char.Stamina,
@@ -88,7 +88,7 @@ func createCharacterForUser(svc *service.Container, repos *repository.Container)
 			"wisdom":         char.Wisdom,
 			"charisma":       char.Charisma,
 			"level":          char.Level,
-			"xp":            char.Xp,
+			"xp":             char.Xp,
 		})
 	}
 }

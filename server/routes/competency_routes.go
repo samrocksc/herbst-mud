@@ -16,6 +16,8 @@ import (
 	"herbst-server/repository"
 )
 
+// RegisterCompetencyRoutes mounts competency-category CRUD and per-character
+// competency listing under the admin-protected /api group.
 func RegisterCompetencyRoutes(r *gin.Engine, repos *repository.Container, client *db.Client) {
 	competencies := r.Group("/api")
 	competencies.Use(middleware.AuthMiddleware(nil))
@@ -56,7 +58,7 @@ func createCompetencyCategory(repos *repository.Container, client *db.Client) gi
 	var req struct {
 		ID           string           `json:"id" binding:"required"`
 		Name         string           `json:"name" binding:"required"`
-		XpMultiplier float64         `json:"xp_multiplier"`
+		XpMultiplier float64          `json:"xp_multiplier"`
 		Thresholds   []thresholdInput `json:"thresholds"`
 	}
 	return func(c *gin.Context) {
@@ -77,7 +79,7 @@ func createCompetencyCategory(repos *repository.Container, client *db.Client) gi
 		}
 		for _, t := range req.Thresholds {
 			_, err := client.CompetencyLevelThreshold.Create().
-				SetID(req.ID+"-"+strconv.Itoa(t.Level)).
+				SetID(req.ID + "-" + strconv.Itoa(t.Level)).
 				SetLevel(t.Level).
 				SetXpRequired(t.XpRequired).
 				SetDamageMultiplier(t.DamageMultiplier).
@@ -145,7 +147,7 @@ func updateCompetencyCategory(repos *repository.Container, client *db.Client) gi
 			}
 			for _, t := range req.Thresholds {
 				_, err := client.CompetencyLevelThreshold.Create().
-					SetID(id+"-"+strconv.Itoa(t.Level)).
+					SetID(id + "-" + strconv.Itoa(t.Level)).
 					SetLevel(t.Level).
 					SetXpRequired(t.XpRequired).
 					SetDamageMultiplier(t.DamageMultiplier).
@@ -255,16 +257,16 @@ func compCatToJSON(cat *db.CompetencyCategory) gin.H {
 	thresholds := make([]gin.H, len(cat.Edges.Thresholds))
 	for j, t := range cat.Edges.Thresholds {
 		thresholds[j] = gin.H{
-			"level":               t.Level,
+			"level":              t.Level,
 			"xp_required":        t.XpRequired,
 			"damage_multiplier":  t.DamageMultiplier,
 			"defense_multiplier": t.DefenseMultiplier,
 		}
 	}
 	return gin.H{
-		"id":             cat.ID,
-		"name":           cat.Name,
-		"xp_multiplier":  cat.XpMultiplier,
-		"thresholds":     thresholds,
+		"id":            cat.ID,
+		"name":          cat.Name,
+		"xp_multiplier": cat.XpMultiplier,
+		"thresholds":    thresholds,
 	}
 }

@@ -12,6 +12,7 @@ type entRaceRepo struct {
 	client *db.Client
 }
 
+// NewEntRaceRepo returns an ent-backed implementation of the RaceRepo interface.
 func NewEntRaceRepo(client *db.Client) RaceRepo {
 	return &entRaceRepo{client: client}
 }

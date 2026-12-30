@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 
 	"herbst-server/db"
 	"herbst-server/db/schema"
@@ -48,10 +49,12 @@ type RoomService interface {
 	GetRoom(ctx context.Context, id int) (*db.Room, error)
 	ListRooms(ctx context.Context, worldID string) ([]*db.Room, error)
 	UpdateRoom(ctx context.Context, id int, input UpdateRoomInput) (*db.Room, error)
+	ListInteriorRooms(ctx context.Context, parentID int) ([]*db.Room, error)
 	DeleteRoom(ctx context.Context, id int) error
 	CleanupOrphanExits(ctx context.Context, worldID string) (int, error)
 	CreateBidirectionalExit(ctx context.Context, sourceID int, dir string, targetID int) (*BidirectionalExitResult, error)
 	DeleteBidirectionalExit(ctx context.Context, sourceID int, dir string) error
+	ConnectRooms(ctx context.Context, input ConnectRoomsInput) (*BidirectionalExitResult, error)
 }
 
 // QuestService handles quest definition CRUD.
@@ -195,6 +198,7 @@ type CombatStatusResult struct {
 	HP    int
 	MaxHP int
 	IsNPC bool
+	Level int
 }
 
 // HealResult is returned by heal operations.
@@ -230,23 +234,23 @@ type AbilityEligibility struct {
 
 // AbilityWithEligibility pairs an ability with its eligibility.
 type AbilityWithEligibility struct {
-	Ability    *db.Ability
+	Ability     *db.Ability
 	Eligibility AbilityEligibility
 }
 
 // QuestProgressView is the DTO returned by quest progress operations.
 type QuestProgressView struct {
-	ID               int                       `json:"id"`
-	CharacterID      int                       `json:"character_id"`
-	QuestID          int                       `json:"quest_id"`
-	QuestName        string                    `json:"quest_name"`
-	QuestDescription string                    `json:"quest_description,omitempty"`
-	Status           string                    `json:"status"`
-	CurrentStep      int                       `json:"current_step"`
-	ObjectiveCounts  map[string]int            `json:"objective_counts"`
-	StartedAt        string                    `json:"started_at"`
-	CompletedAt      *string                   `json:"completed_at,omitempty"`
-	RewardsApplied   map[string]interface{}    `json:"rewards_applied,omitempty"`
+	ID               int                    `json:"id"`
+	CharacterID      int                    `json:"character_id"`
+	QuestID          int                    `json:"quest_id"`
+	QuestName        string                 `json:"quest_name"`
+	QuestDescription string                 `json:"quest_description,omitempty"`
+	Status           string                 `json:"status"`
+	CurrentStep      int                    `json:"current_step"`
+	ObjectiveCounts  map[string]int         `json:"objective_counts"`
+	StartedAt        string                 `json:"started_at"`
+	CompletedAt      *string                `json:"completed_at,omitempty"`
+	RewardsApplied   map[string]interface{} `json:"rewards_applied,omitempty"`
 }
 
 // --- Input types for services ---
@@ -268,6 +272,7 @@ type CreateRoomInput struct {
 	PosZ           int
 	WorldID        string
 	ZoneIDs        []string
+	ParentRoomID   *int
 }
 
 // UpdateRoomInput for RoomService.
@@ -284,7 +289,38 @@ type UpdateRoomInput struct {
 	Version        *int
 	WorldID        *string
 	ZoneIDs        *[]string
+	ParentRoomID   *int
 }
+
+// ConnectRoomsInput for RoomService.ConnectRooms: link an exit between two
+// EXISTING rooms. OneWay skips the reciprocal exit on the target.
+type ConnectRoomsInput struct {
+	SourceRoomID int
+	Direction    string
+	TargetRoomID int
+	OneWay       bool
+}
+
+// Sentinel errors for the connect-exits flow, mapped to HTTP codes in the
+// route handler: invalid semantics → 400, missing rooms → 404, occupied
+// slots → 409. ErrEnclosureBoundary is the ADR-0008 door-room-convention
+// refusal (409). The ErrEnclosure* family carries the room-CRUD enclosure
+// refusals (ADR-0008) — mapped to 400 in the room routes, with a message
+// that names the violated rule.
+var (
+	ErrEnclosureBoundary       = errors.New("room.enclosure boundary: inside→outside connections allowed only from an enclosure entry room")
+	ErrEnclosureParentNotFound = errors.New("enclosure parent room not found")
+	ErrEnclosureCrossWorld     = errors.New("enclosures cannot cross worlds")
+	ErrEnclosureDepthExceeded  = errors.New("enclosure nesting exceeds 2 levels")
+	ErrEnclosureSelfParent     = errors.New("a room cannot be its own enclosure parent")
+	ErrEnclosureCycle          = errors.New("move would create an enclosure cycle")
+	ErrConnectInvalidDirection = errors.New("invalid direction")
+	ErrConnectSelfRoom         = errors.New("cannot connect a room to itself")
+	ErrConnectCrossWorld       = errors.New("rooms belong to different worlds")
+	ErrConnectSourceNotFound   = errors.New("source room not found")
+	ErrConnectTargetNotFound   = errors.New("target room not found")
+	ErrConnectSlotOccupied     = errors.New("exit slot already occupied")
+)
 
 // CreateQuestInput for QuestService.
 type CreateQuestInput struct {
@@ -305,11 +341,11 @@ type UpdateQuestInput struct {
 	Description          *string
 	PrerequisiteQuestIDs *[]string
 	Objectives           *[]schema.QuestObjective
-	Rewards             *schema.QuestRewards
-	RepeatMode          *string
-	CooldownHours       *int
-	IsActive            *bool
-	WorldID             *string
+	Rewards              *schema.QuestRewards
+	RepeatMode           *string
+	CooldownHours        *int
+	IsActive             *bool
+	WorldID              *string
 }
 
 // CreateNPCTemplateInput for NPCService.
@@ -344,51 +380,51 @@ type UpdateNPCTemplateInput struct {
 
 // CreateAbilityInput for AbilityService.
 type CreateAbilityInput struct {
-	Name             string
-	Description      string
-	AbilityType      string
-	AbilityClass     string
-	Cost             int
-	Cooldown         int
-	ManaCost         int
-	StaminaCost      int
-	HPCost           int
-	Requirements     string
-	RequiredTag      string
-	ProcChance       float64
-	ProcEvent        string
-	CooldownSeconds  int
-	Slug             string
-	FactionID        *int
-	WorldID          string
+	Name            string
+	Description     string
+	AbilityType     string
+	AbilityClass    string
+	Cost            int
+	Cooldown        int
+	ManaCost        int
+	StaminaCost     int
+	HPCost          int
+	Requirements    string
+	RequiredTag     string
+	ProcChance      float64
+	ProcEvent       string
+	CooldownSeconds int
+	Slug            string
+	FactionID       *int
+	WorldID         string
 }
 
 // UpdateAbilityInput for AbilityService.
 type UpdateAbilityInput struct {
-	Name             *string
-	Description      *string
-	AbilityType      *string
-	AbilityClass     *string
-	Cost             *int
-	Cooldown         *int
-	ManaCost         *int
-	StaminaCost      *int
-	HPCost           *int
-	Requirements     *string
-	RequiredTag      *string
-	ProcChance       *float64
-	ProcEvent        *string
-	CooldownSeconds  *int
-	Slug             *string
-	FactionID        *int
-	WorldID          *string
+	Name            *string
+	Description     *string
+	AbilityType     *string
+	AbilityClass    *string
+	Cost            *int
+	Cooldown        *int
+	ManaCost        *int
+	StaminaCost     *int
+	HPCost          *int
+	Requirements    *string
+	RequiredTag     *string
+	ProcChance      *float64
+	ProcEvent       *string
+	CooldownSeconds *int
+	Slug            *string
+	FactionID       *int
+	WorldID         *string
 }
 
 // CreateEffectInput for EffectService.
 type CreateEffectInput struct {
-	Name          string
-	Description   string
-	EffectType    string
+	Name         string
+	Description  string
+	EffectType   string
 	Parameters   map[string]interface{}
 	StackMode    string
 	StackLimit   int
@@ -399,9 +435,9 @@ type CreateEffectInput struct {
 
 // UpdateEffectInput for EffectService.
 type UpdateEffectInput struct {
-	Name          *string
-	Description   *string
-	EffectType    *string
+	Name         *string
+	Description  *string
+	EffectType   *string
 	Parameters   *map[string]interface{}
 	StackMode    *string
 	StackLimit   *int
@@ -432,14 +468,14 @@ type UpdateDialogNodeInput struct {
 
 // MessageResult is returned by chat operations.
 type MessageResult struct {
-	FromCharacterID   int      `json:"from_character_id"`
-	FromCharacterName string   `json:"from_character_name"`
-	ToCharacterIDs    []int    `json:"to_character_ids"`
-	Channel           string   `json:"channel"`
-	Message           string   `json:"message"`
-	Type              string   `json:"type"` // say, yell, shout, tell, whisper, emote, channel, system
-	RoomID            *int     `json:"room_id,omitempty"`
-	DisplayMessage    string   `json:"display_message,omitempty"` // Message to display to the sender
+	FromCharacterID   int    `json:"from_character_id"`
+	FromCharacterName string `json:"from_character_name"`
+	ToCharacterIDs    []int  `json:"to_character_ids"`
+	Channel           string `json:"channel"`
+	Message           string `json:"message"`
+	Type              string `json:"type"` // say, yell, shout, tell, whisper, emote, channel, system
+	RoomID            *int   `json:"room_id,omitempty"`
+	DisplayMessage    string `json:"display_message,omitempty"` // Message to display to the sender
 }
 
 // ChannelState describes a chat channel subscription.

@@ -11,6 +11,7 @@ type entItemInstanceRepo struct {
 	client *db.Client
 }
 
+// NewEntItemInstanceRepo returns an ent-backed implementation of the ItemInstanceRepo interface.
 func NewEntItemInstanceRepo(client *db.Client) ItemInstanceRepo {
 	return &entItemInstanceRepo{client: client}
 }

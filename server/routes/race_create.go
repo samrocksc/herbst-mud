@@ -9,8 +9,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"herbst-server/constants"
 	"herbst-server/db"
-	"herbst-server/dblog"
 	"herbst-server/db/tag"
+	"herbst-server/dblog"
 	"herbst-server/repository"
 )
 

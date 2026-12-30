@@ -12,19 +12,19 @@ type EventType string
 
 // Built-in event types.
 const (
-	EventNPCDefeated   EventType = "npc_defeated"
-	EventCharacterDied EventType = "character_died"
-	EventLevelUp       EventType = "level_up"
-	EventQuestComplete EventType = "quest_complete"
-	EventSkillLearned  EventType = "skill_learned"
-	EventXPGained          EventType = "xp.gained"
-	EventSkillLeveledUp    EventType = "skill.leveled_up"
+	EventNPCDefeated          EventType = "npc_defeated"
+	EventCharacterDied        EventType = "character_died"
+	EventLevelUp              EventType = "level_up"
+	EventQuestComplete        EventType = "quest_complete"
+	EventSkillLearned         EventType = "skill_learned"
+	EventXPGained             EventType = "xp.gained"
+	EventSkillLeveledUp       EventType = "skill.leveled_up"
 	EventSkillAbilityUnlocked EventType = "skill.ability_unlocked"
-	EventSkillXPGained     EventType = "skill_xp.gained"
-	EventReclass           EventType = "reclass"
-	EventRerace            EventType = "rerace"
-	EventCharacterRespawned EventType = "character_respawned"
-	EventBossKilled        EventType = "boss_killed"
+	EventSkillXPGained        EventType = "skill_xp.gained"
+	EventReclass              EventType = "reclass"
+	EventRerace               EventType = "rerace"
+	EventCharacterRespawned   EventType = "character_respawned"
+	EventBossKilled           EventType = "boss_killed"
 )
 
 // XPAwarder abstracts the XP award logic so subscribers don't need a concrete service import.
@@ -36,7 +36,7 @@ type XPAwarder interface {
 
 // Event is the payload published to the bus.
 type Event struct {
-	Type      EventType             `json:"type"`
+	Type      EventType              `json:"type"`
 	Payload   map[string]interface{} `json:"payload"`
 	Timestamp int64                  `json:"timestamp"`
 }

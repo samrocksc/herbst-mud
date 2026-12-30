@@ -296,11 +296,11 @@ func handleGetEventLogs(client *db.Client, logger *slog.Logger) gin.HandlerFunc 
 		result := make([]gin.H, 0, len(logs))
 		for _, l := range logs {
 			result = append(result, gin.H{
-				"id":            l.ID,
-				"event_type":    l.Action,
-				"character_id":  l.CharacterID,
-				"details":       l.Details,
-				"timestamp":     l.Timestamp,
+				"id":           l.ID,
+				"event_type":   l.Action,
+				"character_id": l.CharacterID,
+				"details":      l.Details,
+				"timestamp":    l.Timestamp,
 			})
 		}
 

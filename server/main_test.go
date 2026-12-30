@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// TestHealthzEndpoint is part of the Herbst Mud implementation.
 func TestHealthzEndpoint(t *testing.T) {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)

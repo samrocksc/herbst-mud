@@ -135,23 +135,23 @@ func getCharacterStats(repos *repository.Container) gin.HandlerFunc {
 			return
 		}
 		derivedStats := gin.H{
-			"max_hp":        char.Constitution*10 + char.Level*10,
-			"max_stamina":   char.Constitution*5 + char.Level*5,
-			"max_mana":      char.Intelligence*5 + char.Level*5,
-			"carry_weight":  char.Strength * 10,
-			"dodge_chance":  char.Dexterity,
-			"crit_chance":   char.Dexterity * 5 / 10,
+			"max_hp":       char.Constitution*10 + char.Level*10,
+			"max_stamina":  char.Constitution*5 + char.Level*5,
+			"max_mana":     char.Intelligence*5 + char.Level*5,
+			"carry_weight": char.Strength * 10,
+			"dodge_chance": char.Dexterity,
+			"crit_chance":  char.Dexterity * 5 / 10,
 		}
 		c.JSON(http.StatusOK, gin.H{
-			"id":            char.ID,
-			"name":          char.Name,
-			"strength":      char.Strength,
-			"dexterity":     char.Dexterity,
-			"constitution":  char.Constitution,
-			"intelligence":  char.Intelligence,
-			"wisdom":        char.Wisdom,
-			"charisma":      char.Charisma,
-			"derived":       derivedStats,
+			"id":           char.ID,
+			"name":         char.Name,
+			"strength":     char.Strength,
+			"dexterity":    char.Dexterity,
+			"constitution": char.Constitution,
+			"intelligence": char.Intelligence,
+			"wisdom":       char.Wisdom,
+			"charisma":     char.Charisma,
+			"derived":      derivedStats,
 		})
 	}
 }
@@ -197,22 +197,22 @@ func updateCharacterStats(repos *repository.Container) gin.HandlerFunc {
 			Constitution: req.Constitution,
 			Intelligence: req.Intelligence,
 			Wisdom:       req.Wisdom,
-		Charisma:     req.Charisma,
-	})
+			Charisma:     req.Charisma,
+		})
 		if err != nil {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Character not found"})
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{
-		"id":            char.ID,
-		"name":          char.Name,
-		"strength":      char.Strength,
-		"dexterity":     char.Dexterity,
-		"constitution":  char.Constitution,
-		"intelligence":  char.Intelligence,
-		"wisdom":        char.Wisdom,
-		"charisma":      char.Charisma,
-	})
+			"id":           char.ID,
+			"name":         char.Name,
+			"strength":     char.Strength,
+			"dexterity":    char.Dexterity,
+			"constitution": char.Constitution,
+			"intelligence": char.Intelligence,
+			"wisdom":       char.Wisdom,
+			"charisma":     char.Charisma,
+		})
 	}
 }
 
@@ -280,11 +280,11 @@ func getCharacterSkills(repos *repository.Container, svc *service.Container) gin
 			}
 		}
 		c.JSON(http.StatusOK, gin.H{
-		"id":               char.ID,
-		"name":             char.Name,
-		"skills":           skillsMap,
-		"faction_abilities": factionAbilities,
-	})
+			"id":                char.ID,
+			"name":              char.Name,
+			"skills":            skillsMap,
+			"faction_abilities": factionAbilities,
+		})
 	}
 }
 

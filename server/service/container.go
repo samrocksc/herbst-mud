@@ -19,6 +19,7 @@ type Container struct {
 	Combat             CombatService
 	Resistance         ResistanceService
 	Equipment          EquipmentService
+	Equip              EquipmentEquipService
 	NPC                NPCService
 	Ability            AbilityService
 	Effect             EffectService
@@ -46,10 +47,10 @@ func NewContainer(client *db.Client, repos *repository.Container, logger *slog.L
 		Character:          charSvc,
 		XP:                 xpSvc,
 		AbilityEligibility: abilityEligSvc,
-		Quest:             NewQuestService(repos.Quest, repos.QuestProgress),
-		QuestProgress:     NewQuestProgressService(repos.QuestProgress, repos.Quest, repos.Character),
+		Quest:              NewQuestService(repos.Quest, repos.QuestProgress),
+		QuestProgress:      NewQuestProgressService(repos.QuestProgress, repos.Quest, repos.Character),
 		Room:               NewRoomService(repos.Room, repos.Character, repos.Equipment, repos.NPCTemplate, repos.Tx, repos.Zone),
-		Combat:             NewCombatService(repos.Character, repos.DamageLog, repos.NPCTemplate, repos.Equipment, resistanceSvc, deathSvc, logger),
+		Combat:             NewCombatService(repos.Character, repos.Room, repos.Zone, repos.DamageLog, repos.NPCTemplate, repos.Equipment, resistanceSvc, deathSvc, logger),
 		Resistance:         resistanceSvc,
 		Ability:            NewAbilityService(repos.CharacterAbility, repos.Ability, repos.Character),
 		Chat:               NewChatService(repos.Character, repos.ChannelSubscription, repos.OfflineTell, repos.Ignore),
@@ -58,6 +59,7 @@ func NewContainer(client *db.Client, repos *repository.Container, logger *slog.L
 		ReclassRerace:      NewReclassReraceService(client, logger),
 		Death:              deathSvc,
 		Shop:               NewShopService(repos.Tx),
+		Equip:              NewEquipmentEquipService(repos.Tx),
 		Client:             client,
 	}
 }

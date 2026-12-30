@@ -11,6 +11,7 @@ type entAbilityRepo struct {
 	client *db.Client
 }
 
+// NewEntAbilityRepo returns an ent-backed implementation of the AbilityRepo interface.
 func NewEntAbilityRepo(client *db.Client) AbilityRepo {
 	return &entAbilityRepo{client: client}
 }

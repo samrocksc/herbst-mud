@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"herbst-server/db"
-	"herbst-server/dblog"
 	"herbst-server/db/systemlog"
+	"herbst-server/dblog"
 )
 
 // AchievementSubscriber returns a subscriber that checks achievement criteria against
@@ -21,11 +21,12 @@ import (
 // (action="achievement.completed") to avoid duplicate awards.
 //
 // Criteria JSON format (stored in Achievement.Criteria field):
-//   {"type": "level", "threshold": 10}        — reach level 10
-//   {"type": "xp", "threshold": 1000}        — accumulate 1000 total XP
-//   {"type": "skill_level", "threshold": 30} — level a skill to 30
-//   {"type": "reclass", "threshold": 1}      — reclass N times
-//   {"type": "rerace", "threshold": 1}       — rerace N times
+//
+//	{"type": "level", "threshold": 10}        — reach level 10
+//	{"type": "xp", "threshold": 1000}        — accumulate 1000 total XP
+//	{"type": "skill_level", "threshold": 30} — level a skill to 30
+//	{"type": "reclass", "threshold": 1}      — reclass N times
+//	{"type": "rerace", "threshold": 1}       — rerace N times
 func AchievementSubscriber(client *db.Client, logger *slog.Logger) Subscriber {
 	return func(event Event) error {
 		ctx := context.Background()
@@ -173,10 +174,10 @@ func AchievementSubscriber(client *db.Client, logger *slog.Logger) Subscriber {
 			Publish(Event{
 				Type: EventType("achievement.completed"),
 				Payload: map[string]interface{}{
-					"character_id":  characterID,
+					"character_id":   characterID,
 					"achievement_id": ach.ID,
-					"name":          ach.Name,
-					"xp_reward":     ach.XpReward,
+					"name":           ach.Name,
+					"xp_reward":      ach.XpReward,
 				},
 				Timestamp: event.Timestamp,
 			})

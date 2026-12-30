@@ -11,6 +11,7 @@ type entQuestRepo struct {
 	client *db.Client
 }
 
+// NewEntQuestRepo returns an ent-backed implementation of the QuestRepo interface.
 func NewEntQuestRepo(client *db.Client) QuestRepo {
 	return &entQuestRepo{client: client}
 }

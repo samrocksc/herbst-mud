@@ -15,12 +15,15 @@ import (
 	"herbst-server/repository"
 )
 
+// RegisterWorldAccessMiddleware attaches auth, admin, and world-access middleware to the given route group.
 func RegisterWorldAccessMiddleware(r *gin.RouterGroup, dbClient *db.Client) {
 	r.Use(middleware.AuthMiddleware(dbClient))
 	r.Use(middleware.AdminMiddleware())
 	r.Use(middleware.WorldAccessMiddleware())
 }
 
+// RegisterAbilityRoutes mounts the public classless-abilities list, then the
+// ability CRUD endpoints on an /api group gated by RegisterWorldAccessMiddleware.
 func RegisterAbilityRoutes(r *gin.Engine, repos *repository.Container, client *db.Client) {
 	r.GET("/abilities/classless", listClasslessAbilities(repos))
 
@@ -58,24 +61,24 @@ type abilityView struct {
 }
 
 type abilityInput struct {
-	Name            string    `json:"name"`
-	Description     string    `json:"description"`
-	AbilityType     string    `json:"ability_type"`
-	Cost            *int      `json:"cost"`
-	Cooldown        *int      `json:"cooldown"`
-	Requirements    string    `json:"requirements"`
-	ManaCost        *int      `json:"mana_cost"`
-	StaminaCost     *int      `json:"stamina_cost"`
-	HpCost          *int      `json:"hp_cost"`
-	Slug            string    `json:"slug"`
-	RequiredTag     string    `json:"required_tag"`
-	AbilityClass    string    `json:"ability_class"`
-	ProcChance      *float64  `json:"proc_chance"`
-	ProcEvent       string    `json:"proc_event"`
-	CooldownSeconds *int      `json:"cooldown_seconds"`
-	Tags            []string  `json:"tags"`
-	FactionID       *int      `json:"faction_id"`
-	WorldID         string    `json:"world_id"`
+	Name            string   `json:"name"`
+	Description     string   `json:"description"`
+	AbilityType     string   `json:"ability_type"`
+	Cost            *int     `json:"cost"`
+	Cooldown        *int     `json:"cooldown"`
+	Requirements    string   `json:"requirements"`
+	ManaCost        *int     `json:"mana_cost"`
+	StaminaCost     *int     `json:"stamina_cost"`
+	HpCost          *int     `json:"hp_cost"`
+	Slug            string   `json:"slug"`
+	RequiredTag     string   `json:"required_tag"`
+	AbilityClass    string   `json:"ability_class"`
+	ProcChance      *float64 `json:"proc_chance"`
+	ProcEvent       string   `json:"proc_event"`
+	CooldownSeconds *int     `json:"cooldown_seconds"`
+	Tags            []string `json:"tags"`
+	FactionID       *int     `json:"faction_id"`
+	WorldID         string   `json:"world_id"`
 }
 
 func parseTagsFromRequirements(req string) []string {
@@ -242,8 +245,8 @@ func updateAbility(repos *repository.Container, client *db.Client) gin.HandlerFu
 		_, err = repos.Ability.Update(c.Request.Context(), id, repository.AbilityUpdates{
 			Name:            &input.Name,
 			Description:     &input.Description,
-			AbilityType:    &input.AbilityType,
-			AbilityClass:   &input.AbilityClass,
+			AbilityType:     &input.AbilityType,
+			AbilityClass:    &input.AbilityClass,
 			Cost:            input.Cost,
 			Cooldown:        input.Cooldown,
 			ManaCost:        input.ManaCost,
@@ -269,7 +272,6 @@ func updateAbility(repos *repository.Container, client *db.Client) gin.HandlerFu
 		c.JSON(http.StatusOK, abilityToView(updated))
 	}
 }
-
 
 func deleteAbility(repos *repository.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -307,7 +309,7 @@ func listClasslessAbilities(repos *repository.Container) gin.HandlerFunc {
 				"description":  a.Description,
 				"ability_type": a.AbilityType,
 				"mana_cost":    a.ManaCost,
-				"stamina_cost":  a.StaminaCost,
+				"stamina_cost": a.StaminaCost,
 				"hp_cost":      a.HpCost,
 				"cooldown":     a.Cooldown,
 			}

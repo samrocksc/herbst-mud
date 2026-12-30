@@ -7,11 +7,11 @@ import (
 
 // ChannelSubscription represents a character's subscription to a chat channel.
 type ChannelSubscription struct {
-	ID       int
-	CharID   int
-	Channel  string
-	Enabled  bool
-	Color    string
+	ID      int
+	CharID  int
+	Channel string
+	Enabled bool
+	Color   string
 }
 
 // OfflineTell represents a message sent to an offline player.
@@ -26,7 +26,7 @@ type OfflineTell struct {
 
 // IgnoreEntry represents an ignore relationship between characters.
 type IgnoreEntry struct {
-	ID         int
+	ID          int
 	CharacterID int
 	IgnoredID   int
 	CreatedAt   time.Time

@@ -11,6 +11,7 @@ type entTagRepo struct {
 	client *db.Client
 }
 
+// NewEntTagRepo returns an ent-backed implementation of the TagRepo interface.
 func NewEntTagRepo(client *db.Client) TagRepo {
 	return &entTagRepo{client: client}
 }

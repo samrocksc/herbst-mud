@@ -7,9 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"herbst-server/db"
-	"herbst-server/dblog"
 	"herbst-server/db/character"
 	"herbst-server/db/charactertag"
+	"herbst-server/dblog"
 	"herbst-server/repository"
 )
 
@@ -73,7 +73,7 @@ func applyRaceTags(repos *repository.Container, client *db.Client) gin.HandlerFu
 		c.JSON(http.StatusOK, gin.H{
 			"race":               r.Name,
 			"characters_updated": updated,
-			"tags_applied":      tagNames,
+			"tags_applied":       tagNames,
 		})
 	}
 }

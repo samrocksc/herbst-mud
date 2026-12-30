@@ -11,6 +11,7 @@ type CharacterRaceHistory struct {
 	ent.Schema
 }
 
+// Fields of the CharacterRaceHistory entity.
 func (CharacterRaceHistory) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("character_id"),
@@ -21,6 +22,7 @@ func (CharacterRaceHistory) Fields() []ent.Field {
 	}
 }
 
+// Edges of the CharacterRaceHistory entity.
 func (CharacterRaceHistory) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("character", Character.Type).

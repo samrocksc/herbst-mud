@@ -91,16 +91,16 @@ func TestEquipmentRoutes(t *testing.T) {
 
 	t.Run("Create equipment item", func(t *testing.T) {
 		itemData := map[string]interface{}{
-			"name":         "Rusty Sword",
-			"description":  "A rusty sword found in the junkyard.",
-			"slot":         "weapon",
-			"level":        1,
-			"weight":       5,
-			"isImmovable":  false,
-			"color":        "red",
-			"isVisible":    true,
-			"itemType":     "weapon",
-			"roomId":       nil,
+			"name":        "Rusty Sword",
+			"description": "A rusty sword found in the junkyard.",
+			"slot":        "weapon",
+			"level":       1,
+			"weight":      5,
+			"isImmovable": false,
+			"color":       "red",
+			"isVisible":   true,
+			"itemType":    "weapon",
+			"roomId":      nil,
 		}
 		jsonData, _ := json.Marshal(itemData)
 
@@ -120,16 +120,16 @@ func TestEquipmentRoutes(t *testing.T) {
 
 	t.Run("Create immovable item (fountain)", func(t *testing.T) {
 		itemData := map[string]interface{}{
-			"name":         "Stone Fountain",
-			"description":  "A beautiful stone fountain with crystal clear water.",
-			"slot":         "none",
-			"level":        0,
-			"weight":       1000,
-			"isImmovable":  true,
-			"color":        "gold",
-			"isVisible":    true,
-			"itemType":     "misc",
-			"roomId":       nil,
+			"name":        "Stone Fountain",
+			"description": "A beautiful stone fountain with crystal clear water.",
+			"slot":        "none",
+			"level":       0,
+			"weight":      1000,
+			"isImmovable": true,
+			"color":       "gold",
+			"isVisible":   true,
+			"itemType":    "misc",
+			"roomId":      nil,
 		}
 		jsonData, _ := json.Marshal(itemData)
 
@@ -163,12 +163,12 @@ func TestEquipmentRoutes(t *testing.T) {
 	t.Run("Update equipment item", func(t *testing.T) {
 		// First create an item
 		itemData := map[string]interface{}{
-			"name":         "Test Item",
-			"description":  "A test item.",
-			"slot":         "none",
-			"isImmovable":  false,
-			"isVisible":    true,
-			"itemType":     "misc",
+			"name":        "Test Item",
+			"description": "A test item.",
+			"slot":        "none",
+			"isImmovable": false,
+			"isVisible":   true,
+			"itemType":    "misc",
 		}
 		jsonData, _ := json.Marshal(itemData)
 
@@ -183,9 +183,9 @@ func TestEquipmentRoutes(t *testing.T) {
 
 		// Update the item
 		updateData := map[string]interface{}{
-			"description":  "An updated test item.",
-			"color":        "blue",
-			"isImmovable":  true,
+			"description": "An updated test item.",
+			"color":       "blue",
+			"isImmovable": true,
 		}
 		jsonData, _ = json.Marshal(updateData)
 
@@ -203,10 +203,10 @@ func TestEquipmentRoutes(t *testing.T) {
 	t.Run("Get equipment by ID", func(t *testing.T) {
 		// Create an item first
 		itemData := map[string]interface{}{
-			"name":         "Test Weapon",
-			"description":  "A test weapon.",
-			"slot":         "weapon",
-			"itemType":     "weapon",
+			"name":        "Test Weapon",
+			"description": "A test weapon.",
+			"slot":        "weapon",
+			"itemType":    "weapon",
 		}
 		jsonData, _ := json.Marshal(itemData)
 
@@ -233,13 +233,13 @@ func TestEquipmentImmovableFlag(t *testing.T) {
 
 	t.Run("Create item with immovable flag", func(t *testing.T) {
 		itemData := map[string]interface{}{
-			"name":         "Ancient Statue",
-			"description":  "An ancient stone statue that cannot be moved.",
-			"slot":         "none",
-			"isImmovable":  true,
-			"color":        "cyan",
-			"isVisible":    true,
-			"itemType":     "quest",
+			"name":        "Ancient Statue",
+			"description": "An ancient stone statue that cannot be moved.",
+			"slot":        "none",
+			"isImmovable": true,
+			"color":       "cyan",
+			"isVisible":   true,
+			"itemType":    "quest",
 		}
 		jsonData, _ := json.Marshal(itemData)
 
@@ -257,13 +257,13 @@ func TestEquipmentImmovableFlag(t *testing.T) {
 
 	t.Run("Create item with custom color", func(t *testing.T) {
 		itemData := map[string]interface{}{
-			"name":         "Glowing Crystal",
-			"description":  "A mysterious glowing crystal.",
-			"slot":         "none",
-			"isImmovable":  false,
-			"color":        "magenta",
-			"isVisible":    true,
-			"itemType":     "quest",
+			"name":        "Glowing Crystal",
+			"description": "A mysterious glowing crystal.",
+			"slot":        "none",
+			"isImmovable": false,
+			"color":       "magenta",
+			"isVisible":   true,
+			"itemType":    "quest",
 		}
 		jsonData, _ := json.Marshal(itemData)
 
@@ -281,12 +281,12 @@ func TestEquipmentImmovableFlag(t *testing.T) {
 
 	t.Run("Create invisible item", func(t *testing.T) {
 		itemData := map[string]interface{}{
-			"name":         "Hidden Key",
-			"description":  "A hidden key that only appears under special conditions.",
-			"slot":         "none",
-			"isImmovable":  false,
-			"isVisible":    false,
-			"itemType":     "quest",
+			"name":        "Hidden Key",
+			"description": "A hidden key that only appears under special conditions.",
+			"slot":        "none",
+			"isImmovable": false,
+			"isVisible":   false,
+			"itemType":    "quest",
 		}
 		jsonData, _ := json.Marshal(itemData)
 

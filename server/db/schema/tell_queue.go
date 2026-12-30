@@ -12,6 +12,7 @@ type TellQueue struct {
 	ent.Schema
 }
 
+// Fields of the TellQueue entity.
 func (TellQueue) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("senderId").
@@ -29,6 +30,7 @@ func (TellQueue) Fields() []ent.Field {
 	}
 }
 
+// Edges of the TellQueue entity.
 func (TellQueue) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("recipient", Character.Type).

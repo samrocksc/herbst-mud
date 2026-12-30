@@ -18,15 +18,19 @@ import (
 	"log/slog"
 )
 
+// ExportData mirrors an admin export payload: format version, export
+// timestamp, and the exported rooms, NPCs, skills, and items.
 type ExportData struct {
-	Version    string     `json:"version"`
-	ExportedAt string     `json:"exported_at"`
-	Rooms      []RoomData `json:"rooms"`
-	NPCs       []NPCData  `json:"npcs"`
+	Version    string      `json:"version"`
+	ExportedAt string      `json:"exported_at"`
+	Rooms      []RoomData  `json:"rooms"`
+	NPCs       []NPCData   `json:"npcs"`
 	Skills     []SkillData `json:"skills"`
-	Items      []ItemData `json:"items"`
+	Items      []ItemData  `json:"items"`
 }
 
+// RoomData describes one exported room, including its starting-room flag
+// and exits.
 type RoomData struct {
 	ID          int        `json:"id"`
 	Name        string     `json:"name"`
@@ -35,11 +39,14 @@ type RoomData struct {
 	Exits       []ExitData `json:"exits"`
 }
 
+// ExitData describes one exported exit's direction and the room it leads to.
 type ExitData struct {
 	Direction    string `json:"direction"`
 	TargetRoomID int    `json:"target_room_id"`
 }
 
+// NPCData describes one exported NPC, including its current room, stats,
+// and immortal flag.
 type NPCData struct {
 	ID            int    `json:"id"`
 	Name          string `json:"name"`
@@ -62,6 +69,8 @@ type NPCData struct {
 	IsImmortal    bool   `json:"is_immortal"`
 }
 
+// SkillData describes one exported skill or spell, including its minimum
+// cooldown and effect type.
 type SkillData struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
@@ -70,6 +79,8 @@ type SkillData struct {
 	EffectType  string `json:"effect_type,omitempty"`
 }
 
+// ItemData describes one exported item, including its location in a room
+// or on an NPC.
 type ItemData struct {
 	ID           int    `json:"id"`
 	Name         string `json:"name"`
@@ -79,13 +90,16 @@ type ItemData struct {
 	LocationID   int    `json:"location_id"`
 }
 
+// ImportResult decodes the admin import response: success, per-type import
+// counts, and format/timestamp metadata.
 type ImportResult struct {
-	Success   bool     `json:"success"`
-	Imported  Imported `json:"imported"`
-	Version   string   `json:"version"`
-	ImportedAt string  `json:"imported_at"`
+	Success    bool     `json:"success"`
+	Imported   Imported `json:"imported"`
+	Version    string   `json:"version"`
+	ImportedAt string   `json:"imported_at"`
 }
 
+// Imported counts the rooms, NPCs, skills, and items created by an import.
 type Imported struct {
 	Rooms  int `json:"rooms"`
 	NPCs   int `json:"npcs"`
@@ -93,21 +107,26 @@ type Imported struct {
 	Items  int `json:"items"`
 }
 
+// Validation decodes the admin import/validate response, reporting per-type
+// counts, validity, and any errors.
 type Validation struct {
-	Version  string   `json:"version"`
-	IsValid  bool     `json:"is_valid"`
-	Rooms    int      `json:"rooms"`
-	NPCs     int      `json:"npcs"`
-	Skills   int      `json:"skills"`
-	Errors   []string `json:"errors,omitempty"`
+	Version string   `json:"version"`
+	IsValid bool     `json:"is_valid"`
+	Rooms   int      `json:"rooms"`
+	NPCs    int      `json:"npcs"`
+	Skills  int      `json:"skills"`
+	Errors  []string `json:"errors,omitempty"`
 }
 
+// ServerTest holds state shared across the server BDD steps: the Gin engine
+// under test, the response recorder, pending import payloads, the DB client,
+// and the test world id.
 type ServerTest struct {
-	server         *gin.Engine
-	response       *httptest.ResponseRecorder
-	importJson     []byte
-	dbClient       *db.Client
-	testWorldID    int
+	server      *gin.Engine
+	response    *httptest.ResponseRecorder
+	importJson  []byte
+	dbClient    *db.Client
+	testWorldID int
 }
 
 // setupTestDB opens a DB connection and skips the test if unavailable
@@ -314,6 +333,9 @@ func getOpenAPISpec() map[string]interface{} {
 	}
 }
 
+// InitializeScenario registers the server BDD steps (health, OpenAPI,
+// export/import, and test-world lifecycle) on the given godog scenario
+// context.
 func InitializeScenario(ctx *godog.ScenarioContext) {
 	serverTest := &ServerTest{}
 

@@ -4,6 +4,7 @@ import (
 	"testing"
 )
 
+// TestValidRaces is part of the Herbst Mud implementation.
 func TestValidRaces(t *testing.T) {
 	validRaces := []string{
 		"human",
@@ -28,6 +29,7 @@ func TestValidRaces(t *testing.T) {
 	}
 }
 
+// TestDefaultStats is part of the Herbst Mud implementation.
 func TestDefaultStats(t *testing.T) {
 	if DefaultStats.Strength != 10 {
 		t.Errorf("Expected default strength 10, got %d", DefaultStats.Strength)

@@ -12,6 +12,7 @@ type FactionCategory struct {
 	ent.Schema
 }
 
+// Fields of the FactionCategory.
 func (FactionCategory) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("world_id").
@@ -35,6 +36,7 @@ func (FactionCategory) Fields() []ent.Field {
 	}
 }
 
+// Edges of the FactionCategory.
 func (FactionCategory) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("world", World.Type).Ref("faction_categories"),

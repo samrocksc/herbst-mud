@@ -27,16 +27,16 @@ type RoomDef struct {
 	AreaID      string            `json:"area_id,omitempty"`
 	Flags       []string          `json:"flags,omitempty"`
 	Exits       map[string]string `json:"exits,omitempty"` // direction -> room_id
-	Items       []string          `json:"items,omitempty"`     // item_ids
-	NPCs        []string          `json:"npcs,omitempty"`     // npc_template_ids
+	Items       []string          `json:"items,omitempty"` // item_ids
+	NPCs        []string          `json:"npcs,omitempty"`  // npc_template_ids
 }
 
 // AreaDef represents an area containing rooms
 type AreaDef struct {
-	AreaID  string    ``
-	Name    string    ``
-	Rooms   []RoomDef ``
-	Exits   []AreaExitDef ``
+	AreaID string        ``
+	Name   string        ``
+	Rooms  []RoomDef     ``
+	Exits  []AreaExitDef ``
 }
 
 // AreaExitDef represents exits between areas
@@ -51,16 +51,16 @@ type AreaExitDef struct {
 func (r *RoomRegistry) Register(room *RoomDef) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	
+
 	if room.ID == "" {
 		return fmt.Errorf("room ID cannot be empty")
 	}
-	
+
 	id := strings.ToLower(room.ID)
 	if _, exists := r.rooms[id]; exists {
 		return fmt.Errorf("room '%s' already registered", id)
 	}
-	
+
 	r.rooms[id] = room
 	return nil
 }
@@ -69,7 +69,7 @@ func (r *RoomRegistry) Register(room *RoomDef) error {
 func (r *RoomRegistry) Get(id string) (*RoomDef, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	room, exists := r.rooms[strings.ToLower(id)]
 	return room, exists
 }
@@ -78,10 +78,10 @@ func (r *RoomRegistry) Get(id string) (*RoomDef, bool) {
 func (r *RoomRegistry) GetByArea(areaID string) []*RoomDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	var result []*RoomDef
 	areaID = strings.ToLower(areaID)
-	
+
 	for _, room := range r.rooms {
 		if strings.ToLower(room.AreaID) == areaID {
 			result = append(result, room)
@@ -94,12 +94,12 @@ func (r *RoomRegistry) GetByArea(areaID string) []*RoomDef {
 func (r *RoomRegistry) GetConnected(roomID string) []*RoomDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	room, exists := r.rooms[strings.ToLower(roomID)]
 	if !exists {
 		return nil
 	}
-	
+
 	var result []*RoomDef
 	for _, targetID := range room.Exits {
 		if target, exists := r.rooms[strings.ToLower(targetID)]; exists {
@@ -127,9 +127,9 @@ func (r *RoomRegistry) Count() int {
 func (r *RoomRegistry) Validate() []ValidationError {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	var errors []ValidationError
-	
+
 	for id, room := range r.rooms {
 		if room.Name == "" {
 			errors = append(errors, ValidationError{
@@ -139,7 +139,7 @@ func (r *RoomRegistry) Validate() []ValidationError {
 				Message: "name is required",
 			})
 		}
-		
+
 		// Check exit targets exist (self-validated)
 		for dir, targetID := range room.Exits {
 			if _, exists := r.rooms[strings.ToLower(targetID)]; !exists {
@@ -152,7 +152,7 @@ func (r *RoomRegistry) Validate() []ValidationError {
 			}
 		}
 	}
-	
+
 	return errors
 }
 
@@ -160,7 +160,7 @@ func (r *RoomRegistry) Validate() []ValidationError {
 func (r *RoomRegistry) GetAll() []*RoomDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	result := make([]*RoomDef, 0, len(r.rooms))
 	for _, room := range r.rooms {
 		result = append(result, room)

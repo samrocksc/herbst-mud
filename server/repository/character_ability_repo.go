@@ -13,6 +13,7 @@ type entCharacterAbilityRepo struct {
 	client *db.Client
 }
 
+// NewEntCharacterAbilityRepo returns an ent-backed implementation of the CharacterAbilityRepo interface.
 func NewEntCharacterAbilityRepo(client *db.Client) CharacterAbilityRepo {
 	return &entCharacterAbilityRepo{client: client}
 }

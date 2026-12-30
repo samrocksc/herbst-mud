@@ -6,21 +6,25 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
+// CraftingInput is a value object describing one recipe ingredient: an equipment template slug with its quantity, and whether it is consumed during crafting.
 type CraftingInput struct {
 	EquipmentTemplateSlug string `json:"equipment_template_slug"`
 	Quantity              int    `json:"quantity"`
 	Consumed              bool   `json:"consumed"`
 }
 
+// CraftingOutput is a value object describing one recipe product: an equipment template slug and the quantity it yields.
 type CraftingOutput struct {
 	EquipmentTemplateSlug string `json:"equipment_template_slug"`
-	Quantity               int    `json:"quantity"`
+	Quantity              int    `json:"quantity"`
 }
 
+// CraftingRecipe holds the schema definition for the CraftingRecipe entity.
 type CraftingRecipe struct {
 	ent.Schema
 }
 
+// Fields of the CraftingRecipe entity.
 func (CraftingRecipe) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name").Unique(),
@@ -37,6 +41,7 @@ func (CraftingRecipe) Fields() []ent.Field {
 	}
 }
 
+// Edges of the CraftingRecipe entity.
 func (CraftingRecipe) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("triggers", Trigger.Type),

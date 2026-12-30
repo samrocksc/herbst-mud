@@ -21,6 +21,7 @@ type entChannelSubscriptionRepo struct {
 	client *db.Client
 }
 
+// NewEntChannelSubscriptionRepo returns an ent-backed implementation of the ChannelSubscriptionRepo interface for per-character channel subscriptions.
 func NewEntChannelSubscriptionRepo(client *db.Client) ChannelSubscriptionRepo {
 	return &entChannelSubscriptionRepo{client: client}
 }
@@ -130,6 +131,7 @@ type entOfflineTellRepo struct {
 	client *db.Client
 }
 
+// NewEntOfflineTellRepo returns an ent-backed implementation of the OfflineTellRepo interface for queued offline tells.
 func NewEntOfflineTellRepo(client *db.Client) OfflineTellRepo {
 	return &entOfflineTellRepo{client: client}
 }
@@ -149,7 +151,7 @@ func (r *entOfflineTellRepo) ListByRecipient(ctx context.Context, recipientID in
 			RecipientID:   recipientID,
 			RecipientName: t.SenderName,
 			Message:       t.Message,
-			QueuedAt:       t.SentAt,
+			QueuedAt:      t.SentAt,
 		}
 	}
 	return result, nil
@@ -219,6 +221,7 @@ type entIgnoreRepo struct {
 	client *db.Client
 }
 
+// NewEntIgnoreRepo returns an ent-backed implementation of the IgnoreRepo interface for character ignore lists.
 func NewEntIgnoreRepo(client *db.Client) IgnoreRepo {
 	return &entIgnoreRepo{client: client}
 }

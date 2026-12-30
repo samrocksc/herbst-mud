@@ -12,6 +12,7 @@ type SocialCommand struct {
 	ent.Schema
 }
 
+// Fields of the SocialCommand.
 func (SocialCommand) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("world_id").
@@ -40,6 +41,7 @@ func (SocialCommand) Fields() []ent.Field {
 	}
 }
 
+// Edges of the SocialCommand.
 func (SocialCommand) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("world", World.Type).Ref("social_commands"),

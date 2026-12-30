@@ -25,7 +25,7 @@ func RegisterCharacterRoutes(router *gin.Engine, svc *service.Container, repos *
 		chars.GET("/:id", getCharacter(repos))
 		chars.PUT("/:id", updateCharacter(repos))
 		chars.DELETE("/:id", deleteCharacter(repos))
-				chars.GET("/:id/class", getCharacterClass(repos))
+		chars.GET("/:id/class", getCharacterClass(repos))
 		chars.PUT("/:id/class", updateCharacterClass(repos))
 		chars.GET("/:id/specialty", getCharacterSpecialty(repos))
 		chars.PUT("/:id/specialty", updateCharacterSpecialty(repos))
@@ -55,7 +55,7 @@ func RegisterCharacterRoutes(router *gin.Engine, svc *service.Container, repos *
 	router.GET("/npcs/room/:id", getNPCsByRoom(repos))
 	router.GET("/npcs", listAllNPCs(repos))
 	// Character combat routes
-	router.POST("/characters/:id/damage", applyDamage(svc))
+	router.POST("/characters/:id/damage", applyDamage(svc, repos))
 	router.POST("/characters/:id/heal", healCharacter(svc))
 	router.POST("/characters/:id/stamina", adjustStamina(svc))
 	router.POST("/characters/:id/mana", adjustMana(svc))

@@ -22,17 +22,17 @@ func RegisterActiveEffectRoutes(r *gin.Engine, repos *repository.Container) {
 }
 
 type activeEffectView struct {
-	ID           int                    `json:"id"`
-	CharacterID  int                    `json:"character_id"`
-	EffectID     int                    `json:"effect_id"`
-	EffectName   string                 `json:"effect_name"`
-	EffectType   string                 `json:"effect_type"`
-	Parameters   map[string]interface{} `json:"parameters"`
-	AppliedByID  int                    `json:"applied_by_id"`
-	StackCount   int                    `json:"stack_count"`
-	StartedAt    time.Time              `json:"started_at"`
-	ExpiresAt    *time.Time             `json:"expires_at"`
-	IsActive     bool                   `json:"is_active"`
+	ID          int                    `json:"id"`
+	CharacterID int                    `json:"character_id"`
+	EffectID    int                    `json:"effect_id"`
+	EffectName  string                 `json:"effect_name"`
+	EffectType  string                 `json:"effect_type"`
+	Parameters  map[string]interface{} `json:"parameters"`
+	AppliedByID int                    `json:"applied_by_id"`
+	StackCount  int                    `json:"stack_count"`
+	StartedAt   time.Time              `json:"started_at"`
+	ExpiresAt   *time.Time             `json:"expires_at"`
+	IsActive    bool                   `json:"is_active"`
 }
 
 type applyEffectInput struct {

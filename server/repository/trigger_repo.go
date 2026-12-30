@@ -11,6 +11,7 @@ type entTriggerRepo struct {
 	client *db.Client
 }
 
+// NewEntTriggerRepo returns an ent-backed implementation of the TriggerRepo interface.
 func NewEntTriggerRepo(client *db.Client) TriggerRepo {
 	return &entTriggerRepo{client: client}
 }

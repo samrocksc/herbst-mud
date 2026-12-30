@@ -23,10 +23,10 @@ type GameExport struct {
 
 // RoomData represents a room in the export
 type RoomData struct {
-	ID          int       `json:"id"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	IsStarting  bool      `json:"is_starting"`
+	ID          int        `json:"id"`
+	Name        string     `json:"name"`
+	Description string     `json:"description"`
+	IsStarting  bool       `json:"is_starting"`
 	Exits       []ExitData `json:"exits"`
 }
 
@@ -80,12 +80,14 @@ type ItemData struct {
 
 // ImportResult reports what was imported
 type ImportResult struct {
-	Success     bool        `json:"success"`
-	Imported    ImportCount `json:"imported"`
-	Version     string      `json:"version"`
-	ImportedAt  string      `json:"imported_at"`
+	Success    bool        `json:"success"`
+	Imported   ImportCount `json:"imported"`
+	Version    string      `json:"version"`
+	ImportedAt string      `json:"imported_at"`
 }
 
+// ImportCount tallies the rooms, NPCs, skills, and items added by one
+// import run.
 type ImportCount struct {
 	Rooms  int `json:"rooms"`
 	NPCs   int `json:"npcs"`
@@ -95,11 +97,12 @@ type ImportCount struct {
 
 // WorldListResult lists available worlds
 type WorldListResult struct {
-	Worlds []WorldInfo `json:"worlds"`
-	Default string     `json:"default"`
-	Count  int        `json:"count"`
+	Worlds  []WorldInfo `json:"worlds"`
+	Default string      `json:"default"`
+	Count   int         `json:"count"`
 }
 
+// WorldInfo describes one world listed by the admin export worlds endpoint.
 type WorldInfo struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
@@ -108,11 +111,11 @@ type WorldInfo struct {
 }
 
 var (
-	contentDir     string
-	apiBaseURL     string
-	worldFilter    string
-	dryRun         bool
-	verbose        bool
+	contentDir  string
+	apiBaseURL  string
+	worldFilter string
+	dryRun      bool
+	verbose     bool
 )
 
 func main() {
@@ -205,10 +208,10 @@ func main() {
 
 // WorldResult holds result for a single world
 type WorldResult struct {
-	World      string      `json:"world"`
-	Success    bool        `json:"success"`
-	Imported   ImportCount `json:"imported"`
-	Error      string      `json:"error,omitempty"`
+	World    string      `json:"world"`
+	Success  bool        `json:"success"`
+	Imported ImportCount `json:"imported"`
+	Error    string      `json:"error,omitempty"`
 }
 
 func findJSONFiles(dir string) ([]string, error) {
@@ -249,7 +252,7 @@ func processWorld(filePath, worldName string) (*WorldResult, error) {
 		fmt.Printf("  [DRY RUN] %s: Would import %d rooms, %d NPCs, %d skills, %d items\n",
 			worldName, len(export.Rooms), len(export.NPCs), len(export.Skills), len(export.Items))
 		return &WorldResult{
-			World: worldName,
+			World:   worldName,
 			Success: true,
 			Imported: ImportCount{
 				Rooms:  len(export.Rooms),
@@ -390,6 +393,8 @@ func importWorld(export *GameExport, worldName string) (ImportCount, error) {
 	return result.Imported, nil
 }
 
+// VerifyResult reports the rooms, NPCs, skills, and items found when
+// re-exporting a world after an import to verify it succeeded.
 type VerifyResult struct {
 	Rooms  int `json:"rooms"`
 	NPCs   int `json:"npcs"`

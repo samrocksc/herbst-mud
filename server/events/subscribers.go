@@ -1,9 +1,9 @@
 package events
 
 import (
-	"herbst-server/dblog"
 	"context"
 	"fmt"
+	"herbst-server/dblog"
 	"log/slog"
 )
 

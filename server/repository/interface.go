@@ -37,6 +37,7 @@ type CharacterRepo interface {
 type RoomRepo interface {
 	Get(ctx context.Context, id int) (*db.Room, error)
 	List(ctx context.Context, worldID string) ([]*db.Room, error)
+	ListByParent(ctx context.Context, parentID int) ([]*db.Room, error)
 	GetRoot(ctx context.Context) ([]*db.Room, error)
 	Create(ctx context.Context, input CreateRoomInput) (*db.Room, error)
 	Update(ctx context.Context, id int, updates RoomUpdates) (*db.Room, error)
@@ -321,72 +322,75 @@ type TransactionRunner interface {
 
 // --- Input/Update types ---
 
+// CreateCharacterInput defines the input for creating a character, including room placement, world assignment, base stats, race, class, and starting vitals.
 type CreateCharacterInput struct {
-	Name             string
-	UserID           int
-	RoomID           int
-	StartingRoomID   int
-	RespawnRoomID    int
-	WorldID          string
-	WorldIntID       int
-	IsAdmin          bool
-	IsNPC            bool
-	NPCTemplateID    string
-	Strength         int
-	Dexterity        int
-	Constitution     int
-	Intelligence     int
-	Wisdom           int
-	Charisma         int
-	Race             string
-	Gender           string
-	Description      string
-	Class            string
-	Specialty        string
-	HP               int
-	MaxHP            int
-	Stamina          int
-	MaxStamina       int
-	Mana             int
-	MaxMana          int
-	Level            int
-	XP               int
+	Name           string
+	UserID         int
+	RoomID         int
+	StartingRoomID int
+	RespawnRoomID  int
+	WorldID        string
+	WorldIntID     int
+	IsAdmin        bool
+	IsNPC          bool
+	NPCTemplateID  string
+	Strength       int
+	Dexterity      int
+	Constitution   int
+	Intelligence   int
+	Wisdom         int
+	Charisma       int
+	Race           string
+	Gender         string
+	Description    string
+	Class          string
+	Specialty      string
+	HP             int
+	MaxHP          int
+	Stamina        int
+	MaxStamina     int
+	Mana           int
+	MaxMana        int
+	Level          int
+	XP             int
 }
 
+// CharacterUpdates defines the optional updates for an existing character; nil fields are left unchanged.
 type CharacterUpdates struct {
-	Name            *string
-	CurrentWorld    *string
-	CurrentRoomID   *int
-	StartingRoomID  *int
-	RespawnRoomID   *int
-	Hitpoints       *int
-	MaxHitpoints    *int
-	Stamina         *int
-	MaxStamina      *int
-	Mana            *int
-	MaxMana         *int
-	Level           *int
-	Xp              *int
-	GoldCredits     *int
-	IsNPC           *bool
-	IsImmortal      *bool
-	IsAdmin         *bool
-	IsTest          *bool
-	Race            *string
-	Gender          *string
-	Class           *string
-	Specialty       *string
-	Description     *string
-	LastSeenAt      *time.Time
-	Strength        *int
-	Dexterity       *int
-	Constitution    *int
-	Intelligence    *int
-	Wisdom          *int
-	Charisma        *int
-	DiedAt          *time.Time
+	Name           *string
+	CurrentWorld   *string
+	CurrentRoomID  *int
+	StartingRoomID *int
+	RespawnRoomID  *int
+	Hitpoints      *int
+	MaxHitpoints   *int
+	Stamina        *int
+	MaxStamina     *int
+	Mana           *int
+	MaxMana        *int
+	Level          *int
+	Xp             *int
+	GoldCredits    *int
+	IsNPC          *bool
+	IsImmortal     *bool
+	IsAdmin        *bool
+	IsTest         *bool
+	Race           *string
+	Gender         *string
+	Class          *string
+	Specialty      *string
+	Description    *string
+	LastSeenAt     *time.Time
+	Strength       *int
+	Dexterity      *int
+	Constitution   *int
+	Intelligence   *int
+	Wisdom         *int
+	Charisma       *int
+	DiedAt         *time.Time
 }
 
+// CreateRoomInput defines the input for creating a room, including exits, map position, zones, and an optional parent room for enclosures.
 type CreateRoomInput struct {
 	Name           string
 	Description    string
@@ -399,8 +403,10 @@ type CreateRoomInput struct {
 	PosZ           int
 	WorldID        string
 	ZoneIDs        []string
+	ParentRoomID   *int
 }
 
+// RoomUpdates defines the optional updates for an existing room; nil fields are left unchanged.
 type RoomUpdates struct {
 	Name           *string
 	Description    *string
@@ -413,8 +419,10 @@ type RoomUpdates struct {
 	PosZ           *int
 	WorldID        *string
 	ZoneIDs        *[]string
+	ParentRoomID   *int
 }
 
+// CreateQuestInput defines the input for creating a quest definition, including prerequisites, objectives, rewards, and repeat policy.
 type CreateQuestInput struct {
 	Name                 string
 	Description          string
@@ -427,27 +435,30 @@ type CreateQuestInput struct {
 	WorldID              string
 }
 
+// QuestUpdates defines the optional updates for an existing quest; nil fields are left unchanged.
 type QuestUpdates struct {
 	Name                 *string
 	Description          *string
 	PrerequisiteQuestIDs *[]string
 	Objectives           *[]schema.QuestObjective
-	Rewards             *schema.QuestRewards
-	RepeatMode          *quest.RepeatMode
-	CooldownHours       *int
-	IsActive            *bool
-	WorldID             *string
+	Rewards              *schema.QuestRewards
+	RepeatMode           *quest.RepeatMode
+	CooldownHours        *int
+	IsActive             *bool
+	WorldID              *string
 }
 
+// CreateQuestProgressInput defines the input for creating a quest progress record, tracking a character's status, current step, and objective counts.
 type CreateQuestProgressInput struct {
-	CharacterID      int
-	QuestID           int
-	Status           questprogress.Status
-	StartedAt        time.Time
-	CurrentStep      int
-	ObjectiveCounts  map[string]int
+	CharacterID     int
+	QuestID         int
+	Status          questprogress.Status
+	StartedAt       time.Time
+	CurrentStep     int
+	ObjectiveCounts map[string]int
 }
 
+// QuestProgressUpdates defines the optional updates for an existing quest progress record; nil fields are left unchanged.
 type QuestProgressUpdates struct {
 	Status          *questprogress.Status
 	CurrentStep     *int
@@ -455,6 +466,7 @@ type QuestProgressUpdates struct {
 	CompletedAt     *time.Time
 }
 
+// CreateEquipmentInput defines the input for creating an equipment item, including its slot, combat stats, container behavior, and optional owner, room, or template linkage.
 type CreateEquipmentInput struct {
 	Name                  string
 	Description           string
@@ -469,16 +481,16 @@ type CreateEquipmentInput struct {
 	DamageDiceSides       int
 	DamageBonus           int
 	DamageType            string
-	WeaponType             string
+	WeaponType            string
 	IsTwoHanded           bool
 	Stats                 map[string]int
 	Rarity                string
 	SkillRequirement      string
 	SkillRequirementLevel int
-	Weight                 int
-	IsEquipped             bool
+	Weight                int
+	IsEquipped            bool
 	IsImmovable           bool
-	Color                  string
+	Color                 string
 	IsVisible             bool
 	EffectType            string
 	EffectValue           int
@@ -494,144 +506,152 @@ type CreateEquipmentInput struct {
 	ExpiresAt             *time.Time
 }
 
+// EquipmentUpdates defines the optional updates for an existing equipment item; nil fields are left unchanged, and ClearRoom removes the item's room placement.
 type EquipmentUpdates struct {
-	Name                      *string
-	Description               *string
-	Slot                      *string
-	Level                     *int
-	Weight                    *int
-	OwnerID                   *int
-	RoomID                    *int
-	IsEquipped                *bool
-	IsImmovable               *bool
-	Color                     *string
-	IsVisible                 *bool
-	ItemType                  *string
-	Hitpoints                 *int
-	MaxHitpoints              *int
-	Healing                   *int
-	Effect                    *string
-	ClearRoom                 bool
-	ArmorRating               *int
-	ArmorType                 *string
-	Stats                     map[string]int
-	Rarity                    *string
-	SkillRequirement          *string
-	SkillRequirementLevel     *int
-	DamageDiceCount           *int
-	DamageDiceSides           *int
-	DamageBonus               *int
-	DamageType                *string
-	WeaponType                *string
-	IsTwoHanded               *bool
-	ExpiresAt                 *time.Time
+	Name                  *string
+	Description           *string
+	Slot                  *string
+	Level                 *int
+	Weight                *int
+	OwnerID               *int
+	RoomID                *int
+	IsEquipped            *bool
+	IsImmovable           *bool
+	Color                 *string
+	IsVisible             *bool
+	ItemType              *string
+	Hitpoints             *int
+	MaxHitpoints          *int
+	Healing               *int
+	Effect                *string
+	ClearRoom             bool
+	ArmorRating           *int
+	ArmorType             *string
+	Stats                 map[string]int
+	Rarity                *string
+	SkillRequirement      *string
+	SkillRequirementLevel *int
+	DamageDiceCount       *int
+	DamageDiceSides       *int
+	DamageBonus           *int
+	DamageType            *string
+	WeaponType            *string
+	IsTwoHanded           *bool
+	ExpiresAt             *time.Time
 }
 
+// CreateNPCTemplateInput defines the input for creating an NPC template, including disposition, level, skills, greeting, respawn behavior, and gold drops.
 type CreateNPCTemplateInput struct {
-	ID               string
-	Slug             string
+	ID              string
+	Slug            string
+	Name            string
+	Description     string
+	RaceID          int
+	Disposition     string
+	Level           int
+	XPValue         int
+	Skills          map[string]int
+	TradesWith      []string
+	Greeting        string
+	RespawnRooms    []string
+	RespawnCooldown *int
+	GoldMin         int
+	GoldMax         int
+	WorldID         string
+}
+
+// NPCTemplateUpdates defines the optional updates for an existing NPC template; nil fields are left unchanged.
+type NPCTemplateUpdates struct {
+	Name            *string
+	Slug            *string
+	Description     *string
+	RaceID          *int
+	Disposition     *string
+	Level           *int
+	XPValue         *int
+	Skills          *map[string]int
+	TradesWith      *[]string
+	Greeting        *string
+	RespawnRooms    *[]string
+	RespawnCooldown *int
+	GoldMin         *int
+	GoldMax         *int
+	WorldID         *string
+}
+
+// CreateAbilityInput defines the input for creating an ability, including its costs, cooldowns, requirements, and proc behavior.
+type CreateAbilityInput struct {
 	Name             string
 	Description      string
-	RaceID           int
-	Disposition      string
-	Level            int
-	XPValue          int
-	Skills           map[string]int
-	TradesWith       []string
-	Greeting         string
-	RespawnRooms     []string
-	RespawnCooldown  *int
-	GoldMin          int
-	GoldMax          int
+	AbilityType      string
+	AbilityClass     string
+	Cost             int
+	Cooldown         int
+	ManaCost         int
+	StaminaCost      int
+	HPCost           int
+	Requirements     string
+	RequiredTag      string
+	ProcChance       float64
+	ProcEvent        string
+	CooldownSeconds  int
+	Slug             string
+	CasterMessage    string
+	RecipientMessage string
+	FactionID        *int
 	WorldID          string
 }
 
-type NPCTemplateUpdates struct {
+// AbilityUpdates defines the optional updates for an existing ability; nil fields are left unchanged.
+type AbilityUpdates struct {
 	Name             *string
-	Slug             *string
 	Description      *string
-	RaceID           *int
-	Disposition      *string
-	Level            *int
-	XPValue          *int
-	Skills           *map[string]int
-	TradesWith       *[]string
-	Greeting         *string
-	RespawnRooms     *[]string
-	RespawnCooldown  *int
-	GoldMin          *int
-	GoldMax          *int
+	AbilityType      *string
+	AbilityClass     *string
+	Cost             *int
+	Cooldown         *int
+	ManaCost         *int
+	StaminaCost      *int
+	HPCost           *int
+	Requirements     *string
+	RequiredTag      *string
+	ProcChance       *float64
+	ProcEvent        *string
+	CooldownSeconds  *int
+	Slug             *string
+	CasterMessage    *string
+	RecipientMessage *string
+	FactionID        *int
 	WorldID          *string
 }
 
-type CreateAbilityInput struct {
-	Name              string
-	Description       string
-	AbilityType       string
-	AbilityClass      string
-	Cost              int
-	Cooldown          int
-	ManaCost          int
-	StaminaCost       int
-	HPCost            int
-	Requirements      string
-	RequiredTag       string
-	ProcChance        float64
-	ProcEvent         string
-	CooldownSeconds   int
-	Slug              string
-	CasterMessage     string
-	RecipientMessage  string
-	FactionID         *int
-	WorldID           string
-}
-
-type AbilityUpdates struct {
-	Name              *string
-	Description       *string
-	AbilityType       *string
-	AbilityClass      *string
-	Cost              *int
-	Cooldown          *int
-	ManaCost          *int
-	StaminaCost       *int
-	HPCost            *int
-	Requirements      *string
-	RequiredTag       *string
-	ProcChance        *float64
-	ProcEvent         *string
-	CooldownSeconds   *int
-	Slug              *string
-	CasterMessage     *string
-	RecipientMessage  *string
-	FactionID         *int
-	WorldID           *string
-}
-
+// CreateEffectInput defines the input for creating an effect definition, including stacking rules, duration, and player-facing messages.
 type CreateEffectInput struct {
 	Name         string
 	Description  string
-	EffectType  string
-	Parameters  map[string]interface{}
-	StackMode   string
-	StackLimit  int
-	IsPermanent bool
+	EffectType   string
+	Parameters   map[string]interface{}
+	StackMode    string
+	StackLimit   int
+	IsPermanent  bool
 	DurationSecs int
-	Messages    map[string]string
+	Messages     map[string]string
 }
 
+// EffectUpdates defines the optional updates for an existing effect; nil fields are left unchanged.
 type EffectUpdates struct {
 	Name         *string
 	Description  *string
-	EffectType  *string
-	Parameters  *map[string]interface{}
-	StackMode   *string
-	StackLimit  *int
-	IsPermanent *bool
+	EffectType   *string
+	Parameters   *map[string]interface{}
+	StackMode    *string
+	StackLimit   *int
+	IsPermanent  *bool
 	DurationSecs *int
-	Messages    *map[string]string
+	Messages     *map[string]string
 }
 
+// CreateActiveEffectInput defines the input for applying an effect to a character, including the applier, stack count, and expiry.
 type CreateActiveEffectInput struct {
 	CharacterID int
 	EffectID    int
@@ -640,6 +660,7 @@ type CreateActiveEffectInput struct {
 	ExpiresAt   *time.Time
 }
 
+// ActiveEffectUpdates defines the optional updates for an existing active effect; nil fields are left unchanged.
 type ActiveEffectUpdates struct {
 	StackCount *int
 	IsActive   *bool
@@ -647,6 +668,7 @@ type ActiveEffectUpdates struct {
 	StartedAt  *time.Time
 }
 
+// CreateEffectHookInput defines the input for creating an effect hook that fires on a named event, including its condition and enabled state.
 type CreateEffectHookInput struct {
 	Name          string
 	Event         string
@@ -657,6 +679,7 @@ type CreateEffectHookInput struct {
 	NPCTemplateID *string
 }
 
+// EffectHookUpdates defines the optional updates for an existing effect hook; nil fields are left unchanged.
 type EffectHookUpdates struct {
 	Name      *string
 	Event     *string
@@ -666,6 +689,7 @@ type EffectHookUpdates struct {
 	EffectID  *int
 }
 
+// CreateDialogNodeInput defines the input for creating a dialog node for an NPC template, including its text, responses, and entry condition.
 type CreateDialogNodeInput struct {
 	ID             string
 	NPCTemplateID  string
@@ -677,6 +701,7 @@ type CreateDialogNodeInput struct {
 	WorldID        string
 }
 
+// DialogNodeUpdates defines the optional updates for an existing dialog node; nil fields are left unchanged.
 type DialogNodeUpdates struct {
 	NPCText        *string
 	Responses      *[]schema.DialogResponse
@@ -687,6 +712,7 @@ type DialogNodeUpdates struct {
 	WorldID        *string
 }
 
+// CreateUserInput defines the input for creating a user account, including password and world access.
 type CreateUserInput struct {
 	Email         string
 	Password      string
@@ -694,6 +720,7 @@ type CreateUserInput struct {
 	AllowedWorlds string
 }
 
+// UserUpdates defines the optional updates for an existing user; nil fields are left unchanged.
 type UserUpdates struct {
 	Email         *string
 	Password      *string
@@ -701,6 +728,7 @@ type UserUpdates struct {
 	AllowedWorlds *string
 }
 
+// CreateFactionInput defines the input for creating a faction, including its display details, category, and member tags.
 type CreateFactionInput struct {
 	Name        string
 	DisplayName string
@@ -710,6 +738,7 @@ type CreateFactionInput struct {
 	WorldID     string
 }
 
+// FactionUpdates defines the optional updates for an existing faction; nil fields are left unchanged, and a non-nil MemberTags replaces the tag list.
 type FactionUpdates struct {
 	Name        *string
 	DisplayName *string
@@ -717,18 +746,21 @@ type FactionUpdates struct {
 	MemberTags  []string
 }
 
+// CreateTagInput defines the input for creating a tag, including its color and world assignment.
 type CreateTagInput struct {
-	Name     string
-	Color    string
-	WorldID  string
+	Name    string
+	Color   string
+	WorldID string
 }
 
+// TagUpdates defines the optional updates for an existing tag; nil fields are left unchanged.
 type TagUpdates struct {
 	Name    *string
 	Color   *string
 	WorldID *string
 }
 
+// CreateAchievementInput defines the input for creating an achievement, including its icon, XP reward, and unlock criteria.
 type CreateAchievementInput struct {
 	Name        string
 	Description string
@@ -737,6 +769,7 @@ type CreateAchievementInput struct {
 	Criteria    string
 }
 
+// AchievementUpdates defines the optional updates for an existing achievement; nil fields are left unchanged.
 type AchievementUpdates struct {
 	Name        *string
 	Description *string
@@ -745,17 +778,20 @@ type AchievementUpdates struct {
 	Criteria    *string
 }
 
+// CreateCompetencyInput defines the input for creating a competency category, including its XP multiplier.
 type CreateCompetencyInput struct {
 	ID           string
 	Name         string
 	XPMultiplier float64
 }
 
+// CompetencyCategoryUpdates defines the optional updates for an existing competency category; nil fields are left unchanged.
 type CompetencyCategoryUpdates struct {
 	Name         *string
 	XPMultiplier *float64
 }
 
+// CreateRaceInput defines the input for creating a race, including stat modifiers, requirement tags, and equipment slots.
 type CreateRaceInput struct {
 	Name            string
 	DisplayName     string
@@ -768,20 +804,22 @@ type CreateRaceInput struct {
 	WorldID         string
 }
 
+// RaceUpdates defines the optional updates for an existing race; nil fields are left unchanged, with ClearTags and AddTagIDs adjusting the tag list.
 type RaceUpdates struct {
-	Name           *string
-	DisplayName    *string
-	Description    *string
-	StatModifiers  *string
+	Name            *string
+	DisplayName     *string
+	Description     *string
+	StatModifiers   *string
 	RequirementTags []string
-	Color          *string
-	EquipmentSlots []string
-	ClearTags      bool
-	AddTagIDs      []int
+	Color           *string
+	EquipmentSlots  []string
+	ClearTags       bool
+	AddTagIDs       []int
 	Resistances     map[string]int
 	Vulnerabilities map[string]int
 }
 
+// CreateEquipmentTemplateInput defines the input for creating an equipment template, including its slot, stats, combat properties, and container behavior.
 type CreateEquipmentTemplateInput struct {
 	Slug                  string
 	Name                  string
@@ -816,39 +854,41 @@ type CreateEquipmentTemplateInput struct {
 	WorldID               string
 }
 
+// EquipmentTemplateUpdates defines the optional updates for an existing equipment template; nil fields are left unchanged.
 type EquipmentTemplateUpdates struct {
-	Name                    *string
-	Description             *string
-	Slot                    *string
-	Level                   *int
-	Weight                  *int
-	ItemType                *string
-	Stats                   map[string]int
-	Color                   *string
-	IsVisible               *bool
-	IsImmovable             *bool
-	EffectType              *string
-	EffectValue             *int
-	EffectDuration          *int
-	IsContainer             *bool
-	ContainerCapacity       *int
-	IsLocked                *bool
-	KeyItemID               *string
-	RevealCondition         *string
-	ArmorRating             *int
-	ArmorType               *string
-	Rarity                  *string
-	SkillRequirement        *string
-	SkillRequirementLevel   *int
-	DamageDiceCount         *int
-	DamageDiceSides         *int
-	DamageBonus             *int
-	DamageType              *string
-	WeaponType              *string
-	IsTwoHanded             *bool
-	WorldID                 *string
+	Name                  *string
+	Description           *string
+	Slot                  *string
+	Level                 *int
+	Weight                *int
+	ItemType              *string
+	Stats                 map[string]int
+	Color                 *string
+	IsVisible             *bool
+	IsImmovable           *bool
+	EffectType            *string
+	EffectValue           *int
+	EffectDuration        *int
+	IsContainer           *bool
+	ContainerCapacity     *int
+	IsLocked              *bool
+	KeyItemID             *string
+	RevealCondition       *string
+	ArmorRating           *int
+	ArmorType             *string
+	Rarity                *string
+	SkillRequirement      *string
+	SkillRequirementLevel *int
+	DamageDiceCount       *int
+	DamageDiceSides       *int
+	DamageBonus           *int
+	DamageType            *string
+	WeaponType            *string
+	IsTwoHanded           *bool
+	WorldID               *string
 }
 
+// LogFilter specifies the filters for an AppLogRepo.List query, narrowing results by level, service, and optional character, room, or template. Limit and Offset control pagination.
 type LogFilter struct {
 	Level       string
 	Service     string
@@ -859,6 +899,7 @@ type LogFilter struct {
 	Offset      int
 }
 
+// CreateWorldInput defines the input for creating a world, including its title, description, and active flag.
 type CreateWorldInput struct {
 	Name        string
 	Title       string
@@ -866,6 +907,7 @@ type CreateWorldInput struct {
 	Active      bool
 }
 
+// WorldUpdates defines the optional updates for an existing world; nil fields are left unchanged.
 type WorldUpdates struct {
 	Name        *string
 	Title       *string
@@ -899,20 +941,22 @@ type TriggerUpdates struct {
 	Enabled     *bool
 }
 
+// CreateGenderInput defines the input for creating a gender, including its display name and pronouns.
 type CreateGenderInput struct {
-	Name             string
-	DisplayName      string
-	SubjectPronoun   string
-	ObjectPronoun    string
+	Name              string
+	DisplayName       string
+	SubjectPronoun    string
+	ObjectPronoun     string
 	PossessivePronoun string
-	WorldID          string
+	WorldID           string
 }
 
+// GenderUpdates defines the optional updates for an existing gender; nil fields are left unchanged.
 type GenderUpdates struct {
-	Name             *string
-	DisplayName      *string
-	SubjectPronoun   *string
-	ObjectPronoun    *string
+	Name              *string
+	DisplayName       *string
+	SubjectPronoun    *string
+	ObjectPronoun     *string
 	PossessivePronoun *string
-	WorldID          *string
+	WorldID           *string
 }

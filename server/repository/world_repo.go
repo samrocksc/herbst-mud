@@ -11,6 +11,7 @@ type entWorldRepo struct {
 	client *db.Client
 }
 
+// NewEntWorldRepo returns an ent-backed implementation of the WorldRepo interface.
 func NewEntWorldRepo(client *db.Client) WorldRepo {
 	return &entWorldRepo{client: client}
 }

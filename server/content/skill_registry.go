@@ -21,21 +21,21 @@ func NewSkillRegistry() *SkillRegistry {
 
 // SkillDef represents a skill definition from YAML
 type SkillDef struct {
-	ID               string            `json:"id"`
-	Name             string            `json:"name"`
-	Description      string            `json:"description"`
-	Type             string            `json:"type"`
-	Tags             []string          `json:"tags,omitempty"`
-	LevelRequirement int               `json:"level_requirement"`
-	ClassRequirement string            `json:"class_requirement,omitempty"`
-	Prerequisites    []SkillPrereq     `json:"prerequisites,omitempty"`
-	Effects          []EffectDef       `json:"effects"`
-	Cooldown         int               `json:"cooldown"`
-	ManaCost         int               `json:"mana_cost"`
-	StaminaCost      int               `json:"stamina_cost"`
-	HealthCost       int               `json:"health_cost,omitempty"`
-	Visual           VisualDef         `json:"visual,omitempty"`
-	AIBehavior       AIBehaviorDef     `json:"ai_behavior,omitempty"`
+	ID               string        `json:"id"`
+	Name             string        `json:"name"`
+	Description      string        `json:"description"`
+	Type             string        `json:"type"`
+	Tags             []string      `json:"tags,omitempty"`
+	LevelRequirement int           `json:"level_requirement"`
+	ClassRequirement string        `json:"class_requirement,omitempty"`
+	Prerequisites    []SkillPrereq `json:"prerequisites,omitempty"`
+	Effects          []EffectDef   `json:"effects"`
+	Cooldown         int           `json:"cooldown"`
+	ManaCost         int           `json:"mana_cost"`
+	StaminaCost      int           `json:"stamina_cost"`
+	HealthCost       int           `json:"health_cost,omitempty"`
+	Visual           VisualDef     `json:"visual,omitempty"`
+	AIBehavior       AIBehaviorDef `json:"ai_behavior,omitempty"`
 }
 
 // SkillPrereq represents a skill prerequisite
@@ -69,9 +69,9 @@ type VisualDef struct {
 
 // AIBehaviorDef defines how NPCs use a skill
 type AIBehaviorDef struct {
-	CanUse          bool              `json:"can_use"`
-	UseChance       float64           `json:"use_chance"`
-	HealthThreshold *HealthThreshold  `json:"health_threshold,omitempty"`
+	CanUse          bool             `json:"can_use"`
+	UseChance       float64          `json:"use_chance"`
+	HealthThreshold *HealthThreshold `json:"health_threshold,omitempty"`
 }
 
 // HealthThreshold defines when AI uses skill based on health
@@ -84,16 +84,16 @@ type HealthThreshold struct {
 func (r *SkillRegistry) Register(skill *SkillDef) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	
+
 	if skill.ID == "" {
 		return fmt.Errorf("skill ID cannot be empty")
 	}
-	
+
 	id := strings.ToLower(skill.ID)
 	if _, exists := r.skills[id]; exists {
 		return fmt.Errorf("skill '%s' already registered", id)
 	}
-	
+
 	r.skills[id] = skill
 	return nil
 }
@@ -102,7 +102,7 @@ func (r *SkillRegistry) Register(skill *SkillDef) error {
 func (r *SkillRegistry) Get(id string) (*SkillDef, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	skill, exists := r.skills[strings.ToLower(id)]
 	return skill, exists
 }
@@ -111,7 +111,7 @@ func (r *SkillRegistry) Get(id string) (*SkillDef, bool) {
 func (r *SkillRegistry) GetAll() []*SkillDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	result := make([]*SkillDef, 0, len(r.skills))
 	for _, skill := range r.skills {
 		result = append(result, skill)
@@ -123,13 +123,13 @@ func (r *SkillRegistry) GetAll() []*SkillDef {
 func (r *SkillRegistry) GetByTag(tags ...string) []*SkillDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	var result []*SkillDef
 	tagSet := make(map[string]bool)
 	for _, t := range tags {
 		tagSet[strings.ToLower(t)] = true
 	}
-	
+
 	for _, skill := range r.skills {
 		for _, skillTag := range skill.Tags {
 			if tagSet[strings.ToLower(skillTag)] {
@@ -145,10 +145,10 @@ func (r *SkillRegistry) GetByTag(tags ...string) []*SkillDef {
 func (r *SkillRegistry) GetByClass(class string) []*SkillDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	var result []*SkillDef
 	class = strings.ToLower(class)
-	
+
 	for _, skill := range r.skills {
 		if skill.ClassRequirement == "" {
 			// Classless
@@ -180,9 +180,9 @@ func (r *SkillRegistry) Count() int {
 func (r *SkillRegistry) Validate() []ValidationError {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	
+
 	var errors []ValidationError
-	
+
 	for id, skill := range r.skills {
 		// Check required fields
 		if skill.Name == "" {
@@ -193,7 +193,7 @@ func (r *SkillRegistry) Validate() []ValidationError {
 				Message: "name is required",
 			})
 		}
-		
+
 		// Validate effects
 		if len(skill.Effects) == 0 {
 			errors = append(errors, ValidationError{
@@ -203,7 +203,7 @@ func (r *SkillRegistry) Validate() []ValidationError {
 				Message: "at least one effect required",
 			})
 		}
-		
+
 		// Validate prerequisites exist
 		for _, prereq := range skill.Prerequisites {
 			if _, exists := r.skills[strings.ToLower(prereq.SkillID)]; !exists {
@@ -216,6 +216,6 @@ func (r *SkillRegistry) Validate() []ValidationError {
 			}
 		}
 	}
-	
+
 	return errors
 }

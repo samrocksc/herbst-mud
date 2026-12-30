@@ -10,6 +10,7 @@ type entAchievementRepo struct {
 	client *db.Client
 }
 
+// NewEntAchievementRepo returns an ent-backed implementation of the AchievementRepo interface.
 func NewEntAchievementRepo(client *db.Client) AchievementRepo {
 	return &entAchievementRepo{client: client}
 }

@@ -6,17 +6,17 @@ import (
 
 // questProgressView is the JSON response shape for a QuestProgress entity.
 type questProgressView struct {
-	ID               int                    `json:"id"`
-	CharacterID      int                    `json:"character_id"`
-	QuestID          int                    `json:"quest_id"`
-	Status           string                 `json:"status"`
-	StartedAt        string                 `json:"started_at"`
-	CompletedAt      *string                `json:"completed_at,omitempty"`
-	CurrentStep      int                    `json:"current_step"`
-	ObjectiveCounts  map[string]int         `json:"objective_counts"`
-	QuestName        string                 `json:"quest_name,omitempty"`
-	RewardsApplied   map[string]interface{} `json:"rewards_applied,omitempty"`
-	Messages         []string               `json:"messages,omitempty"`
+	ID              int                    `json:"id"`
+	CharacterID     int                    `json:"character_id"`
+	QuestID         int                    `json:"quest_id"`
+	Status          string                 `json:"status"`
+	StartedAt       string                 `json:"started_at"`
+	CompletedAt     *string                `json:"completed_at,omitempty"`
+	CurrentStep     int                    `json:"current_step"`
+	ObjectiveCounts map[string]int         `json:"objective_counts"`
+	QuestName       string                 `json:"quest_name,omitempty"`
+	RewardsApplied  map[string]interface{} `json:"rewards_applied,omitempty"`
+	Messages        []string               `json:"messages,omitempty"`
 }
 
 // questProgressToView converts a db.QuestProgress entity to a questProgressView.

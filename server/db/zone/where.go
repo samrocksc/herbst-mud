@@ -94,6 +94,16 @@ func Color(v string) predicate.Zone {
 	return predicate.Zone(sql.FieldEQ(FieldColor, v))
 }
 
+// CombatPolicy applies equality check predicate on the "combat_policy" field. It's identical to CombatPolicyEQ.
+func CombatPolicy(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldEQ(FieldCombatPolicy, v))
+}
+
+// RequiredFaction applies equality check predicate on the "required_faction" field. It's identical to RequiredFactionEQ.
+func RequiredFaction(v int) predicate.Zone {
+	return predicate.Zone(sql.FieldEQ(FieldRequiredFaction, v))
+}
+
 // WorldIDEQ applies the EQ predicate on the "world_id" field.
 func WorldIDEQ(v string) predicate.Zone {
 	return predicate.Zone(sql.FieldEQ(FieldWorldID, v))
@@ -497,6 +507,121 @@ func RoomIdsIsNil() predicate.Zone {
 // RoomIdsNotNil applies the NotNil predicate on the "room_ids" field.
 func RoomIdsNotNil() predicate.Zone {
 	return predicate.Zone(sql.FieldNotNull(FieldRoomIds))
+}
+
+// CombatPolicyEQ applies the EQ predicate on the "combat_policy" field.
+func CombatPolicyEQ(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldEQ(FieldCombatPolicy, v))
+}
+
+// CombatPolicyNEQ applies the NEQ predicate on the "combat_policy" field.
+func CombatPolicyNEQ(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldNEQ(FieldCombatPolicy, v))
+}
+
+// CombatPolicyIn applies the In predicate on the "combat_policy" field.
+func CombatPolicyIn(vs ...string) predicate.Zone {
+	return predicate.Zone(sql.FieldIn(FieldCombatPolicy, vs...))
+}
+
+// CombatPolicyNotIn applies the NotIn predicate on the "combat_policy" field.
+func CombatPolicyNotIn(vs ...string) predicate.Zone {
+	return predicate.Zone(sql.FieldNotIn(FieldCombatPolicy, vs...))
+}
+
+// CombatPolicyGT applies the GT predicate on the "combat_policy" field.
+func CombatPolicyGT(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldGT(FieldCombatPolicy, v))
+}
+
+// CombatPolicyGTE applies the GTE predicate on the "combat_policy" field.
+func CombatPolicyGTE(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldGTE(FieldCombatPolicy, v))
+}
+
+// CombatPolicyLT applies the LT predicate on the "combat_policy" field.
+func CombatPolicyLT(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldLT(FieldCombatPolicy, v))
+}
+
+// CombatPolicyLTE applies the LTE predicate on the "combat_policy" field.
+func CombatPolicyLTE(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldLTE(FieldCombatPolicy, v))
+}
+
+// CombatPolicyContains applies the Contains predicate on the "combat_policy" field.
+func CombatPolicyContains(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldContains(FieldCombatPolicy, v))
+}
+
+// CombatPolicyHasPrefix applies the HasPrefix predicate on the "combat_policy" field.
+func CombatPolicyHasPrefix(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldHasPrefix(FieldCombatPolicy, v))
+}
+
+// CombatPolicyHasSuffix applies the HasSuffix predicate on the "combat_policy" field.
+func CombatPolicyHasSuffix(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldHasSuffix(FieldCombatPolicy, v))
+}
+
+// CombatPolicyEqualFold applies the EqualFold predicate on the "combat_policy" field.
+func CombatPolicyEqualFold(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldEqualFold(FieldCombatPolicy, v))
+}
+
+// CombatPolicyContainsFold applies the ContainsFold predicate on the "combat_policy" field.
+func CombatPolicyContainsFold(v string) predicate.Zone {
+	return predicate.Zone(sql.FieldContainsFold(FieldCombatPolicy, v))
+}
+
+// RequiredFactionEQ applies the EQ predicate on the "required_faction" field.
+func RequiredFactionEQ(v int) predicate.Zone {
+	return predicate.Zone(sql.FieldEQ(FieldRequiredFaction, v))
+}
+
+// RequiredFactionNEQ applies the NEQ predicate on the "required_faction" field.
+func RequiredFactionNEQ(v int) predicate.Zone {
+	return predicate.Zone(sql.FieldNEQ(FieldRequiredFaction, v))
+}
+
+// RequiredFactionIn applies the In predicate on the "required_faction" field.
+func RequiredFactionIn(vs ...int) predicate.Zone {
+	return predicate.Zone(sql.FieldIn(FieldRequiredFaction, vs...))
+}
+
+// RequiredFactionNotIn applies the NotIn predicate on the "required_faction" field.
+func RequiredFactionNotIn(vs ...int) predicate.Zone {
+	return predicate.Zone(sql.FieldNotIn(FieldRequiredFaction, vs...))
+}
+
+// RequiredFactionGT applies the GT predicate on the "required_faction" field.
+func RequiredFactionGT(v int) predicate.Zone {
+	return predicate.Zone(sql.FieldGT(FieldRequiredFaction, v))
+}
+
+// RequiredFactionGTE applies the GTE predicate on the "required_faction" field.
+func RequiredFactionGTE(v int) predicate.Zone {
+	return predicate.Zone(sql.FieldGTE(FieldRequiredFaction, v))
+}
+
+// RequiredFactionLT applies the LT predicate on the "required_faction" field.
+func RequiredFactionLT(v int) predicate.Zone {
+	return predicate.Zone(sql.FieldLT(FieldRequiredFaction, v))
+}
+
+// RequiredFactionLTE applies the LTE predicate on the "required_faction" field.
+func RequiredFactionLTE(v int) predicate.Zone {
+	return predicate.Zone(sql.FieldLTE(FieldRequiredFaction, v))
+}
+
+// RequiredFactionIsNil applies the IsNil predicate on the "required_faction" field.
+func RequiredFactionIsNil() predicate.Zone {
+	return predicate.Zone(sql.FieldIsNull(FieldRequiredFaction))
+}
+
+// RequiredFactionNotNil applies the NotNil predicate on the "required_faction" field.
+func RequiredFactionNotNil() predicate.Zone {
+	return predicate.Zone(sql.FieldNotNull(FieldRequiredFaction))
 }
 
 // HasParent applies the HasEdge predicate on the "parent" edge.

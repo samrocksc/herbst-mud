@@ -12,6 +12,7 @@ import (
 	"herbst-server/db"
 )
 
+// TestRoomCRUD is part of the Herbst Mud implementation.
 func TestRoomCRUD(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 

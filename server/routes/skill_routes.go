@@ -30,15 +30,15 @@ func RegisterSkillRoutes(r *gin.Engine, client *db.Client) {
 // --- input / output structs ---
 
 type skillInput struct {
-	WorldID      int                    `json:"world_id"`
-	Name         string                 `json:"name"`
-	DisplayName  string                 `json:"display_name"`
-	Description  string                 `json:"description"`
-	Category     string                 `json:"category"`
-	MaxLevel     *int                   `json:"max_level"`
-	XpCurveMode  string                 `json:"xp_curve_mode"`
-	XpCurveData  map[string]interface{} `json:"xp_curve_data"`
-	ParentSkillID *int                  `json:"parent_skill_id"`
+	WorldID       int                    `json:"world_id"`
+	Name          string                 `json:"name"`
+	DisplayName   string                 `json:"display_name"`
+	Description   string                 `json:"description"`
+	Category      string                 `json:"category"`
+	MaxLevel      *int                   `json:"max_level"`
+	XpCurveMode   string                 `json:"xp_curve_mode"`
+	XpCurveData   map[string]interface{} `json:"xp_curve_data"`
+	ParentSkillID *int                   `json:"parent_skill_id"`
 }
 
 // --- handlers ---

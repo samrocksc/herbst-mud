@@ -44,6 +44,7 @@ func generateExpiredToken() string {
 	return tokenString
 }
 
+// TestAuthMiddleware_NoHeader is part of the Herbst Mud implementation.
 func TestAuthMiddleware_NoHeader(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -55,6 +56,7 @@ func TestAuthMiddleware_NoHeader(t *testing.T) {
 	assert.Contains(t, w.Body.String(), "Authorization header required")
 }
 
+// TestAuthMiddleware_InvalidFormat is part of the Herbst Mud implementation.
 func TestAuthMiddleware_InvalidFormat(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -79,6 +81,7 @@ func TestAuthMiddleware_InvalidFormat(t *testing.T) {
 	}
 }
 
+// TestAuthMiddleware_ValidToken is part of the Herbst Mud implementation.
 func TestAuthMiddleware_ValidToken(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -107,6 +110,7 @@ func TestAuthMiddleware_ValidToken(t *testing.T) {
 	assert.Equal(t, true, isAdmin)
 }
 
+// TestAuthMiddleware_ExpiredToken is part of the Herbst Mud implementation.
 func TestAuthMiddleware_ExpiredToken(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -118,6 +122,7 @@ func TestAuthMiddleware_ExpiredToken(t *testing.T) {
 	assert.Equal(t, http.StatusUnauthorized, w.Code)
 }
 
+// TestAuthMiddleware_InvalidToken is part of the Herbst Mud implementation.
 func TestAuthMiddleware_InvalidToken(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -129,6 +134,7 @@ func TestAuthMiddleware_InvalidToken(t *testing.T) {
 	assert.Equal(t, http.StatusUnauthorized, w.Code)
 }
 
+// TestAdminMiddleware_NoUser is part of the Herbst Mud implementation.
 func TestAdminMiddleware_NoUser(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -140,6 +146,7 @@ func TestAdminMiddleware_NoUser(t *testing.T) {
 	assert.Contains(t, w.Body.String(), "Admin access required")
 }
 
+// TestAdminMiddleware_NonAdminUser is part of the Herbst Mud implementation.
 func TestAdminMiddleware_NonAdminUser(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -151,6 +158,7 @@ func TestAdminMiddleware_NonAdminUser(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, w.Code)
 }
 
+// TestAdminMiddleware_AdminUser is part of the Herbst Mud implementation.
 func TestAdminMiddleware_AdminUser(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -163,6 +171,7 @@ func TestAdminMiddleware_AdminUser(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 }
 
+// TestOptionalAuthMiddleware_NoHeader is part of the Herbst Mud implementation.
 func TestOptionalAuthMiddleware_NoHeader(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -175,6 +184,7 @@ func TestOptionalAuthMiddleware_NoHeader(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 }
 
+// TestOptionalAuthMiddleware_InvalidToken is part of the Herbst Mud implementation.
 func TestOptionalAuthMiddleware_InvalidToken(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -188,6 +198,7 @@ func TestOptionalAuthMiddleware_InvalidToken(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 }
 
+// TestOptionalAuthMiddleware_ValidToken is part of the Herbst Mud implementation.
 func TestOptionalAuthMiddleware_ValidToken(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -203,6 +214,7 @@ func TestOptionalAuthMiddleware_ValidToken(t *testing.T) {
 	assert.Equal(t, uint(1), userID)
 }
 
+// TestValidationError is part of the Herbst Mud implementation.
 func TestValidationError(t *testing.T) {
 	err := &ValidationError{Message: "test error"}
 	assert.Equal(t, "test error", err.Error())
