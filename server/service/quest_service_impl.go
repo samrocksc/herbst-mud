@@ -14,11 +14,14 @@ import (
 type questService struct {
 	repo   repository.QuestRepo
 	qpRepo repository.QuestProgressRepo
+	res    *QuestTargetResolver
 }
 
-// NewQuestService creates a new QuestService.
-func NewQuestService(repo repository.QuestRepo, qpRepo repository.QuestProgressRepo) QuestService {
-	return &questService{repo: repo, qpRepo: qpRepo}
+// NewQuestService creates a new QuestService. The optional resolver performs
+// ADR-0006 target validation (template-slug convention) on quests that carry
+// creditable objectives; a nil resolver skips that validation.
+func NewQuestService(repo repository.QuestRepo, qpRepo repository.QuestProgressRepo, resolver *QuestTargetResolver) QuestService {
+	return &questService{repo: repo, qpRepo: qpRepo, res: resolver}
 }
 
 // validRepeatModes maps valid repeat mode strings to their ent enum values.
@@ -40,6 +43,9 @@ func (s *questService) CreateQuest(ctx context.Context, input CreateQuestInput) 
 		return nil, fmt.Errorf("invalid repeat_mode: %s", repeatMode)
 	}
 	objectives := questObjectivesToSchema(input.Objectives)
+	if err := s.res.ValidateQuestObjectives(ctx, input.WorldID, objectives); err != nil {
+		return nil, err
+	}
 	rewards := questRewardsToSchema(input.Rewards)
 	rm := quest.RepeatMode(repeatMode)
 	repoInput := repository.CreateQuestInput{
@@ -79,9 +85,24 @@ func (s *questService) UpdateQuest(ctx context.Context, id int, input UpdateQues
 		CooldownHours:        input.CooldownHours,
 		IsActive:             input.IsActive,
 	}
+	// Effective world for ADR-0006 target validation: the requested world when
+	// provided, otherwise the quest's existing world.
+	worldID := existing.WorldID
+	if input.WorldID != nil && *input.WorldID != "" {
+		worldID = *input.WorldID
+	}
 	if input.Objectives != nil {
 		objs := questObjectivesToSchema(*input.Objectives)
+		if err := s.res.ValidateQuestObjectives(ctx, worldID, objs); err != nil {
+			return nil, err
+		}
 		updates.Objectives = &objs
+	} else if input.WorldID != nil && *input.WorldID != "" && *input.WorldID != existing.WorldID {
+		// Moving the quest to another world: existing objectives must still
+		// resolve in the destination world.
+		if err := s.res.ValidateQuestObjectives(ctx, worldID, existing.Objectives); err != nil {
+			return nil, err
+		}
 	}
 	if input.Rewards != nil {
 		rwds := questRewardsToSchema(*input.Rewards)
@@ -94,7 +115,6 @@ func (s *questService) UpdateQuest(ctx context.Context, id int, input UpdateQues
 	if input.WorldID != nil {
 		updates.WorldID = input.WorldID
 	}
-	_ = existing // fetched for validation; repo does the update
 	return s.repo.Update(ctx, id, updates)
 }
 
