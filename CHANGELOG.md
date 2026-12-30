@@ -1,4 +1,2 @@
-- [ce66b27](http://github.com/samrocksc/herbst-mud/commit/ce66b273496a5a89469c2d04dde9b9a861c2cf47) - docs: mark T-022 exported-world-404 polish committed (b104989)
-- [b104989](http://github.com/samrocksc/herbst-mud/commit/b10498915372da22baed6b6332b02d403c821014) - fix(server): return 404 for missing world id in world export
-- [737b70b](http://github.com/samrocksc/herbst-mud/commit/737b70bcf8ebe72f1aebe08377846292b2e96bb8) - chore: auto-update CHANGELOG.md
+- [d448a18](http://github.com/samrocksc/herbst-mud/commit/d448a18b2e22b299ee8b0e44dc7bbe2ec7a18d60) - feat(admin): import-as-copy — new world name + fresh world ID (Fixes #442) (#451)
 
