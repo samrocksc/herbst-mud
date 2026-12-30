@@ -33,10 +33,10 @@ func TestRoomCRUD(t *testing.T) {
 			"description":    "A test room for unit testing",
 			"world_id":       "2",
 			"isStartingRoom": false,
-			"exits": map[string]int{
-				"north": 1,
-				"south": 2,
-			},
+			// Exit targets must exist in the world (exit validation); the
+			// hermetic create test uses no exits so it never depends on
+			// pre-existing rooms in dev/CI data.
+			"exits": map[string]int{},
 		}
 
 		jsonData, _ := json.Marshal(roomData)

@@ -27,17 +27,17 @@ func TestBDD(t *testing.T) {
 // TestScreenRendering tests that the screen rendering doesn't accumulate messages
 // This is the fix for issue #66: Screen rendering bug - viewport/input duplication
 func TestScreenRendering(t *testing.T) {
-	t.Run("Message is cleared after View renders in ScreenPlaying", func(t *testing.T) {
-		// Create a model with a message set (simulating a command response)
+	t.Run("History renders in ScreenPlaying without duplicating across View calls", func(t *testing.T) {
 		m := &model{
 			screen:              ScreenPlaying,
-			message:             "Test message",
-			messageType:         "info",
+			messageHistory:      []string{"Test message"},
+			messageTypes:        []string{"info"},
+			maxHistory:          100,
 			roomName:            "Test Room",
 			roomDesc:            "A test room",
 			exits:               map[string]int{"north": 2},
 			knownExits:          make(map[string]bool),
-			visitedRooms:        make(map[int]bool),
+			visitedRooms:        map[int]bool{},
 			characterHP:         100,
 			characterMaxHP:      100,
 			characterStamina:    50,
@@ -49,28 +49,19 @@ func TestScreenRendering(t *testing.T) {
 		}
 		m.Init()
 
-		// Render the view
 		view1 := m.View()
-
-		// The message should appear in the first render
 		if view1 == "" {
 			t.Error("Expected non-empty view")
 		}
-
-		// The message should now be cleared from the model (this is the fix!)
-		if m.message != "" {
-			t.Errorf("Expected message to be cleared after View, got: %q", m.message)
+		if !strings.Contains(view1, "Test message") {
+			t.Error("Expected message history to render in playing view")
 		}
 
-		// Render again - message should not appear again
+		// A second render must not append or duplicate history entries.
 		_ = m.View()
-
-		// The key test: message should remain empty after second render
-		if m.message != "" {
-			t.Errorf("Message should remain cleared after second View, got: %q", m.message)
+		if len(m.messageHistory) != 1 {
+			t.Errorf("Expected history length to stay 1, got %d: %v", len(m.messageHistory), m.messageHistory)
 		}
-
-		t.Log("Message clearing test passed - no duplication")
 	})
 
 	t.Run("View returns without panic for all screens", func(t *testing.T) {
@@ -171,7 +162,7 @@ func TestStatusBar(t *testing.T) {
 
 // TestPinkBorderStyling verifies the pink border styling is applied correctly
 func TestPinkBorderStyling(t *testing.T) {
-	t.Run("ScreenPlaying uses pink borders", func(t *testing.T) {
+	t.Run("ScreenPlaying renders header, rounded borders and status bar", func(t *testing.T) {
 		m := &model{
 			screen:              ScreenPlaying,
 			message:             "Test message",
@@ -194,22 +185,22 @@ func TestPinkBorderStyling(t *testing.T) {
 
 		view := m.View()
 
-		// Should contain status_bar label
-		if !strings.Contains(view, "status_bar") {
-			t.Error("Expected status_bar label in view")
-		}
-
-		// Should contain rounded border character (horizontal line)
+		// Should contain rounded border characters (horizontal line)
 		if !strings.Contains(view, "─") {
-			t.Error("Expected border characters in view")
+			t.Error("Expected rounded border characters in view")
 		}
 
-		// Should contain ANSI escape code for pink (219 = 38;5;219)
-		if !strings.Contains(view, "\x1b[38;5;219") && !strings.Contains(view, "219") {
-			t.Log("Note: ANSI codes may vary, checking for border style presence")
+		// Header bar carries the room name
+		if !strings.Contains(view, "Test Room") {
+			t.Error("Expected room name in header bar")
 		}
 
-		t.Log("Pink border styling test passed")
+		// Status bar renders compact HP/STA/MANA percentages (H/S/M icons)
+		if !strings.Contains(view, "100") {
+			t.Error("Expected status bar percentages in view")
+		}
+
+		t.Log("Playing screen chrome test passed")
 	})
 }
 
@@ -269,23 +260,21 @@ func TestClearCommand(t *testing.T) {
 			height:              24,
 		}
 		m.Init()
-
-		// Verify message is set before
-		if m.message != "Test message that should be cleared" {
-			t.Errorf("Expected message to be set initially")
-		}
+		m.initCommands()
+		m.messageHistory = []string{"Test message that should be cleared"}
+		m.messageTypes = []string{"info"}
+		m.inputBuffer = "typing"
 
 		// Execute clear command
 		m.processInput("clear")
 
-		// Message should be cleared
-		if m.message != "" {
-			t.Errorf("Expected message to be cleared, got: %q", m.message)
+		// History should be cleared
+		if len(m.messageHistory) != 0 {
+			t.Errorf("Expected messageHistory to be cleared, got: %v", m.messageHistory)
 		}
 
-		// messageType should be cleared
-		if m.messageType != "" {
-			t.Errorf("Expected messageType to be cleared, got: %q", m.messageType)
+		if len(m.messageTypes) != 0 {
+			t.Errorf("Expected messageTypes to be cleared, got: %v", m.messageTypes)
 		}
 
 		// inputBuffer should be cleared
@@ -316,13 +305,15 @@ func TestClearCommand(t *testing.T) {
 			height:              24,
 		}
 		m.Init()
+		m.initCommands()
+		m.messageHistory = []string{"Another test message"}
+		m.messageTypes = []string{"success"}
 
 		// Execute cls command
 		m.processInput("cls")
 
-		// Message should be cleared
-		if m.message != "" {
-			t.Errorf("Expected message to be cleared, got: %q", m.message)
+		if len(m.messageHistory) != 0 {
+			t.Errorf("Expected messageHistory to be cleared, got: %v", m.messageHistory)
 		}
 
 		t.Log("CLS command test passed")

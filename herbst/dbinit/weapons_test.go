@@ -2,19 +2,29 @@ package dbinit
 
 import (
 	"context"
+	"os"
 	"testing"
 
 	"herbst/db"
 	"herbst/db/equipment"
 )
 
+// testDSN mirrors the TUI's dev defaults (and the CI postgres service
+// container): localhost:5432 herbst/herbst_password/herbst_mud.
+func testDSN() string {
+	if dsn := os.Getenv("DATABASE_URL"); dsn != "" {
+		return dsn
+	}
+	return "host=localhost port=5432 user=herbst password=herbst_password dbname=herbst_mud sslmode=disable"
+}
+
 // TestInitWeapons tests that starter weapons can be created
 func TestInitWeapons(t *testing.T) {
 	ctx := context.Background()
 
-	client := db.NewClient()
-	if client == nil {
-		t.Skipf("Skipping test: database not available")
+	client, err := db.Open("postgres", testDSN())
+	if err != nil {
+		t.Skipf("Skipping test: database not available: %v", err)
 	}
 	defer client.Close()
 

@@ -10,6 +10,20 @@ jobs:
   server:
     name: Server tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: herbst
+          POSTGRES_PASSWORD: herbst_password
+          POSTGRES_DB: herbst_mud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U herbst -d herbst_mud"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,6 +38,10 @@ jobs:
         working-directory: server
         run: go build ./...
 
+      - name: Create schema
+        working-directory: server
+        run: go run ./cmd/migrate
+
       - name: Run server tests
         working-directory: server
         run: go test ./... -count=1
@@ -31,6 +49,20 @@ jobs:
   herbst-tui:
     name: Herbst TUI tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: herbst
+          POSTGRES_PASSWORD: herbst_password
+          POSTGRES_DB: herbst_mud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U herbst -d herbst_mud"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,6 +76,10 @@ jobs:
       - name: Build herbst
         working-directory: herbst
         run: go build ./...
+
+      - name: Create schema
+        working-directory: server
+        run: go run ./cmd/migrate
 
       - name: Run herbst TUI tests
         working-directory: herbst

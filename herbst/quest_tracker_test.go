@@ -27,9 +27,9 @@ func TestHandleQuestsCommand(t *testing.T) {
 		t.Error("Expected 'QUEST LOG' to be displayed in placeholder")
 	}
 
-	// Verify at least one quest is shown in placeholder
-	if len(m.messageHistory) > 0 && !strings.Contains(m.messageHistory[0], "Prove Yourself") {
-		t.Error("Expected 'Prove Yourself' placeholder quest to be displayed")
+	// Placeholder explains there is no quest data and how to find quests
+	if len(m.messageHistory) > 0 && !strings.Contains(m.messageHistory[0], "No quest data available") {
+		t.Error("Expected placeholder to state no quest data is available")
 	}
 }
 
@@ -103,8 +103,8 @@ func TestDisplayQuestTrackerPlaceholder(t *testing.T) {
 	}
 
 	// Verify at least one quest is shown
-	if len(m.messageHistory) > 0 && !strings.Contains(m.messageHistory[0], "Prove Yourself") && !strings.Contains(m.messageHistory[0], "Ooze Samples") {
-		t.Error("Expected placeholder quests to be displayed")
+	if len(m.messageHistory) > 0 && !strings.Contains(m.messageHistory[0], "Explore the world to discover quests") {
+		t.Error("Expected placeholder guidance to be displayed")
 	}
 
 	// Verify message type is info

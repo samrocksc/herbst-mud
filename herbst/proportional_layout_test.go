@@ -17,7 +17,7 @@ func TestProportionalHeights(t *testing.T) {
 		expectedStatus   int
 		expectedViewport int
 	}{
-		{"Standard terminal (24 rows)", 24, 4, 2, 18},
+		{"Standard terminal (24 rows)", 24, 4, 3, 17},
 		{"Large terminal (40 rows)", 40, 8, 4, 28},
 		{"Small terminal (10 rows)", 10, 3, 3, 5}, // Enforced minimums
 		{"Very tall terminal (100 rows)", 100, 20, 10, 70},

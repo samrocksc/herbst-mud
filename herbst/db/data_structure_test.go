@@ -1,6 +1,7 @@
 package db
 
 import (
+	"reflect"
 	"testing"
 )
 
@@ -41,38 +42,41 @@ func TestDataStructureV1_User(t *testing.T) {
 	t.Log("✅ User has all required fields: id, username, email, password_hash, created_at, last_login, account_status")
 }
 
-// TestRoomFieldsExist verifies all required room fields are accessible
+// TestRoomFieldsExist verifies all required room fields exist on the
+// generated Room entity (reflect-based: no live DB or mutation builder needed).
 func TestRoomFieldsExist(t *testing.T) {
-	rc := &RoomCreate{}
+	rt := reflect.TypeOf(Room{})
+	required := []string{"ID", "Name", "Description", "Exits", "ZoneIds", "IsRootRoom"}
+	for _, field := range required {
+		if _, ok := rt.FieldByName(field); !ok {
+			t.Errorf("Room entity is missing required field %s", field)
+		}
+	}
 
-	_ = rc.SetName("test room")
-	_ = rc.SetDescription("a test room")
-
-	t.Log("✅ Room fields are accessible via setters")
+	t.Log("✅ Room fields exist on the generated entity")
 }
 
 // TestUserFieldsExist verifies all required user fields are accessible
 func TestUserFieldsExist(t *testing.T) {
-	uc := &UserCreate{}
+	rt := reflect.TypeOf(User{})
+	for _, field := range []string{"ID", "Email", "Password", "IsAdmin"} {
+		if _, ok := rt.FieldByName(field); !ok {
+			t.Errorf("User entity is missing required field %s", field)
+		}
+	}
 
-	// Note: Username might not exist, check Email and Password instead
-	_ = uc.SetEmail("test@example.com")
-	_ = uc.SetPassword("hash123")
-	_ = uc.SetIsAdmin(false)
-
-	t.Log("✅ User fields are accessible via setters")
+	t.Log("✅ User fields exist on the generated entity")
 }
 
 // TestEquipmentItemSystemFields verifies the item system fields for GitHub #89
 func TestEquipmentItemSystemFields(t *testing.T) {
 	// Equipment should have: isImmovable, color, isVisible, itemType
-	ec := &EquipmentCreate{}
-
-	// New item system fields from #89
-	_ = ec.SetIsImmovable(true)
-	_ = ec.SetColor("gold")
-	_ = ec.SetIsVisible(true)
-	_ = ec.SetItemType("quest")
+	rt := reflect.TypeOf(Equipment{})
+	for _, field := range []string{"IsImmovable", "Color", "IsVisible", "ItemType"} {
+		if _, ok := rt.FieldByName(field); !ok {
+			t.Errorf("Equipment entity is missing required field %s", field)
+		}
+	}
 
 	t.Log("✅ Equipment item system fields verified: isImmovable, color, isVisible, itemType")
 }
