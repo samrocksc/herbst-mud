@@ -1,6 +1,6 @@
 # API Reference
 
-> 🔵 Last Updated: 2026-05-10
+> 🔵 Last Updated: 2026-12-06 (T-017) — room enclosures: `parent_room_id`, GET /rooms/{id}/interior, connect boundary refusal; T-021 exits/connect + zones reconciled in openapi.json.
 
 Complete REST API documentation for the Herbst MUD server.
 
@@ -429,6 +429,7 @@ GET /rooms
     "name": "Town Square",
     "description": "A bustling town square...",
     "isStartingRoom": true,
+    "parent_room_id": null,
     "exits": {
       "north": 2,
       "east": 3,
@@ -464,6 +465,21 @@ GET /rooms/{id}
 }
 ```
 
+### Get Room Interior
+
+Returns the rooms nested inside an enclosure room (ADR-0008) in the same orthogonal shape as `GET /rooms` — clients compute layout from exits as today. Outdoor rooms have `parent_room_id: null`; interior rooms carry their enclosure entry room's id.
+
+```http
+GET /rooms/{id}/interior
+```
+
+**Authentication:** Required (Admin)
+
+**Status Codes:**
+- `200 OK` - Interior rooms list (empty array when the enclosure has no interiors)
+- `400 Bad Request` - Invalid room id
+- `404 Not Found` - Room doesn't exist
+
 ### Create Room
 
 ```http
@@ -490,6 +506,11 @@ Content-Type: application/json
 | `description` | string | ✅ | Room description |
 | `isStartingRoom` | boolean | ❌ | New characters spawn here |
 | `exits` | object | ❌ | Direction -> Room ID mapping |
+| `parent_room_id` | integer | ❌ | ADR-0008: create the room inside this enclosure entry room |
+
+**Query Parameter:** `?world_id=` scopes the new room to a world. When nesting, an absent world inherits the enclosure parent's world — enclosures are world-scoped.
+
+**Rule refusals** return `400` naming the rule: enclosure parent room not found / parent and child must share a world / enclosures are limited to 2 levels (outside → enclosure → room).
 
 ### Update Room
 
@@ -507,6 +528,10 @@ Content-Type: application/json
 ```
 
 **Authentication:** Required (Admin)
+
+**Enclosure moves (ADR-0008):** `parent_room_id` on the body moves the room — `0` moves it to the outside plane, a parent id moves it into that enclosure, omitting or null leaves it unchanged. Re-sending the current parent is a no-op. Violations return `400` naming the rule (parent not found, cross-world, depth limit, interior-room nesting). Every parent set/unset writes a `room.enclosure` line to the audit log (`GET /api/event-logs`).
+
+**Delete cascade (ADR-0008):** deleting an enclosure room removes its interior rooms with it (FK `ON DELETE CASCADE`); characters inside any removed room are relocated to a default room and foreign exit pointers into the removed rooms are cleaned.
 
 ### Delete Room
 
@@ -552,39 +577,75 @@ GET /characters/{id}/equipment
 }
 ```
 
-### Equip Item
+### Equip Item (protected)
+
+Slot-aware equip/unequip (TASK-004 / ADR-0005). Routes live under the
+protected `/api` group with `AuthMiddleware`; the slot comes from the
+equipment template (the instance slot is normalized to it on equip), and
+equipping auto-unequips the current occupant of that slot in the same
+transaction.
 
 ```http
-POST /characters/{id}/equip
-Content-Type: application/json
-
-{
-  "item_id": 2,
-  "slot": "hands"
-}
+PUT /api/equipment/{itemId}/equip?character_id=42
+Authorization: Bearer {token}
 ```
 
-**Authentication:** Required (Owner)
+**Authentication:** Required (JWT; the character must belong to the authenticated user)
 
-**Request Body:**
+**Parameters:**
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `item_id` | integer | ✅ | Item ID from inventory |
-| `slot` | string | ✅ | Equipment slot (head, body, hands, feet, etc.) |
+| `itemId` (path) | integer | ✅ | Equipment instance ID to equip |
+| `character_id` (query) | integer | ✅ | Acting player character (buy-endpoint convention). A JSON body `{character_id}` is accepted as a fallback for legacy callers |
 
-### Unequip Item
+**Rules (single atomic transaction):**
+- Character exists, is not an NPC, and belongs to the caller (foreign characters report `404` so they cannot be probed).
+- Instance exists and is owned by the character (not the caller's item → `403`).
+- Item slot is derived from the equipment template (falls back to the instance slot for untemplated gear) and must be a valid slot (`400`).
+- The current occupant of the target slot is automatically unequipped (response lists them in `auto_unequipped`).
+- A two-handed weapon in `main_hand` blocks equipping into `off_hand` (`409`); equipping a two-hander auto-unequips the off-hand occupant.
 
-```http
-POST /characters/{id}/unequip
-Content-Type: application/json
-
+**Success Response (200):**
+```json
 {
-  "slot": "hands"
+  "success": true,
+  "message": "Equipped Leather Boots in feet",
+  "item_id": 104,
+  "slot": "feet",
+  "auto_unequipped": [103],
+  "messages": ["Unequipped Leather Boots (worn) from feet"]
 }
 ```
 
-**Authentication:** Required (Owner)
+### Unequip Item (protected)
+
+Unequip is always allowed (slot semantics only; ownership and authentication are still enforced).
+
+```http
+PUT /api/equipment/{itemId}/unequip?character_id=42
+Authorization: Bearer {token}
+```
+
+**Success Response (200):**
+```json
+{
+  "success": true,
+  "message": "Unequipped Leather Boots from feet",
+  "item_id": 104,
+  "slot": "feet"
+}
+```
+
+**Error Responses (both endpoints):**
+- `400` — invalid ID, missing/unresolvable `character_id`, invalid slot, or unequipping an item that is not equipped
+- `401` — missing or invalid JWT
+- `403` — the item exists but belongs to a different character
+- `404` — item not found; character not found or not the caller's
+- `409` — off-hand equip while a two-handed weapon occupies `main_hand`
+- `500` — internal failure (transaction rolled back)
+
+**Client:** `web-client` calls these via `equipItem()` / `unequipItem()` in `web-client/src/lib/api.ts` (used by `EquipmentScreen.tsx`).
 
 ### Get Character Inventory
 
@@ -1045,9 +1106,22 @@ func login(email, password string) (*LoginResponse, error) {
 
 ---
 
-## WebSocket/Real-time
+## WebSocket Messages
 
-Currently, the game uses HTTP polling for real-time updates. WebSocket support is planned for a future release.
+Structured events from `/ws`. Refusal contract (TASK-014):
+
+```json
+{
+  "type": "refusal",
+  "kind": "refusal",
+  "text": "You are not allowed in this area",
+  "tone": "negative",
+  "room": 1421,
+  "timestamp": "<unix ms>"
+}
+```
+
+`tone: "negative"` means client renders red; server mutates no state and blocks the move.
 
 ---
 

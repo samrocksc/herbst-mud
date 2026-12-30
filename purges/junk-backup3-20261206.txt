@@ -1,0 +1,16 @@
+   ?column?    |  id  |                 name                  
+---------------+------+---------------------------------------
+ JUNK_CHARS_R3 | 2043 | TestHeromtztgdbx
+ JUNK_CHARS_R3 | 2018 | TestHerospimfeqn
+ JUNK_CHARS_R3 | 2069 | TestHerondkgdauy
+ JUNK_CHARS_R3 | 2071 | TestHerongslqhbe
+ JUNK_CHARS_R3 | 2136 | TestHeroniyglwpq
+ JUNK_CHARS_R3 | 2058 | TestHeroscnardtr
+ JUNK_CHARS_R3 | 2199 | Zone Visitor gate_1796515176531437536
+ JUNK_CHARS_R3 | 2200 | Zone Brawler dmg_1796515177764836208
+ JUNK_CHARS_R3 | 2201 | Peaceful Ooze dmg_1796515177764836208
+ JUNK_CHARS_R3 | 2203 | HTTP Ooze http_1796515179530605043
+ JUNK_CHARS_R3 | 2202 | HTTP Brawler http_1796515179530605043
+ JUNK_CHARS_R3 | 2063 | TestHerobctieils
+(12 rows)
+

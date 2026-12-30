@@ -1,0 +1,1 @@
+id,slug,world_id,name,description,disposition,level,xp_value,skills,trades_with,greeting,respawn_rooms,respawn_cooldown,race_id,roam_zone_ids,roam_interval_seconds,roam_pause_min_seconds,roam_pause_max_seconds,notify_on_enter,roam_pattern,last_moved_at,xp_multiplier,is_boss,gold_min,gold_max

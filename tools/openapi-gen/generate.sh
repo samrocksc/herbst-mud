@@ -5,7 +5,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SERVER_DIR="$SCRIPT_DIR/../server"
+SERVER_DIR="$SCRIPT_DIR/../../server"
 STATIC_DIR="$SERVER_DIR/static"
 SPEC="$STATIC_DIR/openapi.json"
 ADDITIONS="$STATIC_DIR/openapi_additions.json"

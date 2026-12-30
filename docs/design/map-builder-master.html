@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Builder — Master Mockup (Enclosures + Gated Zones)</title>
+<style>
+  :root{
+    --primary:#646cff; --primary-hover:#535bf2; --accent:#fbbf24; --accent-hover:#d97706;
+    --danger:#b91c1c; --success:#16a34a; --warning:#f59e0b; --secondary:#f97316;
+    --surface:#ffffff; --surface-muted:#f3f4f6; --bg:#f9fafb;
+    --border:#d1d5db; --text:#111827; --text-muted:#6b7280;
+    --edge:#374151;
+    /* faction tints (ADR-0007 gates) */
+    --faction-sewers:#7c3aed; --faction-bruisers:#ea580c; --faction-ninjas:#0e7490;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); font-size:13px;}
+  .screen{max-width:1280px; margin:24px auto 48px; border:1px solid var(--border); border-radius:8px; background:var(--surface-muted); overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .label{font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; padding:10px 14px 2px; font-weight:600;}
+
+  /* ============ toolbar ============ */
+  .toolbar{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 14px; background:var(--surface-muted); border-bottom:1px solid var(--border);}
+  .toolbar-left{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  h1{font-size:18px; font-weight:600;}
+  .tgroup{display:flex; gap:4px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:4px 8px;}
+  .tgroup .zlbl{font-size:11px; color:var(--text-muted); margin-right:2px;}
+  button.tbtn{font:inherit; font-size:12px; padding:3px 8px; border:1px solid transparent; border-radius:4px; background:transparent; color:var(--text); cursor:pointer;}
+  button.tbtn:hover{background:var(--surface-muted);}
+  button.tbtn.primary{background:var(--primary); color:#fff;}
+  button.tbtn.ghost-b{border-color:var(--border); background:var(--surface);}
+  .zoomlbl{font-size:11px; color:var(--text-muted); min-width:38px; text-align:center;}
+  .legend{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11px; color:var(--text-muted);}
+  .lgd{display:inline-flex; align-items:center; gap:3px; background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:2px 6px;}
+  .dot{width:9px; height:9px; border-radius:2px; display:inline-block;}
+  .dot.lock{background:var(--faction-sewers); box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--faction-sewers);}
+  .dot.free{background:#e5e7eb; border:1px solid var(--border);}
+  .dot.nocombat{background:#dbeafe;}
+  .dot.practice{background:#fef3c7;}
+
+  /* ============ breadcrumb ============ */
+  .crumb-bar{display:flex; align-items:center; gap:6px; padding:7px 14px; background:var(--surface); border-bottom:1px solid var(--border); font-size:12.5px;}
+  .crumb{color:var(--text-muted);}
+  .crumb.link{color:var(--primary); cursor:pointer; text-decoration:underline; text-decoration-style:dotted;}
+  .crumb-sep{color:var(--text-muted);}
+  .crumb.here{background:var(--accent); color:#7c2d12; font-weight:600; padding:2px 8px; border-radius:4px;}
+  .crumb.here.linkable{cursor:pointer;}
+
+  /* ============ canvas region ============ */
+  .canvas-row{display:grid; grid-template-columns:1fr 300px;}
+  .canvas{position:relative; background:var(--bg); background-image:
+      linear-gradient(var(--surface-muted) 1px, transparent 1px),
+      linear-gradient(90deg, var(--surface-muted) 1px, transparent 1px);
+    background-size:20px 20px; min-height:560px; padding:56px 24px 24px;}
+  .zone-tint{position:absolute; border-radius:10px; pointer-events:none;}
+  .zone-lbl{position:absolute; top:-9px; left:10px; font-size:9.5px; font-weight:600; padding:1px 7px; border-radius:4px; letter-spacing:.02em;}
+
+  /* room nodes — 140x100 pinned (constants.ts NODE_W/H) */
+  .room{position:absolute; width:140px; height:100px; background:var(--surface); border:2px solid var(--border); border-radius:8px; padding:6px; cursor:pointer; transition:border-color .12s; overflow:hidden; z-index:1;}
+  .room:hover{border-color:var(--primary);}
+  .room .name{font-weight:700; font-size:11px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .room .rid{font-size:10px; text-align:center; color:var(--text-muted);}
+  .room .chips{display:flex; justify-content:center; gap:4px; margin-top:4px; font-size:9.5px;}
+  .room .exits{margin-top:3px; font-size:7.5px; line-height:1.35; text-align:center; color:var(--text-muted);}
+  .room.selected{background:#fbbf24; color:#000; border:4px solid #b91c1c; box-shadow:0 10px 15px -3px rgba(0,0,0,.35), 0 0 0 4px #fde68a; transform:scale(1.1); z-index:50;}
+  .room.selected .rid,.room.selected .exits{color:rgba(0,0,0,.7);}
+  /* enclosure card (ADR-0008) */
+  .room.enclosure{border:2px solid var(--text); outline:2px solid var(--text); outline-offset:3px;}
+  .badge-inside{position:absolute; top:-10px; right:-8px; background:var(--text); color:#fff; font-size:9.5px; font-weight:600; padding:2px 7px; border-radius:9px; z-index:2;}
+  .drill-hint{position:absolute; bottom:4px; left:0; right:0; text-align:center; font-size:7.5px; color:var(--text-muted); display:none;}
+  .room.enclosure:hover .drill-hint{display:block;}
+  /* gated room (required_faction) */
+  .room.gated{border-color:var(--faction-sewers); background:#f8f6ff;}
+  .badge-lock{position:absolute; top:-9px; left:-8px; background:var(--faction-sewers); color:#fff; font-size:9.5px; font-weight:600; padding:2px 7px; border-radius:9px; z-index:2;}
+  /* zone policy chip above card */
+  .policy-chip{position:absolute; top:-10px; left:50%; transform:translateX(-50%); font-size:9px; font-weight:600; padding:1px 7px; border-radius:4px; z-index:2; white-space:nowrap;}
+  .pc-free{background:#e5e7eb; color:#374151;}
+  .pc-nocombat{background:#dbeafe; color:#1e40af;}
+  .pc-practice{background:#fef3c7; color:#92400e;}
+
+  /* root / starting variants */
+  .room.root{background:var(--accent); color:#7c2d12; border-color:var(--accent-hover);}
+  .room.root .rid,.room.root .exits{color:rgba(124,45,18,.75);}
+  .room.starting{background:var(--primary); color:#fff; border-color:var(--primary-hover);}
+  .room.starting .rid,.room.starting .exits{color:rgba(255,255,255,.8);}
+
+  /* edges: orthogonal svg */
+  svg.edges{position:absolute; inset:0; width:100%; height:100%; z-index:0;}
+  .edge{stroke:var(--edge); stroke-width:4; fill:none;}
+  .edge.sel{stroke:var(--primary); stroke-width:5;}
+  .edge.anim{stroke:var(--accent);}
+  .door-edge{stroke:var(--faction-ninjas); stroke-width:4; fill:none;}
+  .lbl{font-size:8px; fill:var(--text-muted); font-family:ui-sans-serif,system-ui;}
+
+  /* detail panel */
+  .detail{background:var(--surface); border-left:1px solid var(--border); padding:14px; display:flex; flex-direction:column; gap:10px;}
+  .detail h2{font-size:15px;}
+  .detail .rid-line{font-size:11px; color:var(--text-muted);}
+  .kv{font-size:12px; display:grid; grid-template-columns:82px 1fr; row-gap:6px;}
+  .kv dt{color:var(--text-muted);}
+  .chips-line{display:flex; gap:5px; flex-wrap:wrap;}
+  .chip{font-size:10px; padding:2px 8px; border-radius:10px; background:var(--surface-muted); border:1px solid var(--border);}
+  .chip.zone{background:#f8f6ff; border-color:var(--faction-sewers); color:var(--faction-sewers);}
+  .chip.lock{background:var(--faction-sewers); color:#fff;}
+  .btnrow{display:flex; gap:8px; margin-top:6px;}
+  .btn{font:inherit; font-size:12px; padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:var(--surface); cursor:pointer;}
+  .btn.primary{background:var(--primary); color:#fff; border-color:var(--primary-hover);}
+  .btn.primary:hover{background:var(--primary-hover);}
+  .btn.ghost{color:var(--text-muted);}
+  .btn:hover{background:var(--surface-muted);}
+
+  /* "+" unified menu (TASK-012 + enclosure additions) */
+  .add-wrap{position:relative;}
+  .add-menu{position:absolute; top:calc(100% + 6px); right:0; background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:0 10px 24px rgba(0,0,0,.14); min-width:230px; z-index:99; padding:5px; display:flex; flex-direction:column;}
+  .add-menu button{display:flex; gap:8px; align-items:flex-start; text-align:left; background:transparent; border:0; padding:8px 10px; border-radius:6px; font:inherit; font-size:12.5px; cursor:pointer;}
+  .add-menu button:hover{background:var(--surface-muted);}
+  .add-menu .mi-desc{display:block; font-size:10.5px; color:var(--text-muted); font-weight:400;}
+  .add-menu .msep{height:1px; background:var(--border); margin:5px 4px;}
+  .add-menu .mhead{font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; padding:6px 10px 2px;}
+</style>
+</head>
+<body>
+
+<div class="label">MAP BUILDER — MASTER: enclosures (ADR-0008) + gated-zone color coding · screen 1 of 2 · static mockup, docs/design/</div>
+<div class="screen">
+
+  <!-- ================= TOOLBAR ================= -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <h1>Map Builder — Floor 3</h1>
+      <div class="tgroup"><span class="zlbl">Z:</span><button class="tbtn">▼</button><span style="font-size:12px; font-weight:600;">3</span><button class="tbtn">▲</button></div>
+      <div class="tgroup">
+        <button class="tbtn">−</button><span class="zoomlbl">100%</span><button class="tbtn">+</button>
+        <button class="tbtn" title="Reset view">⌂</button>
+        <button class="tbtn" title="Re-layout (BFS)">⟲ Layout</button>
+        <button class="tbtn" title="Cleanup orphan exits">🧹</button>
+      </div>
+      <div class="legend" title="Gated-zone legend (new)">
+        <span class="lgd"><span class="dot lock"></span>🔒 faction-gated</span>
+        <span class="lgd"><span class="dot free"></span>free</span>
+        <span class="lgd"><span class="dot nocombat"></span>no_combat</span>
+        <span class="lgd"><span class="dot practice"></span>practice</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="tbtn ghost-b">🔗 Connect Rooms</button>
+      <div class="add-wrap">
+        <button class="tbtn primary">+</button>
+        <!-- unified "+" menu: existing two paths + ADR-0008 enclosure path -->
+        <div class="add-menu">
+          <div class="mhead">Create</div>
+          <button>🗺️ <span>New Room<span class="mi-desc">Blank room on this floor (BFS slot)</span></span></button>
+          <button>🏠 <span>Add Room inside…<span class="mi-desc">Interior of a selected enclosure · depth ≤ 2</span></span></button>
+          <div class="msep"></div>
+          <button>🔗 <span>Connect Rooms<span class="mi-desc">Link two existing rooms orthogonally</span></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BREADCRUMB ================= -->
+  <div class="crumb-bar">
+    <span class="crumb">World ▸</span><span class="crumb">Floor 3 ▸</span>
+    <span class="crumb" style="color:var(--text); font-weight:600;">Denrique's Pizzeria</span>
+    <span class="crumb-sep">·</span>
+    <span class="crumb" style="color:var(--text-muted);">exterior plane shown</span>
+    <span style="margin-left:auto; font-size:10.5px; color:var(--text-muted);">click an enclosure card to drill in →</span>
+  </div>
+
+  <!-- ================= CANVAS + DETAIL ================= -->
+  <div class="canvas-row">
+    <div class="canvas" id="cv">
+
+      <!-- zone tint rectangles (behind cards) -->
+      <div class="zone-tint" style="left:20px; top:80px; width:330px; height:150px; border:1.5px dashed var(--faction-sewers); background:rgba(124,58,237,.05);"></div>
+      <div class="zone-lbl pc-nocombat" style="left:30px; top:71px;">🚫 no_combat · required_faction: Sewer Crew</div>
+
+      <div class="zone-tint" style="right:130px; top:340px; width:310px; height:150px; border:1.5px dashed var(--warning); background:rgba(251,191,36,.07);"></div>
+      <div class="zone-lbl pc-practice" style="right:150px; top:331px;">🎯 practice · open</div>
+
+      <!-- orthogonal edges -->
+      <svg class="edges">
+        <!-- road → pizzeria (north corridor, straight 1-step) -->
+        <polyline class="edge" points="180,345 180,255"/>
+        <!-- pizzeria → gatehouse (east corridor) -->
+        <polyline class="edge" points="250,180 400,180"/>
+        <!-- gatehouse → guard post: single-bend elbow east→south -->
+        <polyline class="edge" points="470,230 470,355 380,355"/>
+        <!-- pizzeria ↔ arena single bend -->
+        <polyline class="edge" points="110,230 110,415 250,415"/>
+        <!-- door edge: enclosure entry connects across boundary (teal = boundary crossing) -->
+        <polyline class="door-edge" points="676,180 676,140 820,140" stroke-dasharray="10 5"/>
+        <text class="lbl" x="700" y="130">boundary exit (entry room only)</text>
+      </svg>
+
+      <!-- root road -->
+      <div class="room root" style="left:110px; top:345px;">
+        <div class="name">Old Brick Road 🏠</div><div class="rid">#1402</div>
+        <div class="exits">N: Denrique's Pizzeria</div>
+      </div>
+
+      <!-- enclosure card: pizzeria (has interior) -->
+      <div class="room enclosure" style="left:110px; top:155px;">
+        <div class="badge-inside">🏠 3 inside</div>
+        <div class="name">Denrique's Pizzeria</div><div class="rid">#1418</div>
+        <div class="chips"><span class="chip">📦2</span></div>
+        <div class="exits">E: Gatehouse</div>
+        <div class="drill-hint">⤵ drill in</div>
+      </div>
+
+      <!-- gated card: gatehouse in required_faction zone -->
+      <div class="room gated" style="left:400px; top:130px;">
+        <div class="badge-lock">🔒 Sewer Crew</div>
+        <div class="policy-chip pc-nocombat">🚫 no_combat</div>
+        <div class="name">Gatehouse</div><div class="rid">#1455</div>
+        <div class="exits">S: Guard Post</div>
+      </div>
+
+      <!-- selected room -->
+      <div class="room selected" style="left:310px; top:305px;">
+        <div class="name">Guard Post</div><div class="rid">#1456</div>
+        <div class="chips">👥1</div>
+        <div class="exits">W: Gatehouse</div>
+      </div>
+
+      <!-- practice zone card -->
+      <div class="room" style="left:490px; top:400px;">
+        <div class="policy-chip pc-practice">🎯 practice</div>
+        <div class="name">Sparring Yard</div><div class="rid">#1207</div>
+        <div class="chips"><span class="chip">📦1</span></div>
+        <div class="exits">W: Arena</div>
+      </div>
+
+      <!-- arena -->
+      <div class="room" style="left:250px; top:365px;">
+        <div class="name">Arena</div><div class="rid">#1201</div>
+        <div class="exits">N: Denrique's Pizzeria · E: Sparring Yard</div>
+      </div>
+
+      <!-- ordinary card -->
+      <div class="room" style="left:640px; top:130px; width:140px;">
+        <div class="name">Ooze Drain</div><div class="rid">#1602</div>
+        <div class="exits">W: Gatehouse</div>
+      </div>
+
+    </div>
+
+    <!-- ================= DETAIL PANEL ================= -->
+    <aside class="detail">
+      <h2>Guard Post</h2>
+      <div class="rid-line">Room #1456 · Floor 3</div>
+      <dl class="kv">
+        <dt>Zone</dt><dd class="chips-line"><span class="chip zone">Sewer Blocks</span><span class="chip lock">🔒 Sewer Crew</span></dd>
+        <dt>Policy</dt><dd>🚫 no_combat</dd>
+        <dt>Exits</dt><dd>W → Gatehouse (#1455)</dd>
+        <dt>NPCs</dt><dd>1 (Bruiser Recruit)</dd>
+        <dt>Items</dt><dd>—</dd>
+      </dl>
+      <div class="btnrow">
+        <button class="btn primary">Edit Room</button>
+        <button class="btn">Connect</button>
+        <button class="btn ghost">Delete</button>
+      </div>
+      <div style="margin-top:10px; padding:8px 10px; background:var(--surface-muted); border:1px solid var(--border); border-radius:6px; font-size:10.5px; color:var(--text-muted);">
+        Inside <b>Denrique's Pizzeria?</b> No — outdoor room. Use <b>+ ▸ Add Room inside…</b> on an enclosure card to nest.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="label">STATES SHOWN: enclosure card (double-ring + “🏠 3 inside”) · gated card (faction lock badge + tint) · zone tints with policy chips · selected card (yellow/red) · boundary door edge (teal dashed, entry room only) · “+” menu with “Add Room inside…”</div>
+
+<script>
+// drill-in demo: clicking the enclosure card or crumb switches canvas classes (mock only)
+document.querySelectorAll('.room.enclosure').forEach(el=>{
+  el.title='ADR-0008 enclosure — click to drill into interior';
+});
+</script>
+</body>
+</html>

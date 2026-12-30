@@ -1,0 +1,4 @@
+\copy (select row_to_json(r) from rooms r where r.world_id='2' and r.name ~ 'buy[0-9]+|eq[0-9]+|wsgate[0-9]+|dmg_[0-9]+|http_[0-9]+|gate_[0-9]+') to '/tmp/sweep6-rooms.json'
+\copy (select row_to_json(c) from characters c where c.current_room_id in (select id from rooms where world_id='2' and name ~ 'buy[0-9]+|eq[0-9]+|wsgate[0-9]+|dmg_[0-9]+|http_[0-9]+|gate_[0-9]+') or c.starting_room_id in (select id from rooms where world_id='2' and name ~ 'buy[0-9]+|eq[0-9]+|wsgate[0-9]+|dmg_[0-9]+|http_[0-9]+|gate_[0-9]+') or c.respawn_room_id in (select id from rooms where world_id='2' and name ~ 'buy[0-9]+|eq[0-9]+|wsgate[0-9]+|dmg_[0-9]+|http_[0-9]+|gate_[0-9]+')) to '/tmp/sweep6-chars.json'
+\copy (select row_to_json(z) from zones z where z.id like 'wsgate%') to '/tmp/sweep6-zones.json'
+select 'rooms_backed_up='||count(*) from rooms where world_id='2' and name ~ 'buy[0-9]+|eq[0-9]+|wsgate[0-9]+|dmg_[0-9]+|http_[0-9]+|gate_[0-9]+';

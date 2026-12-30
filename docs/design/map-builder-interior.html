@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Builder — Interior Drill-In (ADR-0008)</title>
+<style>
+  :root{
+    --primary:#646cff; --accent:#fbbf24; --danger:#b91c1c; --success:#16a34a;
+    --surface:#ffffff; --surface-muted:#f3f4f6; --bg:#f9fafb;
+    --border:#d1d5db; --text:#111827; --text-muted:#6b7280; --edge:#374151;
+    --faction-sewers:#7c3aed;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); font-size:13px;}
+  .screen{max-width:1280px; margin:24px auto 48px; border:1px solid var(--border); border-radius:8px; background:var(--surface-muted); overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .label{font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; padding:10px 14px 2px; font-weight:600;}
+  .toolbar{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 14px; background:var(--surface-muted); border-bottom:1px solid var(--border);}
+  h1{font-size:18px; font-weight:600;}
+  .tgroup{display:flex; gap:4px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:4px 8px;}
+  button.tbtn{font:inherit; font-size:12px; padding:3px 8px; border:1px solid transparent; border-radius:4px; background:transparent; color:var(--text); cursor:pointer;}
+  button.tbtn.primary{background:var(--primary); color:#fff;}
+  /* breadcrumb — drill-in state */
+  .crumb-bar{display:flex; align-items:center; gap:6px; padding:7px 14px; background:var(--surface); border-bottom:1px solid var(--border); font-size:12.5px;}
+  .crumb{color:var(--text-muted);}
+  .crumb-sep{color:var(--text-muted);}
+  .crumb.enclosure{color:var(--primary); cursor:pointer; text-decoration:underline dotted;}
+  .crumb.here{background:var(--accent); color:#7c2d12; font-weight:600; padding:2px 8px; border-radius:4px;}
+  .interior-flag{margin-left:auto; font-size:10.5px; color:var(--text-muted); background:var(--surface-muted); border:1px solid var(--border); border-radius:4px; padding:2px 8px;}
+  .canvas-row{display:grid; grid-template-columns:1fr 300px;}
+  .canvas{position:relative; background:var(--bg);
+    background-image:
+      linear-gradient(var(--surface-muted) 1px, transparent 1px),
+      linear-gradient(90deg, var(--surface-muted) 1px, transparent 1px);
+    background-size:20px 20px; min-height:520px;}
+  /* soft enclosure shell behind interior rooms */
+  .shell{position:absolute; inset:36px 24px 24px 24px; border:2px dashed var(--text-muted); border-radius:12px; background:rgba(255,255,255,.55); pointer-events:none;}
+  .shell-lbl{position:absolute; top:-10px; left:14px; background:var(--surface); border:1px solid var(--border); border-radius:4px; font-size:9.5px; font-weight:600; padding:1px 8px; color:var(--text-muted);}
+  svg.edges{position:absolute; inset:0; width:100%; height:100%; z-index:0;}
+  .edge{stroke:var(--edge); stroke-width:4; fill:none;}
+  .lbl{font-size:8px; fill:var(--text-muted);}
+  .room{position:absolute; width:140px; height:100px; background:var(--surface); border:2px solid var(--border); border-radius:8px; padding:6px; cursor:pointer; transition:border-color .12s;}
+  .room:hover{border-color:var(--primary);}
+  .room .name{font-weight:700; font-size:11px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .room .rid{font-size:10px; text-align:center; color:var(--text-muted);}
+  .room .exits{margin-top:3px; font-size:7.5px; line-height:1.35; text-align:center; color:var(--text-muted);}
+  .room.entry{border-color:var(--accent); border-width:2px; box-shadow:0 0 0 3px #fde68a55;}
+  .badge-door{position:absolute; top:-9px; left:-8px; background:var(--accent); color:#7c2d12; font-size:9.5px; font-weight:600; padding:2px 7px; border-radius:9px;}
+  .add-card{position:absolute; width:140px; height:100px; border:2px dashed var(--text-muted); border-radius:8px; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--text-muted); font-size:11px; font-weight:600; cursor:pointer;}
+  .add-card:hover{border-color:var(--primary); color:var(--primary);}
+  .boundary-warn{margin-top:8px; padding:8px 10px; background:#fffbeb; border:1px solid var(--warning); border-radius:6px; font-size:10.5px; color:#92400e;}
+  .detail{background:var(--surface); border-left:1px solid var(--border); padding:14px; display:flex; flex-direction:column; gap:10px;}
+  .detail h2{font-size:15px;}
+  .chips-line{display:flex; gap:5px; flex-wrap:wrap;}
+  .chip{font-size:10px; padding:2px 8px; border-radius:10px; background:var(--surface-muted); border:1px solid var(--border);}
+  .btnrow{display:flex; gap:8px; margin-top:6px;}
+  .btn{font:inherit; font-size:12px; padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:var(--surface); cursor:pointer;}
+  .btn.primary{background:var(--primary); color:#fff; border-color:#535bf2;}
+  .btn:hover{background:var(--surface-muted);}
+</style>
+</head>
+<body>
+
+<div class="label">MAP BUILDER — INTERIOR DRILL-IN · screen 2 of 2 · same orthogonal invariants, separate BFS layout per ADR-0008</div>
+<div class="screen">
+
+  <div class="toolbar">
+    <h1>Map Builder — Floor 3</h1>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="tbtn" style="border:1px solid var(--border); background:var(--surface); border-radius:4px;">⬅ Back to floor</button>
+      <button class="tbtn primary">+</button>
+    </div>
+  </div>
+
+  <!-- breadcrumb with active interior state -->
+  <div class="crumb-bar">
+    <span class="crumb">World ▸</span>
+    <span class="crumb">Floor 3 ▸</span>
+    <span class="crumb enclosure" title="click to drill back out to the exterior plane">Denrique's Pizzeria ▸</span>
+    <span class="crumb here">interior</span>
+    <span class="interior-flag">🏠 3 rooms inside · depth 1 of 2</span>
+  </div>
+
+  <div class="canvas-row">
+    <div class="canvas">
+      <div class="shell"><span class="shell-lbl">interior of Denrique's Pizzeria (#1418)</span></div>
+
+      <svg class="edges">
+        <!-- entry → kitchen: straight north corridor -->
+        <polyline class="edge" points="170,360 170,268"/>
+        <!-- entry → dining: single-bend elbow east→north -->
+        <polyline class="edge" points="240,404 388,404 388,300"/>
+        <!-- kitchen → walk-in: east straight -->
+        <polyline class="edge" points="240,220 330,220"/>
+        <!-- door edge: leaves the shell from the ENTRY room only -->
+        <polyline class="edge" points="170,460 170,500 90,500" stroke-dasharray="0"/>
+        <polyline points="170,460 170,498 96,498" style="stroke:#0e7490; stroke-width:4; fill:none; stroke-dasharray:9 5;"/>
+        <text class="lbl" x="200" y="478">door → Old Brick Road (#1402) · entry room only</text>
+      </svg>
+
+      <!-- interior rooms -->
+      <div class="room entry" style="left:100px; top:300px;">
+        <div class="badge-door">🚪 entry</div>
+        <div class="name">Pizzeria Front<br>(entry)</div><div class="rid">#1419</div>
+        <div class="exits">S: door → Old Brick Road</div>
+      </div>
+      <div class="room" style="left:100px; top:168px;">
+        <div class="name">Kitchen</div><div class="rid">#1420</div>
+        <div class="exits">E: Walk-in Fridge · S: Pizzeria Front</div>
+      </div>
+      <div class="room" style="left:318px; top:168px;">
+        <div class="name">Walk-in Fridge</div><div class="rid">#1421</div>
+        <div class="exits">W: Kitchen</div>
+      </div>
+
+      <!-- add room inside affordance -->
+      <div class="add-card" style="left:390px; top:360px;" title="Creates a room inside this enclosure (BFS slot)">
+        <span style="font-size:16px;">＋</span>
+        <span>Add Room inside</span>
+      </div>
+    </div>
+
+    <aside class="detail">
+      <h2>Pizzeria Front</h2>
+      <div style="font-size:11px; color:var(--text-muted);">Room #1419 · inside Denrique's Pizzeria (#1418)</div>
+      <div class="chips-line">
+        <span class="chip">🚪 entry room</span>
+        <span class="chip">1 of 3 interior</span>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary">Edit Room</button>
+        <button class="btn">Connect</button>
+      </div>
+      <div class="boundary-warn" title="ADR-0008 §4">
+        <b>Boundary rule:</b> inside→outside connections are allowed <b>only from the entry room</b>. Any other interior room's Connect tool filters out exterior targets, and a refused attempt names the entry room.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="label">STATES SHOWN: breadcrumb with enclosure crumb + “interior” pill · enclosure shell overlay · entry-room badge + door edge crossing the boundary · “Add Room inside” dashed affordance · detail panel with boundary-rule callout</div>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # OpenAPI Generator
 
+## Standing rule (per-change): any change that adds/edits a route must register it in the canonical spec `server/static/openapi.json` before merge (run `generate.sh`, merge `openapi_additions.json`). The spec is the REST contract for web and SSH TUI clients. WebSocket messages are not covered here — document those in `docs/API_REFERENCE.md` (including `TASK-014` refusal event {kind:'refusal', tone:'negative'}).
+
+Original:
+
 The canonical OpenAPI spec lives at `server/static/openapi.json`. It is the **single source of truth** — all other artifacts (TypeScript types, Go clients, request validators) are generated from it.
 
 ## Regenerate the spec

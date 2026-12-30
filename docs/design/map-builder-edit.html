@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Builder — Edit Room (dedicated route)</title>
+<style>
+  :root{
+    --primary:#646cff; --primary-hover:#535bf2; --accent:#fbbf24;
+    --danger:#b91c1c; --success:#16a34a; --warning:#f59e0b;
+    --surface:#ffffff; --surface-muted:#f3f4f6; --bg:#f9fafb;
+    --border:#d1d5db; --text:#111827; --text-muted:#6b7280; --edge:#374151;
+    --faction-sewers:#7c3aed;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); font-size:13px;}
+  .screen{max-width:1280px; margin:24px auto 48px; border:1px solid var(--border); border-radius:8px; background:var(--surface-muted); overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .label{font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; padding:10px 14px 2px; font-weight:600;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 14px; background:var(--surface-muted); border-bottom:1px solid var(--border);}
+  h1{font-size:18px; font-weight:600;}
+  .formlabel{font-size:12px; font-weight:600; display:block; margin-bottom:4px; color:var(--color-form-label,#374151);}
+  input[type=text],input[type=number],textarea,select{font:inherit; width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text);}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--primary); outline-offset:-1px;}
+  textarea{min-height:64px; resize:vertical;}
+  /* breadcrumb with origin context preserved */
+  .crumb-bar{display:flex; align-items:center; gap:6px; padding:7px 14px; background:var(--surface); border-bottom:1px solid var(--border); font-size:12.5px;}
+  .crumb{color:var(--text-muted);}
+  .crumb-sep{color:var(--text-muted);}
+  .crumb.link{color:var(--primary); cursor:pointer; text-decoration:underline dotted;}
+  .crumb.here{background:var(--accent); color:#7c2d12; font-weight:600; padding:2px 8px; border-radius:4px;}
+  /* form card */
+  .wrap{display:grid; grid-template-columns:1fr 300px; min-height:560px;}
+  .form-area{padding:28px 24px; display:flex; justify-content:center; align-items:flex-start;}
+  .form-card{width:720px; max-width:100%; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:18px 20px; box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .form-card h2{font-size:16px; margin-bottom:2px;}
+  .form-card .sub{font-size:11px; color:var(--text-muted); margin-bottom:14px;}
+  .frow{margin-bottom:12px;}
+  .fgrid2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .fieldset{border:1px solid var(--border); border-radius:6px; padding:10px 12px; margin-bottom:12px;}
+  .fieldset legend{font-size:10.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; padding:0 5px; font-weight:600;}
+  .exit-row{display:grid; grid-template-columns:52px 1fr 26px; gap:6px; align-items:center; margin-bottom:6px;}
+  .exit-dir{font-size:11px; font-weight:600;}
+  .exit-dir.up{color:var(--warning);} .exit-dir.down{color:var(--success);}
+  .clearbtn{border:0; background:transparent; color:var(--text-muted); font-size:14px; cursor:pointer; border-radius:4px;}
+  .clearbtn:hover{background:var(--surface-muted); color:var(--danger);}
+  .zchips{display:flex; gap:6px; flex-wrap:wrap;}
+  .zchip{font-size:11px; padding:3px 10px; border-radius:10px; border:1px solid var(--faction-sewers); color:var(--faction-sewers); background:#f8f6ff; cursor:pointer;}
+  .zchip.on{outline:2px solid var(--faction-sewers); outline-offset:1px;}
+  .zchip.add{border-style:dashed; color:var(--text-muted); border-color:var(--text-muted);}
+  .toggle-row{display:flex; gap:22px; font-size:12px;}
+  .toggle-row label{display:flex; gap:6px; align-items:center; cursor:pointer;}
+  .footer{display:flex; justify-content:flex-end; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);}
+  .btn{font:inherit; font-size:13px; padding:7px 16px; border-radius:6px; border:1px solid var(--border); background:var(--surface); cursor:pointer;}
+  .btn.primary{background:var(--primary); color:#fff; border-color:var(--primary-hover);}
+  .btn.primary:hover{background:var(--primary-hover);}
+  .btn:hover{background:var(--surface-muted);}
+  .btn.warn{border-color:var(--fallback-border,var(--border)); color:var(--text-muted);}
+  /* sidebar: contextual notes */
+  aside.notes{background:var(--surface); border-left:1px solid var(--border); padding:14px; display:flex; flex-direction:column; gap:10px; font-size:12px;}
+  aside.notes h3{font-size:13px;}
+  .note{padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--surface-muted); font-size:10.5px; color:var(--text-muted);}
+  .url-pill{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:2px 8px; color:var(--text-muted);}
+  .url-pill b{color:var(--primary);}
+</style>
+</head>
+<body>
+
+<div class="label">MAP BUILDER — EDIT ROOM PAGE · new mockup 3 of 3 · dedicated route, same token set · room #1419 (entry room of Denrique's Pizzeria, Floor 3)</div>
+<div class="screen">
+
+  <!-- top bar: same posture as map toolbar -->
+  <div class="topbar">
+    <h1>Edit Room</h1>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="url-pill">/map?<b>room=1419</b>/edit · deep-linkable</span>
+      <button class="btn">⬅ Back to map</button>
+    </div>
+  </div>
+
+  <!-- breadcrumb: origin context preserved (interior plane + floor) -->
+  <div class="crumb-bar">
+    <span class="crumb">World ▸</span>
+    <span class="crumb">Floor 3 ▸</span>
+    <span class="crumb link" title="drill context preserved">Denrique's Pizzeria ▸</span>
+    <span class="crumb link">interior ▸</span>
+    <span class="crumb here">Pizzeria Front (#1419)</span>
+    <span style="margin-left:auto; font-size:10.5px; color:var(--text-muted);">after Save/Cancel you return here · same plane, floor, selection, zoom</span>
+  </div>
+
+  <div class="wrap">
+    <div class="form-area">
+      <!-- form card: RoomEditor vocabulary -->
+      <div class="form-card">
+        <h2>Edit Room — Pizzeria Front (#1419)</h2>
+        <div class="sub">Denrique's Pizzeria ▸ interior · Floor 3 · version 7</div>
+
+        <div class="frow">
+          <label class="formlabel" for="f-name">Name</label>
+          <input id="f-name" type="text" value="Pizzeria Front">
+        </div>
+
+        <div class="frow">
+          <label class="formlabel" for="f-desc">Description</label>
+          <textarea id="f-desc">The entry hall of Denrique's Pizzeria. Oozedough smell, warm lamps, a taped "CLOSED BY ORDER OF DENRIQUE" sign.</textarea>
+        </div>
+
+        <div class="fgrid2 frow">
+          <div>
+            <label class="formlabel" for="f-atmo">Atmosphere</label>
+            <select id="f-atmo"><option selected>air</option><option>stale</option><option>cold</option></select>
+          </div>
+          <div>
+            <label class="formlabel" for="f-posz">Floor (posZ)</label>
+            <input id="f-posz" type="number" value="3">
+          </div>
+        </div>
+
+        <div class="frow">
+          <label class="formlabel" for="f-tags">Tags (comma separated)</label>
+          <input id="f-tags" type="text" value="pizzeria, ooze, entry">
+        </div>
+
+        <!-- exits: per-direction SearchableSelect, bidirectional -->
+        <fieldset class="fieldset">
+          <legend>Exits (bidirectional)</legend>
+          <div class="exit-row"><span class="exit-dir">up</span><input type="text" placeholder="SearchableSelect — select a room or leave blank"><button class="clearbtn" title="Clear exit">×</button></div>
+          <div class="exit-row"><span class="exit-dir down">down</span><input type="text" placeholder="—"><button class="clearbtn" title="Clear exit">×</button></div>
+          <div class="exit-row"><span class="exit-dir">north</span><input type="text" value="Kitchen (#1420)"><button class="clearbtn" title="Remove exit">×</button></div>
+          <div class="exit-row"><span class="exit-dir">east</span><input type="text" placeholder="—"><button class="clearbtn" title="Clear exit">×</button></div>
+          <div class="exit-row"><span class="exit-dir">south</span><input type="text" value="door → Old Brick Road (#1402) · crosses boundary"><button class="clearbtn" title="Remove exit">×</button></div>
+          <div class="exit-row"><span class="exit-dir">west</span><input type="text" placeholder="—"><button class="clearbtn" title="Clear exit">×</button></div>
+          <div style="margin-top:8px; font-size:10.5px; color:var(--text-muted);">🚪 This is the <b>entry room</b> of the enclosure — the only room that may connect outside.</div>
+        </fieldset>
+
+        <!-- zones -->
+        <div class="frow">
+          <label class="formlabel">Zones</label>
+          <div class="zchips">
+            <span class="zchip">Kitchen</span>
+            <span class="zchip on">Sewer Blocks</span>
+            <span class="zchip add">＋ filter to add…</span>
+          </div>
+        </div>
+
+        <div class="frow toggle-row">
+          <label><input type="checkbox"> Starting room</label>
+          <label><input type="checkbox"> Root room</label>
+        </div>
+
+        <div class="footer">
+          <button class="btn warn">Cancel</button>
+          <button class="btn primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- sidebar notes -->
+    <aside class="notes">
+      <h3>Edit context</h3>
+      <div class="note"><b>Route-keyed:</b> URL carries the room id. Pasting the link into a fresh tab opens this page for #1419 directly. Unknown ids render the existing inline error style.</div>
+      <div class="note"><b>State restoration:</b> Save and Cancel both return to the map and restore plane (interior of #1418), floor 3, selected room #1419, zoom.</div>
+      <div class="note"><b>Version guard:</b> Save keeps the existing optimistic-concurrency check; a stale version surfaces the existing error + toast, you re-edit and resave.</div>
+      <div class="note"><b>Dirty guard:</b> leaving via breadcrumb or "Back to map" with unsaved changes prompts the existing confirm style.</div>
+    </aside>
+  </div>
+</div>
+
+<div class="label">STATES SHOWN: breadcrumb with origin context + editable crumbs · URL pill with room id (deep-linkable) · RoomEditor field vocabulary (name, description, atmosphere, tags, posZ, per-direction exits, zones, toggles) · entry-room boundary note · Save/Cancel footer · sidebar notes for route + restoration rules</div>
+</body>
+</html>

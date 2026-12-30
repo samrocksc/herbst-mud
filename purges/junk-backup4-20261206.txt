@@ -1,0 +1,17 @@
+  ?column?  | id  |                name                |          npc_template_id           
+------------+-----+------------------------------------+------------------------------------
+ JUNK_SHOPS | 422 | Gear Bazaar buy1796514991595647221 | vendor_test_buy1796514991595647221
+ JUNK_SHOPS | 423 | Gear Bazaar buy1796514998995489949 | vendor_test_buy1796514998995489949
+ JUNK_SHOPS | 424 | Gear Bazaar buy1796515010244576882 | vendor_test_buy1796515010244576882
+ JUNK_SHOPS | 425 | Gear Bazaar buy1796515017291137943 | vendor_test_buy1796515017291137943
+ JUNK_SHOPS | 426 | Gear Bazaar buy1796515039430326360 | vendor_test_buy1796515039430326360
+ JUNK_SHOPS | 427 | Gear Bazaar buy1796515049743717062 | vendor_test_buy1796515049743717062
+ JUNK_SHOPS | 428 | Gear Bazaar buy1796515061505493679 | vendor_test_buy1796515061505493679
+ JUNK_SHOPS | 429 | Gear Bazaar buy1796515070189002688 | vendor_test_buy1796515070189002688
+ JUNK_SHOPS | 430 | Gear Bazaar buy1796515103469257617 | vendor_test_buy1796515103469257617
+ JUNK_SHOPS | 431 | Gear Bazaar buy1796515112005273552 | vendor_test_buy1796515112005273552
+ JUNK_SHOPS | 432 | Gear Bazaar buy1796515122076244258 | vendor_test_buy1796515122076244258
+ JUNK_SHOPS | 433 | Gear Bazaar buy1796515133739240245 | vendor_test_buy1796515133739240245
+ JUNK_SHOPS | 434 | Gear Bazaar buy1796515165025930327 | vendor_test_buy1796515165025930327
+(13 rows)
+
