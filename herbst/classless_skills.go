@@ -33,13 +33,13 @@ type EffectData struct {
 
 // ActiveEffect tracks an active effect in combat
 type ActiveEffect struct {
-	AbilityID   int    `json:"abilityId"`
-	Name        string `json:"name"`
-	EffectType  string `json:"effectType"`
-	Target       string `json:"target"`
-	Duration    int    `json:"duration"`
-	Modifier    int    `json:"modifier"`
-	AppliedAt   int    `json:"appliedAt"`
+	AbilityID  int    `json:"abilityId"`
+	Name       string `json:"name"`
+	EffectType string `json:"effectType"`
+	Target     string `json:"target"`
+	Duration   int    `json:"duration"`
+	Modifier   int    `json:"modifier"`
+	AppliedAt  int    `json:"appliedAt"`
 }
 
 // CombatSkillState tracks active effects and cooldowns
@@ -134,7 +134,7 @@ func (m *model) resolveAbilityEffects(ability AbilityData) {
 			AbilityID:  ability.ID,
 			Name:       ability.Name,
 			EffectType: effect.EffectType,
-			Target:      effect.Target,
+			Target:     effect.Target,
 			Duration:   effect.Duration,
 			Modifier:   modifier,
 			AppliedAt:  m.currentTick(),
@@ -243,14 +243,14 @@ func (m *model) applyStunEffect(ability AbilityData, effect EffectData) {
 		targetCon = m.getTargetConstitution()
 	}
 
-	success := dexMod + rollDie(6) > (targetCon-10)/2 + rollDie(6)
+	success := dexMod+rollDie(6) > (targetCon-10)/2+rollDie(6)
 
 	if success {
 		active := ActiveEffect{
 			AbilityID:  ability.ID,
 			Name:       ability.Name,
 			EffectType: "stun",
-			Target:      "enemy",
+			Target:     "enemy",
 			Duration:   effect.Duration,
 			AppliedAt:  m.currentTick(),
 		}

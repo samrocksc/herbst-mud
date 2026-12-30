@@ -30,6 +30,13 @@ func (Zone) Fields() []ent.Field {
 		field.String("color").
 			Optional().
 			Comment("Hex color for map UI, e.g. #8b4513"),
+		field.String("combat_policy").
+			Default("free").
+			Comment("Combat policy for this zone: free | no_combat | practice (ADR-0007)"),
+		field.Int("required_faction").
+			Optional().
+			Nillable().
+			Comment("Faction id required to enter this zone (nullable)"),
 	}
 }
 

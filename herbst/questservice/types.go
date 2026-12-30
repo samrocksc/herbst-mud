@@ -4,15 +4,15 @@ import "time"
 
 // QuestDef is a cached quest definition from the REST API.
 type QuestDef struct {
-	ID                    int              `json:"id"`
-	Name                  string           `json:"name"`
-	Description           string           `json:"description"`
-	PrerequisiteQuestIDs  []string         `json:"prerequisite_quest_ids"`
-	Objectives            []QuestObjective `json:"objectives"`
-	Rewards               QuestRewards     `json:"rewards"`
-	RepeatMode            string           `json:"repeat_mode"`
-	CooldownHours         int              `json:"cooldown_hours"`
-	IsActive              bool             `json:"is_active"`
+	ID                   int              `json:"id"`
+	Name                 string           `json:"name"`
+	Description          string           `json:"description"`
+	PrerequisiteQuestIDs []string         `json:"prerequisite_quest_ids"`
+	Objectives           []QuestObjective `json:"objectives"`
+	Rewards              QuestRewards     `json:"rewards"`
+	RepeatMode           string           `json:"repeat_mode"`
+	CooldownHours        int              `json:"cooldown_hours"`
+	IsActive             bool             `json:"is_active"`
 }
 
 // QuestObjective is a single objective within a quest.
@@ -36,15 +36,15 @@ type QuestRewards struct {
 
 // QuestProgress represents a character's progress on a quest.
 type QuestProgress struct {
-	ID                int                      `json:"id"`
-	QuestID           int                      `json:"quest_id"`
-	QuestName         string                   `json:"quest_name"`
-	QuestDescription  string                   `json:"quest_description"`
-	Status            string                   `json:"status"`
-	CurrentStep       int                      `json:"current_step"`
-	Objectives        []QuestProgressObjective `json:"objectives"`
-	StartedAt         time.Time                `json:"started_at"`
-	CompletedAt       *time.Time               `json:"completed_at"`
+	ID               int                      `json:"id"`
+	QuestID          int                      `json:"quest_id"`
+	QuestName        string                   `json:"quest_name"`
+	QuestDescription string                   `json:"quest_description"`
+	Status           string                   `json:"status"`
+	CurrentStep      int                      `json:"current_step"`
+	Objectives       []QuestProgressObjective `json:"objectives"`
+	StartedAt        time.Time                `json:"started_at"`
+	CompletedAt      *time.Time               `json:"completed_at"`
 }
 
 // QuestProgressObjective shows progress on a single objective.

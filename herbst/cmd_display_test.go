@@ -7,6 +7,7 @@ import (
 	"testing"
 )
 
+// TestFuzzyWordMatch is part of the Herbst Mud implementation.
 func TestFuzzyWordMatch(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -86,6 +87,7 @@ func TestFuzzyWordMatch(t *testing.T) {
 	}
 }
 
+// TestHTTPGet is part of the Herbst Mud implementation.
 func TestHTTPGet(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -104,6 +106,7 @@ func TestHTTPGet(t *testing.T) {
 	}
 }
 
+// TestHTTPPost is part of the Herbst Mud implementation.
 func TestHTTPPost(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" {
@@ -127,6 +130,7 @@ func TestHTTPPost(t *testing.T) {
 	}
 }
 
+// TestIOReadAll is part of the Herbst Mud implementation.
 func TestIOReadAll(t *testing.T) {
 	reader := strings.NewReader("test content")
 	data, err := ioReadAll(reader)

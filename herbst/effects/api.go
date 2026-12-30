@@ -124,16 +124,19 @@ type MessageBus struct {
 	handler func(charID int, text string, msgType string)
 }
 
+// NewMessageBus creates an empty MessageBus whose delivery handler is registered later via RegisterHandler.
 func NewMessageBus() *MessageBus {
 	return &MessageBus{}
 }
 
+// Send delivers a message for a character by invoking the registered handler; it is a no-op if none is set.
 func (mb *MessageBus) Send(charID int, text string, msgType string) {
 	if mb.handler != nil {
 		mb.handler(charID, text, msgType)
 	}
 }
 
+// RegisterHandler sets fn as the handler that receives all messages sent via Send.
 func (mb *MessageBus) RegisterHandler(fn func(charID int, text string, msgType string)) {
 	mb.handler = fn
 }

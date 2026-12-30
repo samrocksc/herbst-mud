@@ -11,6 +11,7 @@ type Quest struct {
 	ent.Schema
 }
 
+// Fields of the Quest entity.
 func (Quest) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name").Unique(),
@@ -25,6 +26,7 @@ func (Quest) Fields() []ent.Field {
 	}
 }
 
+// Edges of the Quest entity.
 func (Quest) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("progress", QuestProgress.Type),

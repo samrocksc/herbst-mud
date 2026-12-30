@@ -38,6 +38,7 @@ func (NPCTemplate) Fields() []ent.Field {
 	}
 }
 
+// Edges of the NPCTemplate entity.
 func (NPCTemplate) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("hooks", EffectHook.Type),

@@ -1,3 +1,4 @@
+// Package main is the herbst MUD terminal client entrypoint.
 package main
 
 import (
@@ -8,7 +9,6 @@ import (
 	"os"
 	"time"
 
-	_ "github.com/lib/pq"
 	"github.com/charmbracelet/bubbles/spinner"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -16,6 +16,7 @@ import (
 	"github.com/charmbracelet/ssh"
 	"github.com/charmbracelet/wish"
 	"github.com/charmbracelet/wish/logging"
+	_ "github.com/lib/pq"
 	"github.com/muesli/termenv"
 	"herbst/db"
 	"herbst/dbinit"
@@ -43,7 +44,7 @@ func getDBConfig() string {
 
 	// Check if this is development mode (no env vars set)
 	isDev := host == "" && user == ""
-	
+
 	// For development only - use defaults if all env vars are empty
 	if isDev {
 		log.Println("Warning: Using development database defaults. Set DATABASE_URL or DB_* env vars for production.")
@@ -135,20 +136,20 @@ func main() {
 					sp.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
 
 					m := &model{
-						connectedAt:   time.Now(),
-						session:      s,
-						client:       client,
-						screen:       ScreenWelcome,
-						currentRoom:  StartingRoomID,
-						textInput:    ti,
-						spinner:      sp,
-						visitedRooms: make(map[int]bool),
-						knownExits:   make(map[string]bool),
-						width:        initialWidth,
-						height:       initialHeight,
-						maxHistory:   50,
-						menuItems:    []string{"Login", "Register", "Quit"},
-							commands:      NewCommandRegistry(),
+						connectedAt:    time.Now(),
+						session:        s,
+						client:         client,
+						screen:         ScreenWelcome,
+						currentRoom:    StartingRoomID,
+						textInput:      ti,
+						spinner:        sp,
+						visitedRooms:   make(map[int]bool),
+						knownExits:     make(map[string]bool),
+						width:          initialWidth,
+						height:         initialHeight,
+						maxHistory:     50,
+						menuItems:      []string{"Login", "Register", "Quit"},
+						commands:       NewCommandRegistry(),
 						effectsService: effectsSvc,
 						questService:   questSvc,
 						debugLog:       debuglog.New(restBase, fetchAdminEventsToken),

@@ -8,15 +8,15 @@ import (
 // CharacterSkills holds weapon and armor skill levels for a character.
 // Sources data from the competency system, falls back to flat columns.
 type CharacterSkills struct {
-	Blades      int `json:"blades"`
-	Staves      int `json:"staves"`
-	Knives      int `json:"knives"`
-	Martial     int `json:"martial"`
-	Brawling    int `json:"brawling"`
-	Tech        int `json:"tech"`
-	LightArmor  int `json:"light_armor"`
-	ClothArmor  int `json:"cloth_armor"`
-	HeavyArmor  int `json:"heavy_armor"`
+	Blades     int `json:"blades"`
+	Staves     int `json:"staves"`
+	Knives     int `json:"knives"`
+	Martial    int `json:"martial"`
+	Brawling   int `json:"brawling"`
+	Tech       int `json:"tech"`
+	LightArmor int `json:"light_armor"`
+	ClothArmor int `json:"cloth_armor"`
+	HeavyArmor int `json:"heavy_armor"`
 }
 
 // CompetencyEntry represents one competency from the API
@@ -104,15 +104,33 @@ func (m *model) fetchFlatSkills() *CharacterSkills {
 
 	var result struct {
 		Skills struct {
-			Blades     struct{ Level int `json:"level"` } `json:"blades"`
-			Staves     struct{ Level int `json:"level"` } `json:"staves"`
-			Knives     struct{ Level int `json:"level"` } `json:"knives"`
-			Martial    struct{ Level int `json:"level"` } `json:"martial"`
-			Brawling   struct{ Level int `json:"level"` } `json:"brawling"`
-			Tech       struct{ Level int `json:"level"` } `json:"tech"`
-			LightArmor struct{ Level int `json:"level"` } `json:"light_armor"`
-			ClothArmor struct{ Level int `json:"level"` } `json:"cloth_armor"`
-			HeavyArmor struct{ Level int `json:"level"` } `json:"heavy_armor"`
+			Blades struct {
+				Level int `json:"level"`
+			} `json:"blades"`
+			Staves struct {
+				Level int `json:"level"`
+			} `json:"staves"`
+			Knives struct {
+				Level int `json:"level"`
+			} `json:"knives"`
+			Martial struct {
+				Level int `json:"level"`
+			} `json:"martial"`
+			Brawling struct {
+				Level int `json:"level"`
+			} `json:"brawling"`
+			Tech struct {
+				Level int `json:"level"`
+			} `json:"tech"`
+			LightArmor struct {
+				Level int `json:"level"`
+			} `json:"light_armor"`
+			ClothArmor struct {
+				Level int `json:"level"`
+			} `json:"cloth_armor"`
+			HeavyArmor struct {
+				Level int `json:"level"`
+			} `json:"heavy_armor"`
 		} `json:"skills"`
 	}
 
@@ -121,14 +139,14 @@ func (m *model) fetchFlatSkills() *CharacterSkills {
 	}
 
 	return &CharacterSkills{
-		Blades:      result.Skills.Blades.Level,
-		Staves:      result.Skills.Staves.Level,
-		Knives:      result.Skills.Knives.Level,
-		Martial:     result.Skills.Martial.Level,
-		Brawling:    result.Skills.Brawling.Level,
-		Tech:        result.Skills.Tech.Level,
-		LightArmor:  result.Skills.LightArmor.Level,
-		ClothArmor:  result.Skills.ClothArmor.Level,
-		HeavyArmor:  result.Skills.HeavyArmor.Level,
+		Blades:     result.Skills.Blades.Level,
+		Staves:     result.Skills.Staves.Level,
+		Knives:     result.Skills.Knives.Level,
+		Martial:    result.Skills.Martial.Level,
+		Brawling:   result.Skills.Brawling.Level,
+		Tech:       result.Skills.Tech.Level,
+		LightArmor: result.Skills.LightArmor.Level,
+		ClothArmor: result.Skills.ClothArmor.Level,
+		HeavyArmor: result.Skills.HeavyArmor.Level,
 	}
 }

@@ -11,6 +11,7 @@ type QuestProgress struct {
 	ent.Schema
 }
 
+// Fields of the QuestProgress entity.
 func (QuestProgress) Fields() []ent.Field {
 	return []ent.Field{
 		field.Enum("status").Values("active", "completed", "failed", "abandoned").Default("active"),
@@ -21,6 +22,7 @@ func (QuestProgress) Fields() []ent.Field {
 	}
 }
 
+// Edges of the QuestProgress entity.
 func (QuestProgress) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("character", Character.Type).Ref("quest_progress").Unique().Required(),

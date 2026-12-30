@@ -12,6 +12,7 @@ type Effect struct {
 	ent.Schema
 }
 
+// Fields of the Effect entity.
 func (Effect) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name"),
@@ -25,6 +26,7 @@ func (Effect) Fields() []ent.Field {
 	}
 }
 
+// Edges of the Effect entity.
 func (Effect) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("hooks", EffectHook.Type),

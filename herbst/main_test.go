@@ -6,6 +6,7 @@ import (
 	"time"
 )
 
+// TestBDD is part of the Herbst Mud implementation.
 func TestBDD(t *testing.T) {
 	t.Run("Server can be initialized", func(t *testing.T) {
 		t.Log("Server initialization test passed")
@@ -29,22 +30,22 @@ func TestScreenRendering(t *testing.T) {
 	t.Run("Message is cleared after View renders in ScreenPlaying", func(t *testing.T) {
 		// Create a model with a message set (simulating a command response)
 		m := &model{
-			screen:         ScreenPlaying,
-			message:        "Test message",
-			messageType:    "info",
-			roomName:       "Test Room",
-			roomDesc:       "A test room",
-			exits:          map[string]int{"north": 2},
-			knownExits:     make(map[string]bool),
-			visitedRooms:   make(map[int]bool),
-			characterHP:    100,
-			characterMaxHP: 100,
-			characterStamina:     50,
-			characterMaxStamina:  50,
-			characterMana:        25,
-			characterMaxMana:     25,
-			width:         80,
-			height:        24,
+			screen:              ScreenPlaying,
+			message:             "Test message",
+			messageType:         "info",
+			roomName:            "Test Room",
+			roomDesc:            "A test room",
+			exits:               map[string]int{"north": 2},
+			knownExits:          make(map[string]bool),
+			visitedRooms:        make(map[int]bool),
+			characterHP:         100,
+			characterMaxHP:      100,
+			characterStamina:    50,
+			characterMaxStamina: 50,
+			characterMana:       25,
+			characterMaxMana:    25,
+			width:               80,
+			height:              24,
 		}
 		m.Init()
 
@@ -84,18 +85,18 @@ func TestScreenRendering(t *testing.T) {
 
 		for _, screen := range screens {
 			m := &model{
-				screen:         screen,
-				width:          80,
-				height:         24,
-				characterHP:    100,
-				characterMaxHP: 100,
-				characterStamina:     50,
-				characterMaxStamina:  50,
-				characterMana:        25,
-				characterMaxMana:     25,
-				exits:        make(map[string]int),
-				knownExits:   make(map[string]bool),
-				visitedRooms: make(map[int]bool),
+				screen:              screen,
+				width:               80,
+				height:              24,
+				characterHP:         100,
+				characterMaxHP:      100,
+				characterStamina:    50,
+				characterMaxStamina: 50,
+				characterMana:       25,
+				characterMaxMana:    25,
+				exits:               make(map[string]int),
+				knownExits:          make(map[string]bool),
+				visitedRooms:        make(map[int]bool),
 			}
 			m.Init()
 
@@ -172,22 +173,22 @@ func TestStatusBar(t *testing.T) {
 func TestPinkBorderStyling(t *testing.T) {
 	t.Run("ScreenPlaying uses pink borders", func(t *testing.T) {
 		m := &model{
-			screen:             ScreenPlaying,
-			message:            "Test message",
-			messageType:        "info",
-			roomName:           "Test Room",
-			roomDesc:           "A test room",
-			exits:              map[string]int{"north": 2},
-			knownExits:         make(map[string]bool),
-			visitedRooms:       make(map[int]bool),
-			characterHP:        100,
-			characterMaxHP:     100,
-			characterStamina:   50,
+			screen:              ScreenPlaying,
+			message:             "Test message",
+			messageType:         "info",
+			roomName:            "Test Room",
+			roomDesc:            "A test room",
+			exits:               map[string]int{"north": 2},
+			knownExits:          make(map[string]bool),
+			visitedRooms:        make(map[int]bool),
+			characterHP:         100,
+			characterMaxHP:      100,
+			characterStamina:    50,
 			characterMaxStamina: 50,
-			characterMana:      25,
-			characterMaxMana:   25,
-			width:             80,
-			height:             24,
+			characterMana:       25,
+			characterMaxMana:    25,
+			width:               80,
+			height:              24,
 		}
 		m.Init()
 
@@ -216,24 +217,24 @@ func TestPinkBorderStyling(t *testing.T) {
 func TestModelFields(t *testing.T) {
 	t.Run("Model has required fields for ScreenPlaying", func(t *testing.T) {
 		m := &model{
-			screen:         ScreenPlaying,
-			message:        "",
-			messageType:    "info",
-			roomName:       "Test Room",
-			roomDesc:       "Test description",
-			exits:          make(map[string]int),
-			knownExits:     make(map[string]bool),
-			visitedRooms:   make(map[int]bool),
-			characterHP:    100,
-			characterMaxHP: 100,
-			characterStamina:     50,
-			characterMaxStamina:  50,
-			characterMana:        25,
-			characterMaxMana:     25,
-			characterLevel:       1,
-			characterExperience:  0,
-			width:          80,
-			height:         24,
+			screen:              ScreenPlaying,
+			message:             "",
+			messageType:         "info",
+			roomName:            "Test Room",
+			roomDesc:            "Test description",
+			exits:               make(map[string]int),
+			knownExits:          make(map[string]bool),
+			visitedRooms:        make(map[int]bool),
+			characterHP:         100,
+			characterMaxHP:      100,
+			characterStamina:    50,
+			characterMaxStamina: 50,
+			characterMana:       25,
+			characterMaxMana:    25,
+			characterLevel:      1,
+			characterExperience: 0,
+			width:               80,
+			height:              24,
 		}
 
 		// Model should render without panic
@@ -245,26 +246,27 @@ func TestModelFields(t *testing.T) {
 		t.Log("Model fields test passed")
 	})
 }
+
 // TestClearCommand verifies the clear/cls command clears the message buffer
 func TestClearCommand(t *testing.T) {
 	t.Run("processInput clears message on 'clear' command", func(t *testing.T) {
 		m := &model{
-			screen:         ScreenPlaying,
-			message:        "Test message that should be cleared",
-			messageType:    "info",
-			roomName:       "Test Room",
-			roomDesc:       "A test room",
-			exits:          map[string]int{"north": 2},
-			knownExits:     make(map[string]bool),
-			visitedRooms:   make(map[int]bool),
-			characterHP:    100,
-			characterMaxHP: 100,
-			characterStamina:     50,
-			characterMaxStamina:  50,
-			characterMana:        25,
-			characterMaxMana:     25,
-			width:         80,
-			height:        24,
+			screen:              ScreenPlaying,
+			message:             "Test message that should be cleared",
+			messageType:         "info",
+			roomName:            "Test Room",
+			roomDesc:            "A test room",
+			exits:               map[string]int{"north": 2},
+			knownExits:          make(map[string]bool),
+			visitedRooms:        make(map[int]bool),
+			characterHP:         100,
+			characterMaxHP:      100,
+			characterStamina:    50,
+			characterMaxStamina: 50,
+			characterMana:       25,
+			characterMaxMana:    25,
+			width:               80,
+			height:              24,
 		}
 		m.Init()
 
@@ -296,22 +298,22 @@ func TestClearCommand(t *testing.T) {
 
 	t.Run("processInput clears message on 'cls' command", func(t *testing.T) {
 		m := &model{
-			screen:         ScreenPlaying,
-			message:        "Another test message",
-			messageType:    "success",
-			roomName:       "Test Room",
-			roomDesc:       "A test room",
-			exits:          map[string]int{},
-			knownExits:     make(map[string]bool),
-			visitedRooms:   make(map[int]bool),
-			characterHP:    100,
-			characterMaxHP: 100,
-			characterStamina:     50,
-			characterMaxStamina:  50,
-			characterMana:        25,
-			characterMaxMana:     25,
-			width:         80,
-			height:        24,
+			screen:              ScreenPlaying,
+			message:             "Another test message",
+			messageType:         "success",
+			roomName:            "Test Room",
+			roomDesc:            "A test room",
+			exits:               map[string]int{},
+			knownExits:          make(map[string]bool),
+			visitedRooms:        make(map[int]bool),
+			characterHP:         100,
+			characterMaxHP:      100,
+			characterStamina:    50,
+			characterMaxStamina: 50,
+			characterMana:       25,
+			characterMaxMana:    25,
+			width:               80,
+			height:              24,
 		}
 		m.Init()
 
@@ -331,29 +333,29 @@ func TestClearCommand(t *testing.T) {
 func TestNoDebugOutput(t *testing.T) {
 	t.Run("View() doesn't produce log output during normal rendering", func(t *testing.T) {
 		m := &model{
-			screen:         ScreenWelcome,
-			width:          80,
-			height:         24,
-			characterHP:    100,
-			characterMaxHP: 100,
-			characterStamina:     50,
-			characterMaxStamina:  50,
-			characterMana:        25,
-			characterMaxMana:     25,
-			exits:        make(map[string]int),
-			knownExits:   make(map[string]bool),
-			visitedRooms: make(map[int]bool),
+			screen:              ScreenWelcome,
+			width:               80,
+			height:              24,
+			characterHP:         100,
+			characterMaxHP:      100,
+			characterStamina:    50,
+			characterMaxStamina: 50,
+			characterMana:       25,
+			characterMaxMana:    25,
+			exits:               make(map[string]int),
+			knownExits:          make(map[string]bool),
+			visitedRooms:        make(map[int]bool),
 		}
 		m.Init()
 
 		// Render the view - should not produce any output to stdout from debug logs
 		view := m.View()
-		
+
 		// Verify view renders without issues
 		if view == "" {
 			t.Error("Expected non-empty view")
 		}
-		
+
 		// Test all screens render without debug output
 		screens := []string{ScreenWelcome, ScreenLogin, ScreenRegister, ScreenProfile, ScreenPlaying}
 		for _, screen := range screens {
@@ -363,7 +365,7 @@ func TestNoDebugOutput(t *testing.T) {
 				t.Errorf("View returned empty for screen: %s", screen)
 			}
 		}
-		
+
 		t.Log("All screens render without debug log output")
 	})
 }

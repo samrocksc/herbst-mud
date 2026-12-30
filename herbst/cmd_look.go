@@ -141,5 +141,3 @@ func (m *model) handleLookAt(target string) {
 
 	m.AppendMessage(fmt.Sprintf("You don't see any '%s' here.", target), "error")
 }
-
-

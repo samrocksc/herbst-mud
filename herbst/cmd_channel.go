@@ -105,7 +105,7 @@ func (m *model) sendToChannel(channelName, message string) {
 
 	// Call the chat API
 	jsonData, _ := json.Marshal(map[string]interface{}{
-		"channel":  channelName,
+		"channel": channelName,
 		"message": message,
 	})
 	resp, err := http.Post(RESTAPIBase+"/api/chat/channel", "application/json", bytes.NewReader(jsonData))

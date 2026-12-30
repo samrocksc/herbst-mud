@@ -2,6 +2,7 @@ package dice
 
 import "testing"
 
+// TestRoll is part of the Herbst Mud implementation.
 func TestRoll(t *testing.T) {
 	for range 100 {
 		roll, total := Roll(6, 1, 0)
@@ -14,6 +15,7 @@ func TestRoll(t *testing.T) {
 	}
 }
 
+// TestRollWithModifier is part of the Herbst Mud implementation.
 func TestRollWithModifier(t *testing.T) {
 	roll, total := Roll(6, 1, 5)
 	if total != roll+5 {
@@ -21,6 +23,7 @@ func TestRollWithModifier(t *testing.T) {
 	}
 }
 
+// TestRollWithCrit is part of the Herbst Mud implementation.
 func TestRollWithCrit(t *testing.T) {
 	// Test many times to hit both crit and fumble
 	critCount := 0
@@ -58,6 +61,7 @@ func TestRollWithCrit(t *testing.T) {
 	}
 }
 
+// TestD20 is part of the Herbst Mud implementation.
 func TestD20(t *testing.T) {
 	roll, total := D20(5)
 	if roll < 1 || roll > 20 {

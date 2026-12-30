@@ -54,7 +54,6 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 
-
 	case combatTickMsg:
 		if m.inCombat {
 			m.processCombatTick()

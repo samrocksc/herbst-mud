@@ -5,14 +5,15 @@ import (
 	"fmt"
 	"log"
 
+	"golang.org/x/crypto/bcrypt"
 	"herbst/db"
 	"herbst/db/character"
 	"herbst/db/equipment"
 	"herbst/db/npctemplate"
 	"herbst/db/room"
-	"golang.org/x/crypto/bcrypt"
 )
 
+// Default admin account credentials seeded on first boot by InitAdminUser when no users exist.
 const (
 	DefaultAdminEmail    = "admin@herbstmud.local"
 	DefaultAdminPassword = "herb5t2026!"

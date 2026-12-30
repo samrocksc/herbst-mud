@@ -22,6 +22,7 @@ func TestColorPalette(t *testing.T) {
 	assert.NotEqual(t, lipgloss.Color(""), StatusBlue)
 }
 
+// TestTypographyStyles is part of the Herbst Mud implementation.
 func TestTypographyStyles(t *testing.T) {
 	// Test TitleStyle
 	result := TitleStyle.Render("Test Title")
@@ -53,6 +54,7 @@ func TestTypographyStyles(t *testing.T) {
 	assert.NotEmpty(t, result)
 }
 
+// TestBorderStyles is part of the Herbst Mud implementation.
 func TestBorderStyles(t *testing.T) {
 	// Test BoxStyle
 	result := BoxStyle.Render("Test Content")
@@ -81,6 +83,7 @@ func TestBorderStyles(t *testing.T) {
 	assert.NotEmpty(t, result)
 }
 
+// TestStatusStyles is part of the Herbst Mud implementation.
 func TestStatusStyles(t *testing.T) {
 	// Test SuccessStyle
 	result := SuccessStyle.Render("Success!")
@@ -112,6 +115,7 @@ func TestStatusStyles(t *testing.T) {
 	assert.NotEmpty(t, result)
 }
 
+// TestMenuStyles is part of the Herbst Mud implementation.
 func TestMenuStyles(t *testing.T) {
 	// Test MenuSelectedStyle
 	result := MenuSelectedStyle.Render("Selected Item")
@@ -127,6 +131,7 @@ func TestMenuStyles(t *testing.T) {
 	assert.NotEmpty(t, result)
 }
 
+// TestProgressBarStyles is part of the Herbst Mud implementation.
 func TestProgressBarStyles(t *testing.T) {
 	// Test HealthBarStyle
 	result := HealthBarStyle.Render("Health")
@@ -145,6 +150,7 @@ func TestProgressBarStyles(t *testing.T) {
 	assert.NotEmpty(t, result)
 }
 
+// TestInputStyles is part of the Herbst Mud implementation.
 func TestInputStyles(t *testing.T) {
 	// Test PromptStyle
 	result := PromptStyle.Render(">")
@@ -163,6 +169,7 @@ func TestInputStyles(t *testing.T) {
 	assert.NotEmpty(t, result)
 }
 
+// TestUtilityFunctions is part of the Herbst Mud implementation.
 func TestUtilityFunctions(t *testing.T) {
 	// Test StyleRoomName
 	result := StyleRoomName("The Entrance", true)
@@ -214,6 +221,7 @@ func TestUtilityFunctions(t *testing.T) {
 	assert.NotNil(t, style)
 }
 
+// TestStyleChaining is part of the Herbst Mud implementation.
 func TestStyleChaining(t *testing.T) {
 	// Test that styles can be chained
 	result := TitleStyle.Background(TextDarkGray).Bold(true).Render("Chained Title")
@@ -228,6 +236,7 @@ func TestStyleChaining(t *testing.T) {
 	assert.NotEmpty(t, result)
 }
 
+// TestStyleWithEmptyContent is part of the Herbst Mud implementation.
 func TestStyleWithEmptyContent(t *testing.T) {
 	// Test with empty strings
 	result := TitleStyle.Render("")
@@ -240,6 +249,7 @@ func TestStyleWithEmptyContent(t *testing.T) {
 	assert.NotNil(t, result)
 }
 
+// TestStyleWidthConstraints is part of the Herbst Mud implementation.
 func TestStyleWidthConstraints(t *testing.T) {
 	// Test TitleStyle respects width
 	result := TitleStyle.Width(40).Render("Short")

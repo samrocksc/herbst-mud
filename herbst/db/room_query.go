@@ -29,6 +29,8 @@ type RoomQuery struct {
 	withCharacters *CharacterQuery
 	withEquipment  *EquipmentQuery
 	withZones      *ZoneQuery
+	withChildren   *RoomQuery
+	withParent     *RoomQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -124,6 +126,50 @@ func (_q *RoomQuery) QueryZones() *ZoneQuery {
 			sqlgraph.From(room.Table, room.FieldID, selector),
 			sqlgraph.To(zone.Table, zone.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, false, room.ZonesTable, room.ZonesPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryChildren chains the current query on the "children" edge.
+func (_q *RoomQuery) QueryChildren() *RoomQuery {
+	query := (&RoomClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(room.Table, room.FieldID, selector),
+			sqlgraph.To(room.Table, room.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, room.ChildrenTable, room.ChildrenColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryParent chains the current query on the "parent" edge.
+func (_q *RoomQuery) QueryParent() *RoomQuery {
+	query := (&RoomClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(room.Table, room.FieldID, selector),
+			sqlgraph.To(room.Table, room.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, room.ParentTable, room.ParentColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -326,6 +372,8 @@ func (_q *RoomQuery) Clone() *RoomQuery {
 		withCharacters: _q.withCharacters.Clone(),
 		withEquipment:  _q.withEquipment.Clone(),
 		withZones:      _q.withZones.Clone(),
+		withChildren:   _q.withChildren.Clone(),
+		withParent:     _q.withParent.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -362,6 +410,28 @@ func (_q *RoomQuery) WithZones(opts ...func(*ZoneQuery)) *RoomQuery {
 		opt(query)
 	}
 	_q.withZones = query
+	return _q
+}
+
+// WithChildren tells the query-builder to eager-load the nodes that are connected to
+// the "children" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *RoomQuery) WithChildren(opts ...func(*RoomQuery)) *RoomQuery {
+	query := (&RoomClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withChildren = query
+	return _q
+}
+
+// WithParent tells the query-builder to eager-load the nodes that are connected to
+// the "parent" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *RoomQuery) WithParent(opts ...func(*RoomQuery)) *RoomQuery {
+	query := (&RoomClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withParent = query
 	return _q
 }
 
@@ -443,10 +513,12 @@ func (_q *RoomQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Room, e
 	var (
 		nodes       = []*Room{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [5]bool{
 			_q.withCharacters != nil,
 			_q.withEquipment != nil,
 			_q.withZones != nil,
+			_q.withChildren != nil,
+			_q.withParent != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -485,6 +557,19 @@ func (_q *RoomQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Room, e
 		if err := _q.loadZones(ctx, query, nodes,
 			func(n *Room) { n.Edges.Zones = []*Zone{} },
 			func(n *Room, e *Zone) { n.Edges.Zones = append(n.Edges.Zones, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withChildren; query != nil {
+		if err := _q.loadChildren(ctx, query, nodes,
+			func(n *Room) { n.Edges.Children = []*Room{} },
+			func(n *Room, e *Room) { n.Edges.Children = append(n.Edges.Children, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withParent; query != nil {
+		if err := _q.loadParent(ctx, query, nodes, nil,
+			func(n *Room, e *Room) { n.Edges.Parent = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -614,6 +699,71 @@ func (_q *RoomQuery) loadZones(ctx context.Context, query *ZoneQuery, nodes []*R
 	}
 	return nil
 }
+func (_q *RoomQuery) loadChildren(ctx context.Context, query *RoomQuery, nodes []*Room, init func(*Room), assign func(*Room, *Room)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Room)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(room.FieldParentRoomID)
+	}
+	query.Where(predicate.Room(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(room.ChildrenColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ParentRoomID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "parent_room_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "parent_room_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *RoomQuery) loadParent(ctx context.Context, query *RoomQuery, nodes []*Room, init func(*Room), assign func(*Room, *Room)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*Room)
+	for i := range nodes {
+		if nodes[i].ParentRoomID == nil {
+			continue
+		}
+		fk := *nodes[i].ParentRoomID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(room.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "parent_room_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *RoomQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -639,6 +789,9 @@ func (_q *RoomQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != room.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withParent != nil {
+			_spec.Node.AddColumnOnce(room.FieldParentRoomID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

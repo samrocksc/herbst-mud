@@ -24,6 +24,10 @@ const (
 	FieldParentZoneID = "parent_zone_id"
 	// FieldColor holds the string denoting the color field in the database.
 	FieldColor = "color"
+	// FieldCombatPolicy holds the string denoting the combat_policy field in the database.
+	FieldCombatPolicy = "combat_policy"
+	// FieldRequiredFaction holds the string denoting the required_faction field in the database.
+	FieldRequiredFaction = "required_faction"
 	// EdgeParent holds the string denoting the parent edge name in mutations.
 	EdgeParent = "parent"
 	// EdgeChildren holds the string denoting the children edge name in mutations.
@@ -56,6 +60,8 @@ var Columns = []string{
 	FieldMinLevel,
 	FieldParentZoneID,
 	FieldColor,
+	FieldCombatPolicy,
+	FieldRequiredFaction,
 }
 
 var (
@@ -79,6 +85,8 @@ var (
 	DefaultWorldID string
 	// DefaultMinLevel holds the default value on creation for the "min_level" field.
 	DefaultMinLevel int
+	// DefaultCombatPolicy holds the default value on creation for the "combat_policy" field.
+	DefaultCombatPolicy string
 )
 
 // OrderOption defines the ordering options for the Zone queries.
@@ -117,6 +125,16 @@ func ByParentZoneID(opts ...sql.OrderTermOption) OrderOption {
 // ByColor orders the results by the color field.
 func ByColor(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldColor, opts...).ToFunc()
+}
+
+// ByCombatPolicy orders the results by the combat_policy field.
+func ByCombatPolicy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCombatPolicy, opts...).ToFunc()
+}
+
+// ByRequiredFaction orders the results by the required_faction field.
+func ByRequiredFaction(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequiredFaction, opts...).ToFunc()
 }
 
 // ByParentField orders the results by parent field.

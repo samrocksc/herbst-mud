@@ -12,6 +12,7 @@ type ActiveEffect struct {
 	ent.Schema
 }
 
+// Fields of the ActiveEffect entity.
 func (ActiveEffect) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("character_id"),
@@ -24,6 +25,7 @@ func (ActiveEffect) Fields() []ent.Field {
 	}
 }
 
+// Edges of the ActiveEffect entity.
 func (ActiveEffect) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("character", Character.Type).

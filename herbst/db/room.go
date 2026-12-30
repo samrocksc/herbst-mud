@@ -33,6 +33,8 @@ type Room struct {
 	Tags []string `json:"tags,omitempty"`
 	// Zone memberships for this room. First entry is the primary zone. Sub-zone membership is just appending the sub-zone ID.
 	ZoneIds []string `json:"zone_ids,omitempty"`
+	// Enclosure parent room id (ADR-0008). NULL = room lives on the outside plane; children form the interior of an enclosure. Depth limit: outside → enclosure → room.
+	ParentRoomID *int `json:"parent_room_id"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the RoomQuery when eager-loading is set.
 	Edges        RoomEdges `json:"edges"`
@@ -47,9 +49,13 @@ type RoomEdges struct {
 	Equipment []*Equipment `json:"equipment,omitempty"`
 	// Zones holds the value of the zones edge.
 	Zones []*Zone `json:"zones,omitempty"`
+	// Children holds the value of the children edge.
+	Children []*Room `json:"children,omitempty"`
+	// Parent holds the value of the parent edge.
+	Parent *Room `json:"parent,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [5]bool
 }
 
 // CharactersOrErr returns the Characters value or an error if the edge
@@ -79,6 +85,26 @@ func (e RoomEdges) ZonesOrErr() ([]*Zone, error) {
 	return nil, &NotLoadedError{edge: "zones"}
 }
 
+// ChildrenOrErr returns the Children value or an error if the edge
+// was not loaded in eager-loading.
+func (e RoomEdges) ChildrenOrErr() ([]*Room, error) {
+	if e.loadedTypes[3] {
+		return e.Children, nil
+	}
+	return nil, &NotLoadedError{edge: "children"}
+}
+
+// ParentOrErr returns the Parent value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e RoomEdges) ParentOrErr() (*Room, error) {
+	if e.Parent != nil {
+		return e.Parent, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: room.Label}
+	}
+	return nil, &NotLoadedError{edge: "parent"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Room) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -88,7 +114,7 @@ func (*Room) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case room.FieldIsStartingRoom, room.FieldIsRootRoom:
 			values[i] = new(sql.NullBool)
-		case room.FieldID:
+		case room.FieldID, room.FieldParentRoomID:
 			values[i] = new(sql.NullInt64)
 		case room.FieldName, room.FieldDescription, room.FieldAtmosphere:
 			values[i] = new(sql.NullString)
@@ -167,6 +193,13 @@ func (_m *Room) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field zone_ids: %w", err)
 				}
 			}
+		case room.FieldParentRoomID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field parent_room_id", values[i])
+			} else if value.Valid {
+				_m.ParentRoomID = new(int)
+				*_m.ParentRoomID = int(value.Int64)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -193,6 +226,16 @@ func (_m *Room) QueryEquipment() *EquipmentQuery {
 // QueryZones queries the "zones" edge of the Room entity.
 func (_m *Room) QueryZones() *ZoneQuery {
 	return NewRoomClient(_m.config).QueryZones(_m)
+}
+
+// QueryChildren queries the "children" edge of the Room entity.
+func (_m *Room) QueryChildren() *RoomQuery {
+	return NewRoomClient(_m.config).QueryChildren(_m)
+}
+
+// QueryParent queries the "parent" edge of the Room entity.
+func (_m *Room) QueryParent() *RoomQuery {
+	return NewRoomClient(_m.config).QueryParent(_m)
 }
 
 // Update returns a builder for updating this Room.
@@ -241,6 +284,11 @@ func (_m *Room) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("zone_ids=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ZoneIds))
+	builder.WriteString(", ")
+	if v := _m.ParentRoomID; v != nil {
+		builder.WriteString("parent_room_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

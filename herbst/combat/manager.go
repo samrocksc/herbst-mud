@@ -21,14 +21,14 @@ type Combat struct {
 
 // Participant represents a combatant in a combat.
 type Participant struct {
-	ID       int
-	Name     string
-	HP       int
-	MaxHP    int
-	Ready    bool // ready for this tick's input phase
-	Input    *Action
+	ID        int
+	Name      string
+	HP        int
+	MaxHP     int
+	Ready     bool // ready for this tick's input phase
+	Input     *Action
 	Cooldowns map[string]int // skill cooldowns in ticks
-	mu       sync.RWMutex
+	mu        sync.RWMutex
 }
 
 // Action represents a combat action taken by a participant.
@@ -44,23 +44,25 @@ type Action struct {
 // ActionType defines the type of combat action.
 type ActionType string
 
+// Combat action kinds participants queue each tick, resolved in priority
+// order by Combat.executeAction.
 const (
-	ActionAttack    ActionType = "attack"
-	ActionDefend    ActionType = "defend"
-	ActionSkill     ActionType = "skill"
-	ActionItem      ActionType = "item"
-	ActionFlee      ActionType = "flee"
-	ActionWait      ActionType = "wait"
+	ActionAttack ActionType = "attack"
+	ActionDefend ActionType = "defend"
+	ActionSkill  ActionType = "skill"
+	ActionItem   ActionType = "item"
+	ActionFlee   ActionType = "flee"
+	ActionWait   ActionType = "wait"
 )
 
 // Effect represents a status effect on a participant.
 type Effect struct {
-	ID        int
-	Name      string
-	Duration  int // remaining ticks
-	OnApply   func(*Participant)
-	OnTick    func(*Participant)
-	OnExpire  func(*Participant)
+	ID       int
+	Name     string
+	Duration int // remaining ticks
+	OnApply  func(*Participant)
+	OnTick   func(*Participant)
+	OnExpire func(*Participant)
 }
 
 // CombatManager manages all active combats.
@@ -382,13 +384,13 @@ func (c *Combat) GetParticipant(id int) (*Participant, bool) {
 // NewParticipant creates a new participant with the given parameters.
 func NewParticipant(id int, name string, hp int) *Participant {
 	return &Participant{
-		ID:          id,
-		Name:        name,
-		HP:          hp,
-		MaxHP:       hp,
-		Ready:       false,
-		Input:       nil,
-		Cooldowns:   make(map[string]int),
+		ID:        id,
+		Name:      name,
+		HP:        hp,
+		MaxHP:     hp,
+		Ready:     false,
+		Input:     nil,
+		Cooldowns: make(map[string]int),
 	}
 }
 

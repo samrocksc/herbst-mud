@@ -137,6 +137,47 @@ func (_u *ZoneUpdate) ClearColor() *ZoneUpdate {
 	return _u
 }
 
+// SetCombatPolicy sets the "combat_policy" field.
+func (_u *ZoneUpdate) SetCombatPolicy(v string) *ZoneUpdate {
+	_u.mutation.SetCombatPolicy(v)
+	return _u
+}
+
+// SetNillableCombatPolicy sets the "combat_policy" field if the given value is not nil.
+func (_u *ZoneUpdate) SetNillableCombatPolicy(v *string) *ZoneUpdate {
+	if v != nil {
+		_u.SetCombatPolicy(*v)
+	}
+	return _u
+}
+
+// SetRequiredFaction sets the "required_faction" field.
+func (_u *ZoneUpdate) SetRequiredFaction(v int) *ZoneUpdate {
+	_u.mutation.ResetRequiredFaction()
+	_u.mutation.SetRequiredFaction(v)
+	return _u
+}
+
+// SetNillableRequiredFaction sets the "required_faction" field if the given value is not nil.
+func (_u *ZoneUpdate) SetNillableRequiredFaction(v *int) *ZoneUpdate {
+	if v != nil {
+		_u.SetRequiredFaction(*v)
+	}
+	return _u
+}
+
+// AddRequiredFaction adds value to the "required_faction" field.
+func (_u *ZoneUpdate) AddRequiredFaction(v int) *ZoneUpdate {
+	_u.mutation.AddRequiredFaction(v)
+	return _u
+}
+
+// ClearRequiredFaction clears the value of the "required_faction" field.
+func (_u *ZoneUpdate) ClearRequiredFaction() *ZoneUpdate {
+	_u.mutation.ClearRequiredFaction()
+	return _u
+}
+
 // SetParentID sets the "parent" edge to the Zone entity by ID.
 func (_u *ZoneUpdate) SetParentID(id string) *ZoneUpdate {
 	_u.mutation.SetParentID(id)
@@ -298,6 +339,18 @@ func (_u *ZoneUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ColorCleared() {
 		_spec.ClearField(zone.FieldColor, field.TypeString)
+	}
+	if value, ok := _u.mutation.CombatPolicy(); ok {
+		_spec.SetField(zone.FieldCombatPolicy, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RequiredFaction(); ok {
+		_spec.SetField(zone.FieldRequiredFaction, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRequiredFaction(); ok {
+		_spec.AddField(zone.FieldRequiredFaction, field.TypeInt, value)
+	}
+	if _u.mutation.RequiredFactionCleared() {
+		_spec.ClearField(zone.FieldRequiredFaction, field.TypeInt)
 	}
 	if _u.mutation.ParentCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -547,6 +600,47 @@ func (_u *ZoneUpdateOne) ClearColor() *ZoneUpdateOne {
 	return _u
 }
 
+// SetCombatPolicy sets the "combat_policy" field.
+func (_u *ZoneUpdateOne) SetCombatPolicy(v string) *ZoneUpdateOne {
+	_u.mutation.SetCombatPolicy(v)
+	return _u
+}
+
+// SetNillableCombatPolicy sets the "combat_policy" field if the given value is not nil.
+func (_u *ZoneUpdateOne) SetNillableCombatPolicy(v *string) *ZoneUpdateOne {
+	if v != nil {
+		_u.SetCombatPolicy(*v)
+	}
+	return _u
+}
+
+// SetRequiredFaction sets the "required_faction" field.
+func (_u *ZoneUpdateOne) SetRequiredFaction(v int) *ZoneUpdateOne {
+	_u.mutation.ResetRequiredFaction()
+	_u.mutation.SetRequiredFaction(v)
+	return _u
+}
+
+// SetNillableRequiredFaction sets the "required_faction" field if the given value is not nil.
+func (_u *ZoneUpdateOne) SetNillableRequiredFaction(v *int) *ZoneUpdateOne {
+	if v != nil {
+		_u.SetRequiredFaction(*v)
+	}
+	return _u
+}
+
+// AddRequiredFaction adds value to the "required_faction" field.
+func (_u *ZoneUpdateOne) AddRequiredFaction(v int) *ZoneUpdateOne {
+	_u.mutation.AddRequiredFaction(v)
+	return _u
+}
+
+// ClearRequiredFaction clears the value of the "required_faction" field.
+func (_u *ZoneUpdateOne) ClearRequiredFaction() *ZoneUpdateOne {
+	_u.mutation.ClearRequiredFaction()
+	return _u
+}
+
 // SetParentID sets the "parent" edge to the Zone entity by ID.
 func (_u *ZoneUpdateOne) SetParentID(id string) *ZoneUpdateOne {
 	_u.mutation.SetParentID(id)
@@ -738,6 +832,18 @@ func (_u *ZoneUpdateOne) sqlSave(ctx context.Context) (_node *Zone, err error) {
 	}
 	if _u.mutation.ColorCleared() {
 		_spec.ClearField(zone.FieldColor, field.TypeString)
+	}
+	if value, ok := _u.mutation.CombatPolicy(); ok {
+		_spec.SetField(zone.FieldCombatPolicy, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RequiredFaction(); ok {
+		_spec.SetField(zone.FieldRequiredFaction, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRequiredFaction(); ok {
+		_spec.AddField(zone.FieldRequiredFaction, field.TypeInt, value)
+	}
+	if _u.mutation.RequiredFactionCleared() {
+		_spec.ClearField(zone.FieldRequiredFaction, field.TypeInt)
 	}
 	if _u.mutation.ParentCleared() {
 		edge := &sqlgraph.EdgeSpec{

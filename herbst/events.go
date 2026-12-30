@@ -78,9 +78,9 @@ func FireDefeatEvent(characterID, npcID, npcLevel, xpValue int) {
 		"type": "npc_defeated",
 		"payload": map[string]interface{}{
 			"character_id": characterID,
-			"npc_id":        npcID,
-			"npc_level":     npcLevel,
-			"base_xp":       xpValue,
+			"npc_id":       npcID,
+			"npc_level":    npcLevel,
+			"base_xp":      xpValue,
 		},
 	}
 	body, _ := json.Marshal(payload)

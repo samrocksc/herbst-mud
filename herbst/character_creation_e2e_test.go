@@ -53,7 +53,7 @@ func TestCharacterCreationE2E(t *testing.T) {
 
 			w.WriteHeader(http.StatusCreated)
 			json.NewEncoder(w).Encode(map[string]interface{}{
-				"id": float64(42),
+				"id":   float64(42),
 				"name": createCharReq.body["name"],
 			})
 

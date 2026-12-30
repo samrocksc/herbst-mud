@@ -215,19 +215,19 @@ func TestInvisibleItemsNotShown(t *testing.T) {
 func TestRoomItemStructHasAllFields(t *testing.T) {
 	// Ensure the RoomItem struct has all necessary fields for immovable items
 	item := RoomItem{
-		ID:             1,
-		Name:           "Test Item",
-		Description:    "A test item",
-		ExamineDesc:    "Examining the test item",
-		HiddenDetails:  []HiddenDetail{},
+		ID:              1,
+		Name:            "Test Item",
+		Description:     "A test item",
+		ExamineDesc:     "Examining the test item",
+		HiddenDetails:   []HiddenDetail{},
 		HiddenThreshold: 0,
-		IsImmovable:    true,
-		Color:          "gold",
-		IsVisible:      true,
-		ItemType:       "misc",
-		Weight:         5,
-		ItemDamage:     0,
-		ItemDurability: 100,
+		IsImmovable:     true,
+		Color:           "gold",
+		IsVisible:       true,
+		ItemType:        "misc",
+		Weight:          5,
+		ItemDamage:      0,
+		ItemDurability:  100,
 	}
 
 	// Verify all fields are accessible

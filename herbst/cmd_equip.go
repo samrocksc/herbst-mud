@@ -159,14 +159,14 @@ func (m *model) handleEquipPotion(args []string) {
 	defer resp.Body.Close()
 
 	var potion struct {
-		ID            int    `json:"id"`
-		Name          string `json:"name"`
-		Description   string `json:"description"`
-		EffectType    string `json:"effectType"`
-		EffectValue   int    `json:"effectValue"`
-		EffectDuration int   `json:"effectDuration"`
-		ItemType      string `json:"itemType"`
-		OwnerID       int    `json:"ownerId"`
+		ID             int    `json:"id"`
+		Name           string `json:"name"`
+		Description    string `json:"description"`
+		EffectType     string `json:"effectType"`
+		EffectValue    int    `json:"effectValue"`
+		EffectDuration int    `json:"effectDuration"`
+		ItemType       string `json:"itemType"`
+		OwnerID        int    `json:"ownerId"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&potion); err != nil {
 		m.AppendMessage("Error parsing potion data", "error")
@@ -187,11 +187,11 @@ func (m *model) handleEquipPotion(args []string) {
 
 	// Set as equipped potion
 	m.equippedPotion = &EquippedPotion{
-		ID:            potion.ID,
-		Name:          potion.Name,
-		Description:   potion.Description,
-		EffectType:    potion.EffectType,
-		EffectValue:   potion.EffectValue,
+		ID:             potion.ID,
+		Name:           potion.Name,
+		Description:    potion.Description,
+		EffectType:     potion.EffectType,
+		EffectValue:    potion.EffectValue,
 		EffectDuration: potion.EffectDuration,
 	}
 

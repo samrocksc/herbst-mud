@@ -10,11 +10,11 @@ import (
 
 // CorpseData represents loot and state of a corpse
 type CorpseData struct {
-	OriginalName string    `json:"originalName"`
-	NPCID        int       `json:"npcId,omitempty"`
-	CharacterID  int       `json:"characterId,omitempty"`
-	DefeatedAt   string    `json:"defeatedAt"`
-	Gold         int       `json:"gold"`
+	OriginalName string     `json:"originalName"`
+	NPCID        int        `json:"npcId,omitempty"`
+	CharacterID  int        `json:"characterId,omitempty"`
+	DefeatedAt   string     `json:"defeatedAt"`
+	Gold         int        `json:"gold"`
 	LootItems    []LootItem `json:"lootItems"` // Equipment details for looting
 }
 
@@ -69,18 +69,18 @@ func (m *model) generateCorpse(defeated *RoomCharacter) {
 
 	// Build the request payload
 	payload := struct {
-		Name              string    `json:"name"`
-		Description       string    `json:"description"`
-		Slot              string    `json:"slot"`
-		ItemType          string    `json:"itemType"`
-		IsImmovable       bool      `json:"isImmovable"`
-		IsVisible         bool      `json:"isVisible"`
-		Weight            int       `json:"weight"`
-		Color             string    `json:"color"`
-		RoomID            int       `json:"roomId"`
-		ExamineDesc       string    `json:"examineDesc"`
-		IsContainer       bool      `json:"isContainer"`
-		ContainerCapacity int       `json:"containerCapacity"`
+		Name              string     `json:"name"`
+		Description       string     `json:"description"`
+		Slot              string     `json:"slot"`
+		ItemType          string     `json:"itemType"`
+		IsImmovable       bool       `json:"isImmovable"`
+		IsVisible         bool       `json:"isVisible"`
+		Weight            int        `json:"weight"`
+		Color             string     `json:"color"`
+		RoomID            int        `json:"roomId"`
+		ExamineDesc       string     `json:"examineDesc"`
+		IsContainer       bool       `json:"isContainer"`
+		ContainerCapacity int        `json:"containerCapacity"`
 		ExpiresAt         *time.Time `json:"expiresAt,omitempty"`
 	}{
 		Name:              corpseName,
@@ -182,7 +182,7 @@ func (m *model) fetchCharacterEquipment(characterID int) []LootItem {
 func (m *model) transferItemToCorpse(itemID int, roomID int) {
 	// Update the item to be in the room with no owner
 	payload := fmt.Sprintf(`{"roomId": %d, "ownerId": null, "isEquipped": false}`, roomID)
-	
+
 	resp, err := httpPut(fmt.Sprintf("%s/equipment/%d", RESTAPIBase, itemID), payload)
 	if err != nil {
 		if m.debugMode {
@@ -239,7 +239,7 @@ func (m *model) lootCorpse(item RoomItem) {
 func (m *model) transferItemToPlayer(itemID int) {
 	// Update item ownership to current player
 	payload := fmt.Sprintf(`{"ownerId": %d, "roomId": null}`, m.currentCharacterID)
-	
+
 	resp, err := httpPut(fmt.Sprintf("%s/equipment/%d", RESTAPIBase, itemID), payload)
 	if err != nil {
 		if m.debugMode {
@@ -279,24 +279,24 @@ func (m *model) handleLootCommand(cmd string) {
 	if len(parts) < 2 {
 		// If no target specified, look for corpses in the room
 		m.loadRoomItems()
-		
+
 		var corpses []RoomItem
 		for _, item := range m.roomItems {
 			if isCorpse(item) {
 				corpses = append(corpses, item)
 			}
 		}
-		
+
 		if len(corpses) == 0 {
 			m.AppendMessage("There are no corpses here to loot.", "error")
 			return
 		}
-		
+
 		if len(corpses) == 1 {
 			m.lootCorpse(corpses[0])
 			return
 		}
-		
+
 		// Multiple corpses - ask which one
 		m.AppendMessage(fmt.Sprintf("Which corpse? %d found:", len(corpses)), "info")
 		for _, c := range corpses {
@@ -304,17 +304,17 @@ func (m *model) handleLootCommand(cmd string) {
 		}
 		return
 	}
-	
+
 	// Find specified corpse
 	target := strings.ToLower(strings.Join(parts[1:], " "))
 	m.loadRoomItems()
-	
+
 	for _, item := range m.roomItems {
 		if isCorpse(item) && strings.Contains(strings.ToLower(item.Name), target) {
 			m.lootCorpse(item)
 			return
 		}
 	}
-	
+
 	m.AppendMessage(fmt.Sprintf("You don't see a '%s' here to loot.", target), "error")
 }

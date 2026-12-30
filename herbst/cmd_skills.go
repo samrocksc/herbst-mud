@@ -57,4 +57,3 @@ func (m *model) handleSkillEquipCommand(cmd string) {
 	}
 	m.AppendMessage("Skills are always active and cannot be unequipped.\nThey provide passive bonuses based on your skill level.", "info")
 }
-

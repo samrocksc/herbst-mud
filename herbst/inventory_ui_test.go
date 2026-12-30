@@ -4,6 +4,7 @@ import (
 	"testing"
 )
 
+// TestGetItemIcon is part of the Herbst Mud implementation.
 func TestGetItemIcon(t *testing.T) {
 	t.Parallel()
 
@@ -71,6 +72,7 @@ func TestGetItemIcon(t *testing.T) {
 	})
 }
 
+// TestGetItemRarityColor is part of the Herbst Mud implementation.
 func TestGetItemRarityColor(t *testing.T) {
 	t.Parallel()
 

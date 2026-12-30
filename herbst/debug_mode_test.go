@@ -43,8 +43,8 @@ func TestDebugModeCommand(t *testing.T) {
 // TestDebugModeView tests that debug info appears in View when enabled
 func TestDebugModeView(t *testing.T) {
 	m := &model{
-		debugMode:    true,
-		currentRoom:  42,
+		debugMode:           true,
+		currentRoom:         42,
 		characterHP:         100,
 		characterMaxHP:      100,
 		characterStamina:    50,

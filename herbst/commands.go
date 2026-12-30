@@ -65,7 +65,6 @@ func (m *model) processCommand(cmd string) {
 	case "search", "perception":
 		m.handleSearchCommand(cmd)
 
-
 	case "peer":
 		m.AppendMessage("Usage: peer <direction>", "error")
 

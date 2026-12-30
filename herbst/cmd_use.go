@@ -99,12 +99,12 @@ func (m *model) showRecipeMenu(recipeID int) {
 	}
 
 	var recipe struct {
-		Name         string   `json:"name"`
-		DisplayName  string   `json:"display_name"`
-		StationTags  []string `json:"station_tags"`
-		OutputItem   string   `json:"output_item"`
-		OutputAmount int      `json:"output_amount"`
-		RequiredClass string  `json:"required_class"`
+		Name          string   `json:"name"`
+		DisplayName   string   `json:"display_name"`
+		StationTags   []string `json:"station_tags"`
+		OutputItem    string   `json:"output_item"`
+		OutputAmount  int      `json:"output_amount"`
+		RequiredClass string   `json:"required_class"`
 		RequiredSkill string   `json:"required_skill"`
 	}
 

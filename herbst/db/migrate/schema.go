@@ -433,12 +433,21 @@ var (
 		{Name: "atmosphere", Type: field.TypeEnum, Enums: []string{"air", "water", "wind"}, Default: "air"},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "zone_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "parent_room_id", Type: field.TypeInt, Nullable: true},
 	}
 	// RoomsTable holds the schema information for the "rooms" table.
 	RoomsTable = &schema.Table{
 		Name:       "rooms",
 		Columns:    RoomsColumns,
 		PrimaryKey: []*schema.Column{RoomsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "rooms_rooms_children",
+				Columns:    []*schema.Column{RoomsColumns[9]},
+				RefColumns: []*schema.Column{RoomsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
 	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
@@ -461,6 +470,8 @@ var (
 		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "min_level", Type: field.TypeInt, Default: 1},
 		{Name: "color", Type: field.TypeString, Nullable: true},
+		{Name: "combat_policy", Type: field.TypeString, Default: "free"},
+		{Name: "required_faction", Type: field.TypeInt, Nullable: true},
 		{Name: "parent_zone_id", Type: field.TypeString, Nullable: true},
 	}
 	// ZonesTable holds the schema information for the "zones" table.
@@ -471,7 +482,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "zones_zones_children",
-				Columns:    []*schema.Column{ZonesColumns[6]},
+				Columns:    []*schema.Column{ZonesColumns[8]},
 				RefColumns: []*schema.Column{ZonesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -540,6 +551,7 @@ func init() {
 	EquipmentTable.ForeignKeys[1].RefTable = RoomsTable
 	QuestProgressesTable.ForeignKeys[0].RefTable = CharactersTable
 	QuestProgressesTable.ForeignKeys[1].RefTable = QuestsTable
+	RoomsTable.ForeignKeys[0].RefTable = RoomsTable
 	ZonesTable.ForeignKeys[0].RefTable = ZonesTable
 	RoomZonesTable.ForeignKeys[0].RefTable = RoomsTable
 	RoomZonesTable.ForeignKeys[1].RefTable = ZonesTable

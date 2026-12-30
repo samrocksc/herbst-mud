@@ -17,21 +17,21 @@ type EffectDef struct {
 	EffectType   string                 `json:"effect_type"`
 	Parameters   map[string]interface{} `json:"parameters"`
 	StackMode    string                 `json:"stack_mode"`
-	StackLimit   int                   `json:"stack_limit"`
-	IsPermanent  bool                  `json:"is_permanent"`
-	DurationSecs int                   `json:"duration_secs"`
-	Messages     map[string]string     `json:"messages"`
+	StackLimit   int                    `json:"stack_limit"`
+	IsPermanent  bool                   `json:"is_permanent"`
+	DurationSecs int                    `json:"duration_secs"`
+	Messages     map[string]string      `json:"messages"`
 }
 
 // HookDef is a cached hook definition from the REST API.
 type HookDef struct {
-	ID           int    `json:"id"`
-	Name         string `json:"name"`
-	Event        string `json:"event"`
-	Target       string `json:"target"`
-	Condition    string `json:"condition"`
-	Enabled      bool   `json:"enabled"`
-	EffectID     int    `json:"effect_id"`
+	ID            int    `json:"id"`
+	Name          string `json:"name"`
+	Event         string `json:"event"`
+	Target        string `json:"target"`
+	Condition     string `json:"condition"`
+	Enabled       bool   `json:"enabled"`
+	EffectID      int    `json:"effect_id"`
 	NPCTemplateID string `json:"npc_template_id"`
 }
 

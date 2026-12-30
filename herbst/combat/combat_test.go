@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// TestConfig_DefaultValues is part of the Herbst Mud implementation.
 func TestConfig_DefaultValues(t *testing.T) {
 	cfg := DefaultConfig()
 	if cfg.TickIntervalMs != DefaultTickInterval {
@@ -12,6 +13,7 @@ func TestConfig_DefaultValues(t *testing.T) {
 	}
 }
 
+// TestNewTickLoop is part of the Herbst Mud implementation.
 func TestNewTickLoop(t *testing.T) {
 	tl := NewTickLoop(100) // 100ms for fast tests
 	if tl == nil {
@@ -28,6 +30,7 @@ func TestNewTickLoop(t *testing.T) {
 	}
 }
 
+// TestTickLoop_GetTick is part of the Herbst Mud implementation.
 func TestTickLoop_GetTick(t *testing.T) {
 	tl := NewTickLoop(1000)
 	if tl.GetTick() != 0 {
@@ -35,6 +38,7 @@ func TestTickLoop_GetTick(t *testing.T) {
 	}
 }
 
+// TestTickLoop_GetInterval is part of the Herbst Mud implementation.
 func TestTickLoop_GetInterval(t *testing.T) {
 	tl := NewTickLoop(1500)
 	expected := 1500 * time.Millisecond
@@ -43,6 +47,7 @@ func TestTickLoop_GetInterval(t *testing.T) {
 	}
 }
 
+// TestTickLoop_TickChan is part of the Herbst Mud implementation.
 func TestTickLoop_TickChan(t *testing.T) {
 	tl := NewTickLoop(1000)
 	ch := tl.TickChan()
@@ -51,6 +56,7 @@ func TestTickLoop_TickChan(t *testing.T) {
 	}
 }
 
+// TestTickLoop_RegisterUnregisterCombat is part of the Herbst Mud implementation.
 func TestTickLoop_RegisterUnregisterCombat(t *testing.T) {
 	tl := NewTickLoop(1000)
 	combat := &Combat{
@@ -72,6 +78,7 @@ func TestTickLoop_RegisterUnregisterCombat(t *testing.T) {
 	}
 }
 
+// TestTickLoop_String is part of the Herbst Mud implementation.
 func TestTickLoop_String(t *testing.T) {
 	tl := NewTickLoop(1500)
 	s := tl.String()
@@ -84,6 +91,7 @@ func TestTickLoop_String(t *testing.T) {
 	}
 }
 
+// TestCombatManager_CreateCombat is part of the Herbst Mud implementation.
 func TestCombatManager_CreateCombat(t *testing.T) {
 	tl := NewTickLoop(1000)
 	m := NewCombatManager(tl)
@@ -103,6 +111,7 @@ func TestCombatManager_CreateCombat(t *testing.T) {
 	}
 }
 
+// TestCombatManager_GetCombat_NotFound is part of the Herbst Mud implementation.
 func TestCombatManager_GetCombat_NotFound(t *testing.T) {
 	tl := NewTickLoop(1000)
 	m := NewCombatManager(tl)
@@ -113,6 +122,7 @@ func TestCombatManager_GetCombat_NotFound(t *testing.T) {
 	}
 }
 
+// TestCombatManager_EndCombat is part of the Herbst Mud implementation.
 func TestCombatManager_EndCombat(t *testing.T) {
 	tl := NewTickLoop(1000)
 	m := NewCombatManager(tl)
@@ -129,6 +139,7 @@ func TestCombatManager_EndCombat(t *testing.T) {
 	}
 }
 
+// TestCombatManager_AddParticipant is part of the Herbst Mud implementation.
 func TestCombatManager_AddParticipant(t *testing.T) {
 	tl := NewTickLoop(1000)
 	m := NewCombatManager(tl)
@@ -154,6 +165,7 @@ func TestCombatManager_AddParticipant(t *testing.T) {
 	}
 }
 
+// TestCombatManager_RemoveParticipant is part of the Herbst Mud implementation.
 func TestCombatManager_RemoveParticipant(t *testing.T) {
 	tl := NewTickLoop(1000)
 	m := NewCombatManager(tl)
@@ -174,6 +186,7 @@ func TestCombatManager_RemoveParticipant(t *testing.T) {
 	}
 }
 
+// TestNewParticipant is part of the Herbst Mud implementation.
 func TestNewParticipant(t *testing.T) {
 	p := NewParticipant(1, "Warrior", 150)
 	if p.ID != 1 {
@@ -193,6 +206,7 @@ func TestNewParticipant(t *testing.T) {
 	}
 }
 
+// TestNewAction is part of the Herbst Mud implementation.
 func TestNewAction(t *testing.T) {
 	a := NewAction(1, 2, 3, ActionAttack, 5)
 	if a.ID != 1 {
@@ -212,6 +226,7 @@ func TestNewAction(t *testing.T) {
 	}
 }
 
+// TestNewEffect is part of the Herbst Mud implementation.
 func TestNewEffect(t *testing.T) {
 	e := NewEffect(1, "Poison", 3)
 	if e.ID != 1 {
@@ -225,6 +240,7 @@ func TestNewEffect(t *testing.T) {
 	}
 }
 
+// TestCombat_QueueAction is part of the Herbst Mud implementation.
 func TestCombat_QueueAction(t *testing.T) {
 	combat := &Combat{
 		ID:           1,
@@ -243,6 +259,7 @@ func TestCombat_QueueAction(t *testing.T) {
 	}
 }
 
+// TestCombat_ClearActions is part of the Herbst Mud implementation.
 func TestCombat_ClearActions(t *testing.T) {
 	combat := &Combat{
 		ID:           1,
@@ -261,6 +278,7 @@ func TestCombat_ClearActions(t *testing.T) {
 	}
 }
 
+// TestCombat_GetParticipants is part of the Herbst Mud implementation.
 func TestCombat_GetParticipants(t *testing.T) {
 	combat := &Combat{
 		ID:           1,
@@ -281,6 +299,7 @@ func TestCombat_GetParticipants(t *testing.T) {
 	}
 }
 
+// TestCombat_AddEffect is part of the Herbst Mud implementation.
 func TestCombat_AddEffect(t *testing.T) {
 	combat := &Combat{
 		ID:           1,
@@ -310,6 +329,7 @@ func TestCombat_AddEffect(t *testing.T) {
 	}
 }
 
+// TestCombat_RemoveEffect is part of the Herbst Mud implementation.
 func TestCombat_RemoveEffect(t *testing.T) {
 	combat := &Combat{
 		ID:           1,
@@ -340,9 +360,10 @@ func TestCombat_RemoveEffect(t *testing.T) {
 	}
 }
 
+// TestActionTypes is part of the Herbst Mud implementation.
 func TestActionTypes(t *testing.T) {
 	tests := []struct {
-		at    ActionType
+		at     ActionType
 		expect string
 	}{
 		{ActionAttack, "attack"},

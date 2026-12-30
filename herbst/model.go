@@ -47,8 +47,8 @@ type model struct {
 	loginPassword string
 
 	// Player state
-	currentRoom  int
-	respawnRoom  int // bind point room ID
+	currentRoom int
+	respawnRoom int // bind point room ID
 	roomName    string
 	roomDesc    string
 	exits       map[string]int
@@ -98,15 +98,15 @@ type model struct {
 
 	// Debug mode
 	debugMode bool
-	isTest   bool
-	debugLog *debuglog.Logger
+	isTest    bool
+	debugLog  *debuglog.Logger
 
 	// Message history
-	messageHistory  []string
-	messageTypes    []string
-	historyOffset   int
-	maxHistory      int
-	isScrolling     bool
+	messageHistory []string
+	messageTypes   []string
+	historyOffset  int
+	maxHistory     int
+	isScrolling    bool
 
 	// Command history (for up/down arrow navigation)
 	commandHistory []string
@@ -137,8 +137,8 @@ type model struct {
 	npcSkillCooldown int
 
 	// Skill selection state
-	skillSelectSlot   int                 // Which slot we're selecting for (1-5)
-	skillSelectCursor int                 // Cursor position in the list
+	skillSelectSlot   int // Which slot we're selecting for (1-5)
+	skillSelectCursor int // Cursor position in the list
 
 	// Equipped potion (R slot)
 	equippedPotion *EquippedPotion
@@ -147,15 +147,15 @@ type model struct {
 	conversation *ConversationState
 
 	// Chat state (cooldowns, ignores, channels)
-	yellCooldown    *time.Time // Cooldown for yell command
-	shoutCooldown   *time.Time // Cooldown for shout command
-	lastTeller      string     // Last player who sent a tell (for reply)
-	ignoredPlayers  []string   // List of ignored player names
-	activeChannels  []string    // List of subscribed channel names
+	yellCooldown   *time.Time // Cooldown for yell command
+	shoutCooldown  *time.Time // Cooldown for shout command
+	lastTeller     string     // Last player who sent a tell (for reply)
+	ignoredPlayers []string   // List of ignored player names
+	activeChannels []string   // List of subscribed channel names
 
 	// Character selection state
 	selectedWorldCharacters []CharacterInfo // Characters in selected world
-	isCreatingCharacter     bool           // Flag for character creation flow
+	isCreatingCharacter     bool            // Flag for character creation flow
 
 	// Character selection cursor (j/k navigation)
 	characterCursor int // Cursor for character selection list
@@ -166,30 +166,30 @@ type model struct {
 
 // CharacterInfo holds basic character info for selection screen
 type CharacterInfo struct {
-	ID       int
-	Name     string
-	Race     string
-	Class    string
-	Level    int
-	Gender   string
-	Hitpoints int
+	ID           int
+	Name         string
+	Race         string
+	Class        string
+	Level        int
+	Gender       string
+	Hitpoints    int
 	MaxHitpoints int
 }
 
 // EquippedPotion represents a potion equipped in the R slot
 type EquippedPotion struct {
-	ID            int    `json:"id"`
-	Name          string `json:"name"`
-	Description   string `json:"description"`
-	EffectType    string `json:"effectType"`
-	EffectValue   int    `json:"effectValue"`
-	EffectDuration int   `json:"effectDuration"`
+	ID             int    `json:"id"`
+	Name           string `json:"name"`
+	Description    string `json:"description"`
+	EffectType     string `json:"effectType"`
+	EffectValue    int    `json:"effectValue"`
+	EffectDuration int    `json:"effectDuration"`
 }
 
 // combatTickMsg is sent on each combat tick interval
 type combatTickMsg time.Time
 
-// regenTickMsg is sent on each regeneration tick interval  
+// regenTickMsg is sent on each regeneration tick interval
 type regenTickMsg time.Time
 
 // RoomItem represents an item in a room for display
@@ -264,6 +264,9 @@ func (m *model) debugLogf(format string, args ...any) {
 	m.debugLog.Log(m.currentCharacterID, m.currentRoom, "[char:%s] "+format, append([]any{m.currentCharacterName}, args...)...)
 }
 
+// RESTAPIBase is the base URL of the herbst server's HTTP API; init() reads
+// it from the API_BASE_URL environment variable, defaulting to
+// http://localhost:8080.
 var RESTAPIBase string
 
 func init() {
@@ -280,14 +283,14 @@ var StartingRoomID = 5
 
 // Screen states
 const (
-	ScreenWelcome        = "welcome"
-	ScreenLogin         = "login"
-	ScreenRegister      = "register"
-	ScreenPlaying       = "playing"
-	ScreenProfile       = "profile"
-	ScreenEditField     = "edit_field"
-	ScreenCombat        = "combat"
-	ScreenSkillSelect   = "skill_select"
-	ScreenWorldSelect   = "world_select"
+	ScreenWelcome         = "welcome"
+	ScreenLogin           = "login"
+	ScreenRegister        = "register"
+	ScreenPlaying         = "playing"
+	ScreenProfile         = "profile"
+	ScreenEditField       = "edit_field"
+	ScreenCombat          = "combat"
+	ScreenSkillSelect     = "skill_select"
+	ScreenWorldSelect     = "world_select"
 	ScreenCharacterSelect = "character_select"
 )

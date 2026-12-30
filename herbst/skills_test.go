@@ -10,9 +10,9 @@ import (
 // TestSkillCommands verifies the skill command handlers work
 func TestSkillCommands(t *testing.T) {
 	tests := []struct {
-		name     string
-		cmd      string
-		wantMsg  string
+		name    string
+		cmd     string
+		wantMsg string
 	}{
 		{
 			name:    "skills command initializes combat skill state",

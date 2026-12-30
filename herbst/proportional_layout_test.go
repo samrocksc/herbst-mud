@@ -11,11 +11,11 @@ import (
 // - Output viewport (top): ~70% height (remaining space)
 func TestProportionalHeights(t *testing.T) {
 	testCases := []struct {
-		name               string
-		height             int
-		expectedInput      int
-		expectedStatus     int
-		expectedViewport   int
+		name             string
+		height           int
+		expectedInput    int
+		expectedStatus   int
+		expectedViewport int
 	}{
 		{"Standard terminal (24 rows)", 24, 4, 2, 18},
 		{"Large terminal (40 rows)", 40, 8, 4, 28},

@@ -29,12 +29,12 @@ func (m *model) passiveHealNPCs() {
 
 	if resp.StatusCode == http.StatusOK {
 		var result struct {
-			Healed  int `json:"healed"`
+			Healed      int `json:"healed"`
 			FullyHealed int `json:"fullyHealed"`
 		}
 		if err := json.NewDecoder(resp.Body).Decode(&result); err == nil {
 			if m.debugMode && result.Healed > 0 {
-				m.AppendMessage(fmt.Sprintf("[DEBUG] %d NPCs recovered naturally (%d fully healed)", 
+				m.AppendMessage(fmt.Sprintf("[DEBUG] %d NPCs recovered naturally (%d fully healed)",
 					result.Healed, result.FullyHealed), "info")
 			}
 		}

@@ -10,11 +10,11 @@ import (
 // See: tickets/ui-20-fix-panels-not-full-height.md
 func TestPanelHeightsFillTerminal(t *testing.T) {
 	tests := []struct {
-		name          string
-		width         int
-		height        int
-		minLineCount  int // minimum lines expected in output
-		screenFunc    func(int, int, string) string
+		name         string
+		width        int
+		height       int
+		minLineCount int // minimum lines expected in output
+		screenFunc   func(int, int, string) string
 	}{
 		{"welcomeScreen 80x24", 80, 24, 15, func(w, h int, s string) string { return welcomeScreen(w, h, 0, s) }},
 		{"welcomeScreen 120x40", 120, 40, 25, func(w, h int, s string) string { return welcomeScreen(w, h, 0, s) }},
@@ -75,10 +75,10 @@ func TestExplicitHeightCalculations(t *testing.T) {
 
 			lines := strings.Split(result, "\n")
 			totalPanelHeight := len(lines)
-			
+
 			// Panels should be within reasonable range of terminal height
 			if totalPanelHeight < tt.wantMinLines {
-				t.Errorf("%s: panels should fill most of terminal. Got %d lines, want >= %d", 
+				t.Errorf("%s: panels should fill most of terminal. Got %d lines, want >= %d",
 					tt.fn, totalPanelHeight, tt.wantMinLines)
 			}
 		})

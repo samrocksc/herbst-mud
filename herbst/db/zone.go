@@ -28,6 +28,10 @@ type Zone struct {
 	ParentZoneID string `json:"parent_zone_id,omitempty"`
 	// Hex color for map UI, e.g. #8b4513
 	Color string `json:"color,omitempty"`
+	// Combat policy for this zone: free | no_combat | practice (ADR-0007)
+	CombatPolicy string `json:"combat_policy,omitempty"`
+	// Faction id required to enter this zone (nullable)
+	RequiredFaction *int `json:"required_faction,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ZoneQuery when eager-loading is set.
 	Edges        ZoneEdges `json:"edges"`
@@ -81,9 +85,9 @@ func (*Zone) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case zone.FieldMinLevel:
+		case zone.FieldMinLevel, zone.FieldRequiredFaction:
 			values[i] = new(sql.NullInt64)
-		case zone.FieldID, zone.FieldWorldID, zone.FieldName, zone.FieldDescription, zone.FieldParentZoneID, zone.FieldColor:
+		case zone.FieldID, zone.FieldWorldID, zone.FieldName, zone.FieldDescription, zone.FieldParentZoneID, zone.FieldColor, zone.FieldCombatPolicy:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -141,6 +145,19 @@ func (_m *Zone) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field color", values[i])
 			} else if value.Valid {
 				_m.Color = value.String
+			}
+		case zone.FieldCombatPolicy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field combat_policy", values[i])
+			} else if value.Valid {
+				_m.CombatPolicy = value.String
+			}
+		case zone.FieldRequiredFaction:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field required_faction", values[i])
+			} else if value.Valid {
+				_m.RequiredFaction = new(int)
+				*_m.RequiredFaction = int(value.Int64)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -210,6 +227,14 @@ func (_m *Zone) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("color=")
 	builder.WriteString(_m.Color)
+	builder.WriteString(", ")
+	builder.WriteString("combat_policy=")
+	builder.WriteString(_m.CombatPolicy)
+	builder.WriteString(", ")
+	if v := _m.RequiredFaction; v != nil {
+		builder.WriteString("required_faction=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

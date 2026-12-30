@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// TestHandleDebugCommand is part of the Herbst Mud implementation.
 func TestHandleDebugCommand(t *testing.T) {
 	tests := []struct {
 		name          string

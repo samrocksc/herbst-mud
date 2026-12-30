@@ -17,15 +17,15 @@ func NewSkillBridge() *SkillBridge {
 
 // SkillDef matches server/content.SkillDef for API responses
 type ContentSkill struct {
-	ID          string        `json:"id"`
-	Name        string        `json:"name"`
-	Description string        `json:"description"`
-	Type        string        `json:"type"`
-	Effects     []EffectDef   `json:"effects"`
-	Cooldown    int           `json:"cooldown"`
-	ManaCost    int           `json:"mana_cost"`
-	StaminaCost int           `json:"stamina_cost"`
-	Visual      VisualDef     `json:"visual"`
+	ID          string      `json:"id"`
+	Name        string      `json:"name"`
+	Description string      `json:"description"`
+	Type        string      `json:"type"`
+	Effects     []EffectDef `json:"effects"`
+	Cooldown    int         `json:"cooldown"`
+	ManaCost    int         `json:"mana_cost"`
+	StaminaCost int         `json:"stamina_cost"`
+	Visual      VisualDef   `json:"visual"`
 }
 
 // EffectDef represents a skill effect from content

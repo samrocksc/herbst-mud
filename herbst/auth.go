@@ -275,13 +275,13 @@ type RaceInfo struct {
 
 // GenderInfo represents a gender/pronoun option from the server response
 type GenderInfo struct {
-	ID                 int    `json:"id"`
-	Name               string `json:"name"`
-	DisplayName        string `json:"display_name"`
-	SubjectPronoun     string `json:"subject_pronoun"`
-	ObjectPronoun      string `json:"object_pronoun"`
-	PossessivePronoun  string `json:"possessive_pronoun"`
-	WorldID            string `json:"world_id"`
+	ID                int    `json:"id"`
+	Name              string `json:"name"`
+	DisplayName       string `json:"display_name"`
+	SubjectPronoun    string `json:"subject_pronoun"`
+	ObjectPronoun     string `json:"object_pronoun"`
+	PossessivePronoun string `json:"possessive_pronoun"`
+	WorldID           string `json:"world_id"`
 }
 
 // FactionInfo represents a faction from the server response
@@ -293,12 +293,12 @@ type FactionInfo struct {
 
 // FactionCategoryInfo represents a faction category with initial_config=true
 type FactionCategoryInfo struct {
-	ID              int            `json:"id"`
-	Name            string         `json:"name"`
-	DisplayName     string         `json:"display_name"`
-	MaxMemberships  int            `json:"max_memberships"`
-	InitialConfig   bool          `json:"initial_config"`
-	Factions        []FactionInfo `json:"factions"`
+	ID             int           `json:"id"`
+	Name           string        `json:"name"`
+	DisplayName    string        `json:"display_name"`
+	MaxMemberships int           `json:"max_memberships"`
+	InitialConfig  bool          `json:"initial_config"`
+	Factions       []FactionInfo `json:"factions"`
 }
 
 // worlds holds the list of available worlds

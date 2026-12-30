@@ -69,7 +69,6 @@ func (m *model) handleMovement(cmd string) bool {
 			m.knownExits[dir] = true
 		}
 
-
 		m.debugLogf("entered room %d \"%s\" — %d items, %d chars", m.currentRoom, m.roomName, len(m.roomItems), len(m.roomCharacters))
 
 		m.effectsService.FireEvent("on_enter_room", m.currentCharacterID, "", map[string]interface{}{

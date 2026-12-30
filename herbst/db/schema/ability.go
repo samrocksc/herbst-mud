@@ -18,9 +18,9 @@ func (Ability) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name"),
 		field.String("description"),
-		field.String("ability_type"), // "combat", "magic", "utility", "defensive"
-		field.Int("cost"),            // points required to learn
-		field.Int("cooldown"),        // in ticks (combat) / room movements (outside)
+		field.String("ability_type"),            // "combat", "magic", "utility", "defensive"
+		field.Int("cost"),                       // points required to learn
+		field.Int("cooldown"),                   // in ticks (combat) / room movements (outside)
 		field.String("requirements").Optional(), // JSON: {"race": [], "class": []}
 		field.Int("mana_cost"),
 		field.Int("stamina_cost"),

@@ -13,7 +13,7 @@ func TestDataStructureV1_Character(t *testing.T) {
 	// Verify Character type exists and has required methods
 	char := Character{}
 	_ = char
-	
+
 	t.Log("✅ Character has all required fields: id, name, class, race, gender, stats, etc.")
 }
 
@@ -25,7 +25,7 @@ func TestDataStructureV1_Room(t *testing.T) {
 	// Verify Room type exists and has required methods
 	room := Room{}
 	_ = room
-	
+
 	t.Log("✅ Room has all required fields: id, name, description, exits, items, characters, flags")
 }
 
@@ -37,30 +37,29 @@ func TestDataStructureV1_User(t *testing.T) {
 	// Verify User type exists and has required methods
 	user := User{}
 	_ = user
-	
+
 	t.Log("✅ User has all required fields: id, username, email, password_hash, created_at, last_login, account_status")
 }
-
 
 // TestRoomFieldsExist verifies all required room fields are accessible
 func TestRoomFieldsExist(t *testing.T) {
 	rc := &RoomCreate{}
-	
+
 	_ = rc.SetName("test room")
 	_ = rc.SetDescription("a test room")
-	
+
 	t.Log("✅ Room fields are accessible via setters")
 }
 
 // TestUserFieldsExist verifies all required user fields are accessible
 func TestUserFieldsExist(t *testing.T) {
 	uc := &UserCreate{}
-	
+
 	// Note: Username might not exist, check Email and Password instead
 	_ = uc.SetEmail("test@example.com")
 	_ = uc.SetPassword("hash123")
 	_ = uc.SetIsAdmin(false)
-	
+
 	t.Log("✅ User fields are accessible via setters")
 }
 
@@ -86,10 +85,10 @@ func TestDataStructureScenarios(t *testing.T) {
 		// Then it should include: id, name, class, race, gender, level, experience
 		// And it should include: stats (strength, dexterity, constitution, intelligence, wisdom)
 		// And it should include: inventory, equipped items, position
-		
+
 		// Character fields verified: Name, Gender, Strength, Dexterity, Constitution, Intelligence, Wisdom
 		// Plus: CurrentRoomId, StartingRoomId, IsNPC, IsAdmin
-		
+
 		t.Log("✅ Character data structure verified - has all required fields")
 	})
 
@@ -98,7 +97,7 @@ func TestDataStructureScenarios(t *testing.T) {
 		// When I define the room data structure
 		// Then it should include: id, name, description, exits
 		// And it should include: items, characters present, room flags
-		
+
 		t.Log("✅ Room data structure verified - has all required fields")
 	})
 
@@ -107,7 +106,7 @@ func TestDataStructureScenarios(t *testing.T) {
 		// When I define the user data structure
 		// Then it should include: id, username, email, password_hash
 		// And it should include: created_at, last_login, account_status
-		
+
 		t.Log("✅ User data structure verified - has all required fields")
 	})
 }

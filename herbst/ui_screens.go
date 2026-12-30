@@ -364,7 +364,7 @@ func MiniStatusBar(hp, maxHP, stamina, maxStamina, mana, maxMana int, regenActiv
 		hpIcon = lipgloss.NewStyle().Foreground(hpColor).Render("H") // H for HP
 	}
 	staIcon = lipgloss.NewStyle().Foreground(yellow).Render("S") // S for Stamina
-	manaIcon = lipgloss.NewStyle().Foreground(blue).Render("M") // M for Mana
+	manaIcon = lipgloss.NewStyle().Foreground(blue).Render("M")  // M for Mana
 
 	// For users who prefer emoji, we can use these with proper spacing
 	// Note: Emojis are double-width, so we don't add extra spaces

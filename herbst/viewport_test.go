@@ -109,10 +109,10 @@ func TestViewportFullScreenDimensions(t *testing.T) {
 		statusHeight   int
 		inputHeight    int
 	}{
-		{80, 24, 2, 3},    // Standard small terminal
-		{120, 40, 2, 3},   // Larger terminal
-		{200, 60, 3, 4},   // Wide terminal
-		{132, 43, 2, 3},   // Old-school 132x43
+		{80, 24, 2, 3},  // Standard small terminal
+		{120, 40, 2, 3}, // Larger terminal
+		{200, 60, 3, 4}, // Wide terminal
+		{132, 43, 2, 3}, // Old-school 132x43
 	}
 
 	for _, tc := range testCases {

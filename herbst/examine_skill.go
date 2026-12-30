@@ -7,7 +7,7 @@ import (
 // ExamineSkillLevel represents the examine skill system
 type ExamineSkillLevel struct {
 	Level int `json:"level"` // 0-100
-	XP    int `json:"xp"`     // Experience points
+	XP    int `json:"xp"`    // Experience points
 }
 
 // ExamineSkillBonus calculates the bonus based on stats
@@ -30,10 +30,10 @@ func (e *ExamineSkillLevel) CanRevealHiddenDetail(minLevel int) bool {
 
 // ExamineXP rewards
 const (
-	ExamineXPFirstTime   = 1
-	ExamineXPDiscover    = 2
-	ExamineXPReveal      = 5
-	ExamineXPDecrypt     = 10
+	ExamineXPFirstTime = 1
+	ExamineXPDiscover  = 2
+	ExamineXPReveal    = 5
+	ExamineXPDecrypt   = 10
 )
 
 // GetExamineBonusPercent returns bonus percentage based on skill level
@@ -57,7 +57,7 @@ type HiddenDetail struct {
 	Text            string `json:"text"`
 	MinExamineLevel int    `json:"min_examine_level"`
 	Mode            string `json:"mode"` // "automatic" or "check"
-	DC              int    `json:"dc"`    // Difficulty class for "check" mode
+	DC              int    `json:"dc"`   // Difficulty class for "check" mode
 	Stat            string `json:"stat"` // "INT" or "WIS" for check mode
 	Revealed        bool   `json:"revealed"`
 	Source          string `json:"source"`

@@ -14,6 +14,9 @@ import "github.com/charmbracelet/lipgloss"
 // COLOR PALETTE - Fantasy theme
 // ============================================================
 
+// Fantasy-theme color palette: primary accents, status shades, neutral text
+// tones, panel borders, and exit-discovery tints, all lipgloss ANSI-256
+// colors.
 var (
 	// Fantasy primary colors
 	PrimaryPurple = lipgloss.Color("129") // #AF00FF - Deep purple
@@ -21,10 +24,10 @@ var (
 	AccentBlue    = lipgloss.Color("75")  // #5F87FF - Bright blue
 
 	// Status colors (keep same semantics, adjust shades)
-	StatusRed     = lipgloss.Color("196") // Red - danger/low HP
-	StatusGreen   = lipgloss.Color("46")  // Green - healthy/good
-	StatusYellow  = lipgloss.Color("226") // Yellow - warning
-	StatusBlue    = lipgloss.Color("75")  // Blue - mana/magic
+	StatusRed    = lipgloss.Color("196") // Red - danger/low HP
+	StatusGreen  = lipgloss.Color("46")  // Green - healthy/good
+	StatusYellow = lipgloss.Color("226") // Yellow - warning
+	StatusBlue   = lipgloss.Color("75")  // Blue - mana/magic
 
 	// Neutral colors
 	TextWhite    = lipgloss.Color("15")  // Primary text
@@ -95,6 +98,9 @@ var (
 // HEADER BAR STYLES
 // ============================================================
 
+// HeaderBarStyle, HeaderBarRoomStyle, and HeaderBarInfoStyle are the header
+// bar styles: the centered gold-on-purple title bar, the bold room label,
+// and the blue info text.
 var (
 	HeaderBarStyle = lipgloss.NewStyle().
 			Background(HeaderBg).
@@ -104,11 +110,11 @@ var (
 			Align(lipgloss.Center)
 
 	HeaderBarRoomStyle = lipgloss.NewStyle().
-			Foreground(HeaderFg).
-			Bold(true)
+				Foreground(HeaderFg).
+				Bold(true)
 
 	HeaderBarInfoStyle = lipgloss.NewStyle().
-			Foreground(AccentBlue)
+				Foreground(AccentBlue)
 )
 
 // ============================================================
@@ -137,9 +143,9 @@ var (
 
 	// Left border highlight - for highlighted items
 	HighlightBoxStyle = lipgloss.NewStyle().
-			Border(lipgloss.NormalBorder(), false, false, false, true).
-			BorderForeground(PrimaryPurple).
-			Padding(0, 0, 0, 1)
+				Border(lipgloss.NormalBorder(), false, false, false, true).
+				BorderForeground(PrimaryPurple).
+				Padding(0, 0, 0, 1)
 
 	// Error/warning box
 	ErrorBoxStyle = lipgloss.NewStyle().
@@ -211,8 +217,8 @@ var (
 
 	// Disabled menu item - dark gray
 	MenuDisabledStyle = lipgloss.NewStyle().
-			Foreground(TextDarkGray).
-			Padding(0, 0, 0, 2)
+				Foreground(TextDarkGray).
+				Padding(0, 0, 0, 2)
 )
 
 // ============================================================

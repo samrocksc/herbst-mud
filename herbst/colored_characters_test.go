@@ -29,13 +29,13 @@ func TestColorCodedCharacters(t *testing.T) {
 		{
 			name: "Player should show green",
 			char: RoomCharacter{
-				ID:      2,
-				Name:    "Sam123",
-				IsNPC:   false,
-				Level:   5,
-				Class:   "Tinkerer",
-				Race:    "Human",
-				UserID:  1,
+				ID:     2,
+				Name:   "Sam123",
+				IsNPC:  false,
+				Level:  5,
+				Class:  "Tinkerer",
+				Race:   "Human",
+				UserID: 1,
 			},
 			isNPC:    false,
 			expected: "Sam123 (Player)",
@@ -65,13 +65,13 @@ func TestColorCodedCharacters(t *testing.T) {
 // TestRoomCharacterStruct verifies the roomCharacter struct has all required fields
 func TestRoomCharacterStruct(t *testing.T) {
 	char := RoomCharacter{
-		ID:       1,
-		Name:     "Test",
-		IsNPC:    true,
-		Level:    5,
-		Class:    "Warrior",
-		Race:     "Orc",
-		UserID:   0,
+		ID:     1,
+		Name:   "Test",
+		IsNPC:  true,
+		Level:  5,
+		Class:  "Warrior",
+		Race:   "Orc",
+		UserID: 0,
 	}
 
 	if char.ID != 1 {

@@ -87,10 +87,10 @@ func (m *model) showDialogNode(dialogNodeID string) {
 	}
 
 	var node struct {
-		ID             string `json:"id"`
-		NPCTemplateID  string `json:"npc_template_id"`
-		NPCText        string `json:"npc_text"`
-		Responses      []struct {
+		ID            string `json:"id"`
+		NPCTemplateID string `json:"npc_template_id"`
+		NPCText       string `json:"npc_text"`
+		Responses     []struct {
 			Text      string `json:"text"`
 			NextNode  string `json:"next_node"`
 			Condition string `json:"condition"`

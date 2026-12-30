@@ -16,17 +16,17 @@ type TokenFetcher func() (string, error)
 // /api/debug-log endpoint. Each entry is tagged with character_id and
 // room_id so the admin /logs page can filter by character.
 type Logger struct {
-	baseURL      string
-	fetchToken   TokenFetcher
-	client       *http.Client
-	mu           sync.Mutex
-	buffer       []entry
-	done         chan struct{}
+	baseURL    string
+	fetchToken TokenFetcher
+	client     *http.Client
+	mu         sync.Mutex
+	buffer     []entry
+	done       chan struct{}
 }
 
 type entry struct {
 	CharacterID int    `json:"character_id"`
-	RoomID     int    `json:"room_id,omitempty"`
+	RoomID      int    `json:"room_id,omitempty"`
 	Message     string `json:"message"`
 }
 
@@ -55,8 +55,8 @@ func (l *Logger) Log(characterID, roomID int, format string, args ...any) {
 	if len(l.buffer) < 500 {
 		l.buffer = append(l.buffer, entry{
 			CharacterID: characterID,
-			RoomID:       roomID,
-			Message:      msg,
+			RoomID:      roomID,
+			Message:     msg,
 		})
 	}
 	l.mu.Unlock()

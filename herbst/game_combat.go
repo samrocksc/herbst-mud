@@ -208,15 +208,14 @@ func (m *model) handleTargetDefeat() {
 		FireDefeatEvent(m.currentCharacterID, m.combatTarget.ID, m.combatTarget.Level, m.combatTarget.XpValue)
 	}
 
-
 	m.effectsService.FireEvent("on_kill", m.currentCharacterID, "", map[string]interface{}{
 		"target_id": m.combatTarget.ID,
 	})
 	m.generateCorpse(m.combatTarget)
 
-		if m.combatTarget.IsNPC && m.combatTarget.NpcTemplateID != "" {
-			m.questService.CheckProgress(m.currentCharacterID, "kill", m.combatTarget.NpcTemplateID)
-		}
+	if m.combatTarget.IsNPC && m.combatTarget.NpcTemplateID != "" {
+		m.questService.CheckProgress(m.currentCharacterID, "kill", m.combatTarget.NpcTemplateID)
+	}
 
 	if m.combatTarget.IsNPC {
 		healCharacter(m.combatTarget.ID, m.combatTarget.MaxHP)
@@ -524,7 +523,7 @@ func (m *model) decrementCooldowns() {
 			}
 		}
 	}
-	
+
 	// Decrement NPC skill cooldown
 	if m.npcSkillCooldown > 0 {
 		m.npcSkillCooldown--
@@ -642,7 +641,7 @@ func (m *model) respawnPlayer() {
 
 	// Heal player on server
 	healCharacter(m.currentCharacterID, m.characterMaxHP)
-	
+
 	m.AppendMessage(fmt.Sprintf("☠ You respawn at %s!", m.roomName), "success")
 }
 
@@ -684,9 +683,9 @@ func getCharacterCombatStatus(characterID int) (int, int, bool) {
 	defer resp.Body.Close()
 
 	var status struct {
-		HP     int `json:"hp"`
-		MaxHP  int `json:"maxHp"`
-		IsNPC  bool `json:"isNPC"`
+		HP    int  `json:"hp"`
+		MaxHP int  `json:"maxHp"`
+		IsNPC bool `json:"isNPC"`
 	}
 
 	if err := json.NewDecoder(resp.Body).Decode(&status); err != nil {

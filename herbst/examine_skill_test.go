@@ -49,10 +49,10 @@ func TestExamineSkillLevel_ExamineCheck(t *testing.T) {
 // TestExamineSkillLevel_CanRevealHiddenDetail tests threshold checks
 func TestExamineSkillLevel_CanRevealHiddenDetail(t *testing.T) {
 	tests := []struct {
-		name          string
-		level         int
-		minLevel      int
-		wantRevealed  bool
+		name         string
+		level        int
+		minLevel     int
+		wantRevealed bool
 	}{
 		{"skill meets threshold", 50, 50, true},
 		{"skill above threshold", 75, 50, true},
@@ -76,9 +76,9 @@ func TestExamineSkillLevel_CanRevealHiddenDetail(t *testing.T) {
 // TestExamineSkillLevel_GetExamineBonusPercent tests bonus percentages
 func TestExamineSkillLevel_GetExamineBonusPercent(t *testing.T) {
 	tests := []struct {
-		name          string
-		level         int
-		wantBonus     int
+		name      string
+		level     int
+		wantBonus int
 	}{
 		{"level 0", 0, 0},
 		{"level 10", 10, 0},
@@ -107,44 +107,44 @@ func TestExamineSkillLevel_GetExamineBonusPercent(t *testing.T) {
 // TestExamineSkillLevel_AddXP tests XP gain and leveling
 func TestExamineSkillLevel_AddXP(t *testing.T) {
 	tests := []struct {
-		name          string
-		initialLevel  int
-		initialXP     int
-		xpToAdd       int
-		wantLevel     int
-		wantXP        int
+		name         string
+		initialLevel int
+		initialXP    int
+		xpToAdd      int
+		wantLevel    int
+		wantXP       int
 	}{
 		{
-			name:          "level up from 1 to 2",
-			initialLevel:  1,
-			initialXP:     0,
-			xpToAdd:       10,
-			wantLevel:     2,
-			wantXP:        0,
+			name:         "level up from 1 to 2",
+			initialLevel: 1,
+			initialXP:    0,
+			xpToAdd:      10,
+			wantLevel:    2,
+			wantXP:       0,
 		},
 		{
-			name:          "level up from 10 to 15",
-			initialLevel:  10,
-			initialXP:     0,
-			xpToAdd:       50,
-			wantLevel:     15,
-			wantXP:        0,
+			name:         "level up from 10 to 15",
+			initialLevel: 10,
+			initialXP:    0,
+			xpToAdd:      50,
+			wantLevel:    15,
+			wantXP:       0,
 		},
 		{
-			name:          "partial XP",
-			initialLevel:  5,
-			initialXP:     0,
-			xpToAdd:       5,
-			wantLevel:     5,
-			wantXP:        5,
+			name:         "partial XP",
+			initialLevel: 5,
+			initialXP:    0,
+			xpToAdd:      5,
+			wantLevel:    5,
+			wantXP:       5,
 		},
 		{
-			name:          "capped at 100",
-			initialLevel:  98,
-			initialXP:     0,
-			xpToAdd:       50,
-			wantLevel:     100,
-			wantXP:        0, // Excess XP lost when capping at max level
+			name:         "capped at 100",
+			initialLevel: 98,
+			initialXP:    0,
+			xpToAdd:      50,
+			wantLevel:    100,
+			wantXP:       0, // Excess XP lost when capping at max level
 		},
 	}
 
@@ -171,9 +171,9 @@ func TestRevealHiddenDetails(t *testing.T) {
 	intStat, wisStat := 10, 10
 
 	tests := []struct {
-		name          string
-		details       []HiddenDetail
-		wantRevealed  []bool
+		name         string
+		details      []HiddenDetail
+		wantRevealed []bool
 	}{
 		{
 			name: "automatic mode - skill meets threshold",
@@ -220,9 +220,9 @@ func TestRevealHiddenDetails(t *testing.T) {
 // TestExamineSkillBonus tests INT/WIS bonuses
 func TestExamineSkillBonus(t *testing.T) {
 	tests := []struct {
-		name     string
-		intStat  int
-		wisStat  int
+		name      string
+		intStat   int
+		wisStat   int
 		wantBonus int
 	}{
 		{"both stats 0", 0, 0, 0},
