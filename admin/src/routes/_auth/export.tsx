@@ -41,6 +41,8 @@ function ExportPage() {
   const [importData, setImportData] = useState<ExportData | null>(null);
   const [availableWorlds, setAvailableWorlds] = useState<WorldInfo[]>([]);
   const [selectedWorldId, setSelectedWorldId] = useState<string>("default");
+  const [importNewWorldName, setImportNewWorldName] = useState("");
+  const [importNewWorldTitle, setImportNewWorldTitle] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch available worlds on mount
@@ -135,6 +137,8 @@ function ExportPage() {
       }
 
       setImportData(data);
+      setImportNewWorldName(data.world?.name ?? "");
+      setImportNewWorldTitle(data.world?.title ?? "");
       setShowImportConfirm(true);
       setMessage(`File validated: ${validation.rooms} rooms, ${validation.npcs} NPCs, ${validation.skills} skills`);
       setMessageType("success");
@@ -148,6 +152,13 @@ function ExportPage() {
 
   const handleImport = async () => {
     if (!importData) return;
+    const importName = importNewWorldName.trim();
+    if (!importName) {
+      setMessage("Import name is required");
+      setMessageType("error");
+      return;
+    }
+    const importTitle = importNewWorldTitle.trim();
 
     setLoading(true);
     setMessage("");
@@ -156,7 +167,11 @@ function ExportPage() {
       const response = await fetch(`${window.location.origin}/admin/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(importData)
+        body: JSON.stringify({
+          snapshot: importData,
+          new_world_name: importName,
+          ...(importTitle ? { new_world_title: importTitle } : {}),
+        }),
       });
 
       if (!response.ok) {
@@ -164,10 +179,17 @@ function ExportPage() {
       }
 
       const result = await response.json();
-      setMessage(`Import successful! imported ${result.imported.rooms} rooms, ${result.imported.npcs} NPCs`);
+      const res = (result?.result ?? {}) as { world_id?: number; rooms?: number; npcs?: number };
+      setMessage(
+        `Imported as "${importName}" (world id ${res.world_id ?? "?"}): ` +
+        `${res.rooms ?? "?"} rooms, ${res.npcs ?? "?"} NPCs`,
+      );
       setMessageType("success");
       setShowImportConfirm(false);
       setImportData(null);
+      setImportNewWorldName("");
+      setImportNewWorldTitle("");
+      if (fileInputRef.current) fileInputRef.current.value = "";
     } catch (err) {
       setMessage("Import failed: " + (err instanceof Error ? err.message : "Unknown error"));
       setMessageType("error");
@@ -316,7 +338,7 @@ function ExportPage() {
             </h2>
 
             <p className="text-text-muted mb-4">
-              Import a previously exported game world. Existing data will be updated,
+              Import a previously exported game world. Creates a new copy (fresh world id); existing data is untouched.
               new data will be created. Player data is never imported.
             </p>
 
@@ -351,6 +373,24 @@ function ExportPage() {
                   <p className="text-sm text-text-muted mt-1">
                     This will modify your game world data. Make sure you have a backup!
                   </p>
+                </div>
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium">Name (required)</label>
+                  <input
+                    type="text"
+                    value={importNewWorldName}
+                    onChange={(e) => setImportNewWorldName(e.target.value)}
+                    className="w-full p-2 bg-surface border border-border rounded text-base"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium">Title (optional)</label>
+                  <input
+                    type="text"
+                    value={importNewWorldTitle}
+                    onChange={(e) => setImportNewWorldTitle(e.target.value)}
+                    className="w-full p-2 bg-surface border border-border rounded text-base"
+                  />
                 </div>
                 <div className="flex gap-3">
                   <Button
