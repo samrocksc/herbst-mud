@@ -1,2 +1,2 @@
-- [daddaca](http://github.com/samrocksc/herbst-mud/commit/daddacaf4e835cb5d81ab75ae1659c8e37e66ef5) - fix(ci): green Tests workflow — postgres service + schema step, hermetic fixtures, stale TUI test repairs (Fixes #452) (#454)
+- [f6c32c9](http://github.com/samrocksc/herbst-mud/commit/f6c32c948ea27430fa0d6963def4511d6a72317c) - ci(changelog): serialize bot runs and retry push on concurrent merges (#457)
 
