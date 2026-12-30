@@ -47,7 +47,7 @@ func NewContainer(client *db.Client, repos *repository.Container, logger *slog.L
 		Character:          charSvc,
 		XP:                 xpSvc,
 		AbilityEligibility: abilityEligSvc,
-		Quest:              NewQuestService(repos.Quest, repos.QuestProgress),
+		Quest:              NewQuestService(repos.Quest, repos.QuestProgress, NewQuestTargetResolver(repos.NPCTemplate, repos.EquipmentTemplate, repos.Room)),
 		QuestProgress:      NewQuestProgressService(repos.QuestProgress, repos.Quest, repos.Character),
 		Room:               NewRoomService(repos.Room, repos.Character, repos.Equipment, repos.NPCTemplate, repos.Tx, repos.Zone),
 		Combat:             NewCombatService(repos.Character, repos.Room, repos.Zone, repos.DamageLog, repos.NPCTemplate, repos.Equipment, resistanceSvc, deathSvc, logger),

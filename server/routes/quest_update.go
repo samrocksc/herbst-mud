@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -48,6 +49,11 @@ func updateQuest(svc *service.Container) gin.HandlerFunc {
 		}
 		updated, err := svc.Quest.UpdateQuest(c.Request.Context(), id, updateInput)
 		if err != nil {
+			var refErr *service.QuestObjectiveRefError
+			if errors.As(err, &refErr) {
+				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error(), "objective_index": refErr.Index})
+				return
+			}
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}

@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -74,6 +75,12 @@ func createQuest(svc *service.Container) gin.HandlerFunc {
 			IsActive:             isActive,
 		})
 		if err != nil {
+			var refErr *service.QuestObjectiveRefError
+			if errors.As(err, &refErr) {
+				slog.Warn("bad request", slog.String("service", "quests"), slog.String("reason", err.Error()), slog.String("client_ip", c.ClientIP()))
+				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error(), "objective_index": refErr.Index})
+				return
+			}
 			dblog.Error("failed to create quest", err, slog.String("service", "quests"))
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
