@@ -3,6 +3,7 @@ package worldexport
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -30,10 +31,16 @@ import (
 	"herbst-server/db/world"
 )
 
+// ErrWorldNotFound signals the requested world id does not exist (routes map it to 404).
+var ErrWorldNotFound = errors.New("db: world not found")
+
 // ExportWorld exports a single world as a JSON snapshot.
 func ExportWorld(ctx context.Context, client *db.Client, worldID string) (*WorldSnapshot, error) {
 	w, err := client.World.Query().Where(world.IDEQ(atoi(worldID))).Only(ctx)
 	if err != nil {
+		if db.IsNotFound(err) {
+			return nil, fmt.Errorf("fetch world %s: %w", worldID, ErrWorldNotFound)
+		}
 		return nil, fmt.Errorf("fetch world: %w", err)
 	}
 

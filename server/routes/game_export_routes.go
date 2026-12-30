@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -43,6 +44,10 @@ func exportWorld(client *db.Client) gin.HandlerFunc {
 		snap, err := worldexport.ExportWorld(c.Request.Context(), client, worldID)
 		if err != nil {
 			dblog.Error("failed to export world", err, slog.String("world_id", worldID))
+			if errors.Is(err, worldexport.ErrWorldNotFound) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "world not found: " + worldID})
+				return
+			}
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
