@@ -10,6 +10,10 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: changelog-main
+  cancel-in-progress: false
+
 jobs:
   changelog:
     runs-on: ubuntu-latest
@@ -39,6 +43,16 @@ jobs:
             exit 0
           fi
           git commit -m "chore: auto-update CHANGELOG.md"
-          git push origin HEAD:main
+          # Serialize with concurrent pushes: rebase onto the latest main and
+          # retry so back-to-back merges cannot fail the push as non-fast-forward.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "changelog push failed after retries" >&2
+          exit 1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
