@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useTheme } from "../lib/theme";
-import { type Character, type Ability, getCharacterAbilities, listClasslessAbilities, equipAbility, unequipAbility, deleteCharacter } from "../lib/api";
+import { type Character, type Ability, type EquipmentItem, getCharacterAbilities, listClasslessAbilities, equipAbility, unequipAbility, deleteCharacter, getCharacterEquipment } from "../lib/api";
 import { type CharacterSkill, type CharacterPanelTab, type InventoryItem, type RoomCharacter } from "../lib/types";
 import { useMUDConnection } from "../context/MUDConnectionProvider";
 import { Button } from "../ui";
-import { useCombatEngine } from "../hooks/useCombatEngine";
+import { useCombatEngine, type AbilityData } from "../hooks/useCombatEngine";
 import CombatScreen from "./CombatScreen";
 import Scrollback from "./Scrollback";
 import RoomScreen from "./RoomScreen";
@@ -25,7 +25,6 @@ export type GameScreenProps = {
 const HOTKEY_BINDINGS: Record<string, string> = {
   l: "look",
   e: "examine",
-  r: "use potion",
 };
 
 const INITIAL_SKILLS: readonly CharacterSkill[] = [
@@ -37,6 +36,19 @@ const INITIAL_SKILLS: readonly CharacterSkill[] = [
 
 const INITIAL_INVENTORY: readonly InventoryItem[] = [];
 
+// Map live equipment rows to the CharacterPanel's InventoryItem shape
+// (TASK-004: owned items — equipped ones marked — replace the empty
+// placeholder so purchased items appear in the panel).
+function toInventoryItems(items: readonly EquipmentItem[]): readonly InventoryItem[] {
+  return items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    type: item.slot,
+    description: item.description,
+    equipped: item.isEquipped,
+  }));
+}
+
 export default function GameScreen({
   worldId,
   worldName,
@@ -44,7 +56,7 @@ export default function GameScreen({
   onDisconnect,
   token,
 }: Readonly<GameScreenProps>) {
-  const { state, lines, roomScreen, conversation, clearConversation, shopData, clearShopData, vitals, debugLog, connect, send, pushLocal } =
+  const { state, lines, roomScreen, conversation, clearConversation, shopData, clearShopData, vitals, playerState, debugLog, connect, send, pushLocal } =
     useMUDConnection();
   const { theme, toggle } = useTheme();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -64,29 +76,25 @@ export default function GameScreen({
   const [equipmentOpen, setEquipmentOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [conversationOpen, setConversationOpen] = useState(false);
+  const [playerGold, setPlayerGold] = useState<number>(character.gold_credits ?? 0);
+  const [inventory, setInventory] = useState<readonly InventoryItem[]>(INITIAL_INVENTORY);
+  // TASK-008: engine-consumable ability data (equipped slots), header XP,
+  // and a mid-combat vitals override so the header tracks combat.
+  const [equippedAbilities, setEquippedAbilities] = useState<readonly AbilityData[]>([]);
+  const [playerXP, setPlayerXP] = useState<number | null>(character.xp ?? null);
+  const prevXPRef = useRef<number | null>(null);
+  const [combatVitals, setCombatVitals] = useState<{
+    readonly hp: number;
+    readonly maxHP: number;
+    readonly stamina: number;
+    readonly maxStamina: number;
+    readonly mana: number;
+    readonly maxMana: number;
+  } | null>(null);
 
-  // Convert API Ability type to useCombatEngine's AbilityData type
-  // This ensures damage messages include the ability name
-  const abilities = availableAbilities.map((a) => ({
-    id: a.id,
-    name: a.name,
-    description: a.description,
-    casterMessage: a.caster_message,
-    recipientMessage: a.recipient_message,
-    manaCost: a.mana_cost,
-    staminaCost: a.stamina_cost,
-    cooldown: a.cooldown,
-  }));
-
-  // Extract all effects from all abilities for use in combat messages
-  const effects = availableAbilities.flatMap((a) =>
-    (a.effects ?? []).map((e) => ({
-      effectType: e.effectType,
-      effectMessage: e.effectMessage,
-      target: e.target,
-      value: e.value,
-    }))
-  );
+  // TASK-008: the engine resolves queued abilities from the character's
+  // equipped slot abilities (with their own effects), not the classless list.
+  const abilities = equippedAbilities;
 
   const {
     inCombat,
@@ -97,6 +105,9 @@ export default function GameScreen({
     playerHP: combatPlayerHP,
     playerMana: combatPlayerMana,
     playerMaxMana: combatPlayerMaxMana,
+    playerStamina: combatPlayerStamina,
+    playerMaxStamina: combatPlayerMaxStamina,
+    cooldowns: combatCooldowns,
     startCombat,
     queueAction,
   } = useCombatEngine({
@@ -107,16 +118,24 @@ export default function GameScreen({
     initialMaxHP: character.max_hitpoints,
     initialMana: character.mana,
     initialMaxMana: character.max_mana,
+    initialStamina: character.stamina,
+    initialMaxStamina: character.max_stamina,
     skills,
-    onLog: (text, kind) => {
-      const styleMap: Record<string, "system" | "output" | "error" | "input" | "ping"> = {
-        hit: "output", crit: "output", miss: "output", heal: "output",
-        system: "system", queue: "system", flee: "output", defeat: "error",
-      };
-      pushLocal(text, styleMap[kind] ?? "output");
+    // TASK-009: every combat-engine line is tagged kind "combat", so
+    // Scrollback hides them precisely (they render in CombatScreen's log).
+    onLog: (text) => {
+      pushLocal(text, "combat");
+    },
+    onFleeResult: (text) => {
+      // TASK-008 DoD: escape rolls must survive combat exit — routed to
+      // scrollback as system lines, not into the hidden combat log.
+      pushLocal(text, "system");
     },
     onCombatEnd: () => {
       pushLocal("Combat ended.", "system");
+      // TASK-008 (item 5): drop the engine vitals override; the header
+      // falls back to server-pushed vitals once combat is over.
+      setCombatVitals(null);
       handleSubmit("look");
     },
     onPlayerHPChange: (hp) => {
@@ -124,8 +143,9 @@ export default function GameScreen({
       // The vitals updates from WebSocket will handle this
       void hp;
     },
+    // TASK-008 (item 5): engine HP/STA/MANA changes feed the header live.
+    onVitals: setCombatVitals,
     abilities,
-    effects,
   });
 
   const loadAbilities = useCallback(async () => {
@@ -135,6 +155,37 @@ export default function GameScreen({
         listClasslessAbilities(),
       ]);
       setAvailableAbilities(classless);
+      // TASK-008: engine-consumable ability data straight from the equipped
+      // slots (the server returns costs + per-ability effects there).
+      // Classless rows (id/name match) enrich the cast templates.
+      const classlessById = new Map(classless.map((a) => [a.id, a]));
+      const classlessByName = new Map(classless.map((a) => [a.name.toLowerCase(), a]));
+      const slots = charAbilities.slots ?? [];
+      const equipped: AbilityData[] = slots
+        .filter(Boolean)
+        .map((entry) => {
+          const tpl = classlessById.get(entry.id) ?? classlessByName.get(entry.name.toLowerCase());
+          const abilityKey = (entry as { ability_id?: number }).ability_id ?? entry.id;
+          return {
+            id: abilityKey,
+            name: entry.name,
+            description: entry.description,
+            casterMessage: tpl?.caster_message ?? entry.caster_message,
+            recipientMessage: tpl?.recipient_message ?? entry.recipient_message,
+            manaCost: entry.manaCost ?? entry.mana_cost,
+            staminaCost: entry.staminaCost ?? entry.stamina_cost,
+            cooldown: entry.cooldown,
+            effects: (entry.effects ?? []).map((e) => ({
+              effectType: e.effectType,
+              effectMessage: e.effectMessage,
+              target: e.target,
+              value: e.value,
+              duration: e.duration,
+              sortOrder: e.sortOrder,
+            })),
+          };
+        });
+      setEquippedAbilities(equipped);
       const newSkills: CharacterSkill[] = [];
       for (let slot = 1; slot <= 4; slot++) {
         const entry = charAbilities.slots[slot] as (Ability & { slot?: number }) | null;
@@ -208,6 +259,43 @@ export default function GameScreen({
     [startCombat]
   );
 
+  // TASK-008 (item 3): chat "attack/fight [name]" drives the same
+  // startCombat path as the NPC chip click.
+  const handleCombatCommand = useCallback(
+    (raw: string) => {
+      const parts = raw.trim().split(/\s+/);
+      const name = parts.slice(1).join(" ").toLowerCase();
+      const npcs = ((roomScreen?.characters ?? []) as readonly RoomCharacter[]).filter((c: RoomCharacter) => c.type === "npc");
+      if (npcs.length === 0) {
+        pushLocal("There is nothing here to attack.", "error");
+        return;
+      }
+      let pick: RoomCharacter | undefined;
+      if (name) {
+        pick = npcs.find((c) => c.name.toLowerCase().includes(name));
+        if (!pick) {
+          pushLocal(`There is no ${name} here to attack.`, "error");
+          return;
+        }
+      } else {
+        const hostiles = npcs.filter((c) => c.hostile);
+        if (hostiles.length === 1) {
+          pick = hostiles[0];
+        } else if (hostiles.length > 1) {
+          pushLocal(`Multiple hostiles here: ${hostiles.map((h) => h.name).join(", ")} — use "attack <name>" or click one.`, "system");
+          return;
+        } else if (npcs.length === 1) {
+          pick = npcs[0];
+        } else {
+          pushLocal(`Multiple NPCs here — name one: "attack <name>".`, "system");
+          return;
+        }
+      }
+      if (pick) void handleConfirmAttack(pick);
+    },
+    [roomScreen, handleConfirmAttack, pushLocal]
+  );
+
   void worldName;
 
   // Trigger initial connection when GameScreen mounts
@@ -224,12 +312,37 @@ export default function GameScreen({
     // Note: no disconnect cleanup here - the provider manages connection lifecycle
   }, [connect, token, character.id]); // Removed state from deps to prevent reconnect storm
 
+  const loadInventory = useCallback(async () => {
+    try {
+      const items = await getCharacterEquipment(character.id);
+      setInventory(toInventoryItems(items));
+    } catch (err) {
+      pushLocal(`Failed to load inventory: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
+  }, [character.id, pushLocal]);
+
   // Load abilities when connected and once after mount
   useEffect(() => {
     if (state === "connected") {
       loadAbilities();
+      loadInventory();
     }
-  }, [state, loadAbilities]);
+  }, [state, loadAbilities, loadInventory]);
+
+  // TASK-008 (item 2): server pushes gold/XP/vitals after kills (and on
+  // connect) — sync header state and announce XP gains. XP is kept
+  // monotonic so a stale push can never walk the header backwards.
+  useEffect(() => {
+    if (!playerState) return;
+    setPlayerGold(playerState.gold);
+    const prev = prevXPRef.current;
+    const next = prev != null ? Math.max(prev, playerState.xp) : playerState.xp;
+    if (prev != null && next > prev) {
+      pushLocal(`✦ +${next - prev} XP`, "system");
+    }
+    prevXPRef.current = next;
+    setPlayerXP(next);
+  }, [playerState, pushLocal]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -243,10 +356,17 @@ export default function GameScreen({
       pushLocal(`> ${text}`, "input");
       setCommandHistory((prev) => [text, ...prev].slice(0, 50));
       setHistoryIndex(-1);
+      // TASK-008 (item 3): chat attack/fight starts combat client-side,
+      // same path as the NPC chip click, instead of the server stub.
+      const base = text.trim().split(/\s+/)[0].toLowerCase();
+      if (base === "attack" || base === "fight") {
+        handleCombatCommand(text);
+        return;
+      }
       // "shop" command is sent to server — server responds with shop payload
       send("command", text.trim());
     },
-    [send, pushLocal],
+    [send, pushLocal, handleCombatCommand],
   );
 
   // Handle shop data from WebSocket — open shop screen when server sends shop payload
@@ -310,7 +430,7 @@ export default function GameScreen({
     if (!isResizing) return;
     const handleMove = (clientX: number) => {
       const delta = resizeStartXRef.current - clientX;
-      const next = Math.max(200, Math.min(window.innerWidth - 40, resizeStartWidthRef.current + delta));
+      const next = Math.max(200, Math.min(320, window.innerWidth - 40, resizeStartWidthRef.current + delta));
       setPanelWidth(next);
     };
     const onTouchMove = (e: TouchEvent) => {
@@ -382,11 +502,14 @@ export default function GameScreen({
       if (key === "tab") { e.preventDefault(); setCombatMode((v) => !v); return; }
       if (key === "l") { e.preventDefault(); handleSubmit("look"); return; }
       if (key === "e") { e.preventDefault(); handleSubmit("examine"); return; }
+      // TASK-008 (item 3): F outside combat starts a fight — same path as
+      // the NPC chip click and the chat command.
+      if (key === "f") { e.preventDefault(); handleCombatCommand("fight"); return; }
       if (HOTKEY_BINDINGS[key]) { e.preventDefault(); handleSubmit(HOTKEY_BINDINGS[key]); }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [handleSubmit, inCombat, queueAction, skills]);
+  }, [handleSubmit, handleCombatCommand, inCombat, queueAction, skills]);
 
   const handleTapExit = useCallback(
     (exit: { direction: string; label: string }) => {
@@ -424,22 +547,37 @@ export default function GameScreen({
           <span className="text-muted">Lv.{character.level}</span>
           <span className="text-muted">&bull;</span>
           <span className="text-danger">
-            HP {vitals?.hp ?? character.hitpoints}/{vitals?.max_hp ?? character.max_hitpoints}
+            HP {combatVitals?.hp ?? vitals?.hp ?? character.hitpoints}/{combatVitals?.maxHP ?? vitals?.max_hp ?? character.max_hitpoints}
           </span>
           <span className="text-muted">&bull;</span>
           <span className="text-warning">
-            STA {vitals?.stamina ?? character.stamina}/{vitals?.max_stamina ?? character.max_stamina}
+            STA {combatVitals?.stamina ?? vitals?.stamina ?? character.stamina}/{combatVitals?.maxStamina ?? vitals?.max_stamina ?? character.max_stamina}
           </span>
           <span className="text-muted">&bull;</span>
           <span className="text-info">
-            {inCombat
-              ? `MANA ${combatPlayerMana}/${combatPlayerMaxMana}`
-              : `MANA ${vitals?.mana ?? character.mana}/${vitals?.max_mana ?? character.max_mana}`}
+            MANA {combatVitals?.mana ?? (inCombat ? combatPlayerMana : (vitals?.mana ?? character.mana))}/{combatVitals?.maxMana ?? (inCombat ? combatPlayerMaxMana : (vitals?.max_mana ?? character.max_mana))}
+          </span>
+          <span className="text-muted">&bull;</span>
+          <span className="text-success">
+            GOLD {playerGold}
+          </span>
+          <span className="text-muted">&bull;</span>
+          <span className="text-muted">
+            XP {playerXP ?? "—"}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setPanelOpen(v => !v)} title="Toggle character panel" className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0">
-            {panelOpen ? "❮" : "❯"}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setPanelOpen(v => !v)}
+            title={panelOpen ? "Close inventory panel" : "Open inventory panel"}
+            aria-label={panelOpen ? "Close inventory panel" : "Open inventory panel"}
+            aria-expanded={panelOpen}
+            className="min-h-[40px] px-3 focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <span aria-hidden="true">{panelOpen ? "❮" : "❯"}</span>
+            <span>{panelOpen ? "Close" : "Inventory"}</span>
           </Button>
           <span
             className="px-2 py-0.5 rounded border border-border text-[10px]"
@@ -492,13 +630,15 @@ export default function GameScreen({
               targets={combatTargets}
               combatLog={combatLog}
               queuedAction={queuedAction}
-              playerHP={vitals?.hp ?? combatPlayerHP}
-              playerMaxHP={vitals?.max_hp ?? character.max_hitpoints}
-              playerStamina={vitals?.stamina ?? character.stamina}
-              playerMaxStamina={vitals?.max_stamina ?? character.max_stamina}
-              playerMana={combatPlayerMana}
-              playerMaxMana={combatPlayerMaxMana}
+              playerHP={combatVitals?.hp ?? vitals?.hp ?? combatPlayerHP}
+              playerMaxHP={combatVitals?.maxHP ?? vitals?.max_hp ?? character.max_hitpoints}
+              playerStamina={combatVitals?.stamina ?? vitals?.stamina ?? combatPlayerStamina}
+              playerMaxStamina={combatVitals?.maxStamina ?? vitals?.max_stamina ?? combatPlayerMaxStamina}
+              playerMana={combatVitals?.mana ?? combatPlayerMana}
+              playerMaxMana={combatVitals?.maxMana ?? combatPlayerMaxMana}
               skills={skills}
+              skillMeta={equippedAbilities}
+              cooldowns={combatCooldowns}
               potionCount={potionCount}
               onSkill={(slot) => {
                 const sk = skills.find((s) => s.slot === slot);
@@ -521,14 +661,14 @@ export default function GameScreen({
           ) : shopOpen && shopData ? (
             <ShopScreen
               shop={shopData}
+              characterId={character.id}
               onTransactionLog={(text) => pushLocal(text, "system")}
               onShopClose={() => {
                 setShopOpen(false);
                 clearShopData();
+                void loadInventory();
               }}
-              onGoldChange={(gold) => {
-                void gold;
-              }}
+              onGoldChange={setPlayerGold}
             />
           ) : roomScreen ? (
             <RoomScreen
@@ -552,9 +692,12 @@ export default function GameScreen({
           )}
         </div>
 
-        {/* Desktop sidebar panel - reduced by 25% (w-64 * 0.75 ≈ w-48) */}
+        {/* Desktop sidebar panel - sizes to content up to 320px wide; height stays viewport-bounded with internal scroll */}
         {panelOpen && (
-          <div className="hidden md:flex w-48 shrink-0 border-l border-border">
+          <div
+            className="hidden md:flex shrink-0 max-h-full border-l border-border"
+            style={{ width: "fit-content", maxWidth: "320px" }}
+          >
             <CharacterPanel
               activeTab={panelTab}
               onTabChange={setPanelTab}
@@ -563,7 +706,7 @@ export default function GameScreen({
               characterName={character.name}
               skills={skills}
               onSkillSwap={handleSkillSwap}
-              inventory={INITIAL_INVENTORY}
+              inventory={inventory}
               availableAbilities={availableAbilities}
               onEquip={handleEquip}
               onUnequip={handleUnequip}
@@ -573,13 +716,13 @@ export default function GameScreen({
         )}
       </div>
 
-      {/* Mobile overlay panel - reduced by 25% */}
+      {/* Mobile overlay panel - user-resizable, capped at 320px and the viewport */}
       {panelOpen && (
         <div className="flex md:hidden fixed inset-0 z-50">
           <div className="absolute inset-0 bg-black/50" onClick={closePanel} />
           <div
             className="relative ml-auto bg-surface border-l border-border flex flex-col"
-            style={{ width: Math.min(panelWidth, 240) }}
+            style={{ width: Math.min(panelWidth, 320, window.innerWidth - 40) }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
@@ -599,7 +742,7 @@ export default function GameScreen({
               characterName={character.name}
               skills={skills}
               onSkillSwap={handleSkillSwap}
-              inventory={INITIAL_INVENTORY}
+              inventory={inventory}
               availableAbilities={availableAbilities}
               onEquip={handleEquip}
               onUnequip={handleUnequip}
@@ -621,7 +764,10 @@ export default function GameScreen({
         <EquipmentScreen
           character={character}
           worldId={worldId}
-          onClose={() => setEquipmentOpen(false)}
+          onClose={() => {
+            setEquipmentOpen(false);
+            void loadInventory();
+          }}
         />
       )}
 

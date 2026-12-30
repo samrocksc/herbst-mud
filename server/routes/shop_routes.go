@@ -2,6 +2,7 @@ package routes
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -11,10 +12,11 @@ import (
 	"herbst-server/dblog"
 	"herbst-server/middleware"
 	"herbst-server/repository"
+	"herbst-server/service"
 )
 
 // RegisterShopRoutes registers REST endpoints for shop templates and items.
-func RegisterShopRoutes(r *gin.Engine, repos *repository.Container) {
+func RegisterShopRoutes(r *gin.Engine, repos *repository.Container, services *service.Container) {
 	shops := r.Group("/api")
 	shops.Use(middleware.AuthMiddleware(nil))
 	shops.Use(middleware.AdminMiddleware())
@@ -32,6 +34,13 @@ func RegisterShopRoutes(r *gin.Engine, repos *repository.Container) {
 		shops.POST("/shops/:id/items", createShopItem(repos))
 		shops.PUT("/shops/:id/items/:eqid", updateShopItem(repos))
 		shops.DELETE("/shops/:id/items/:eqid", deleteShopItem(repos))
+	}
+
+	// Player purchase endpoint (TASK-002 / ADR-0004) — JWT auth, no admin.
+	players := r.Group("/api")
+	players.Use(middleware.AuthMiddleware(nil))
+	{
+		players.POST("/shops/:id/buy", buyShopItem(services.Shop))
 	}
 }
 
@@ -408,6 +417,96 @@ func GetShopByNPC(repos *repository.Container) gin.HandlerFunc {
 			"currency_name": "gold",
 			"gold":          shop.GoldReserves,
 			"items":         clientItems,
+		})
+	}
+}
+
+// ─── Player: Buy shop item (TASK-002 / ADR-0004) ────────────────────────────
+
+// buyShopItem handles POST /api/shops/:id/buy?character_id=... (ADR-0004).
+// The body is {item_id, quantity}; the buyer is addressed by the
+// character_id query param, matching the other player endpoints. The whole
+// purchase (stock decrement, gold debit, instance minting) commits or rolls
+// back atomically in the shop service.
+func buyShopItem(svc service.ShopService) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		shopID, err := strconv.Atoi(c.Param("id"))
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid shop id"})
+			return
+		}
+
+		userIDVal, exists := c.Get("user_id")
+		if !exists {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Not authenticated"})
+			return
+		}
+
+		characterID, err := strconv.Atoi(c.Query("character_id"))
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "character_id query param required"})
+			return
+		}
+
+		var req struct {
+			ItemID   int `json:"item_id" binding:"required"`
+			Quantity int `json:"quantity" binding:"required"`
+		}
+		if err := c.ShouldBindJSON(&req); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		result, err := svc.Buy(c.Request.Context(), service.ShopBuyInput{
+			ShopID:      shopID,
+			ItemID:      req.ItemID,
+			CharacterID: characterID,
+			UserID:      int(userIDVal.(uint)),
+			Quantity:    req.Quantity,
+		})
+		if err != nil {
+			status := http.StatusInternalServerError
+			switch {
+			case errors.Is(err, service.ErrShopInvalidQuantity):
+				status = http.StatusBadRequest
+			case errors.Is(err, service.ErrShopCharNotFound), errors.Is(err, service.ErrShopNotFound),
+				errors.Is(err, service.ErrShopItemNotFound), errors.Is(err, service.ErrShopNotCharacterOwner):
+				// Ownership failures return 404 so foreign characters cannot be probed.
+				status = http.StatusNotFound
+			case errors.Is(err, service.ErrShopInsufficientGold):
+				status = http.StatusPaymentRequired
+			case errors.Is(err, service.ErrShopClosed), errors.Is(err, service.ErrShopItemUnavailable),
+				errors.Is(err, service.ErrShopWrongWorld), errors.Is(err, service.ErrShopVendorNotPresent),
+				errors.Is(err, service.ErrShopOutOfStock):
+				status = http.StatusConflict
+			default:
+				dblog.Error("shop buy failed", err,
+					slog.Int("shop_id", shopID),
+					slog.Int("item_id", req.ItemID),
+					slog.Int("character_id", characterID))
+			}
+			c.JSON(status, gin.H{
+				"error":   err.Error(),
+				"success": false,
+			})
+			return
+		}
+
+		slog.Info("shop purchase completed",
+			slog.Int("shop_id", shopID),
+			slog.Int("item_id", req.ItemID),
+			slog.Int("character_id", characterID),
+			slog.Int("quantity", req.Quantity),
+			slog.Int("gold_remaining", result.Gold),
+			slog.String("service", "shops"))
+
+		c.JSON(http.StatusOK, gin.H{
+			"success":      true,
+			"message":      result.Message,
+			"gold":         result.Gold,
+			"stock":        result.Stock,
+			"item":         result.Item,
+			"instance_ids": result.InstanceIDs,
 		})
 	}
 }

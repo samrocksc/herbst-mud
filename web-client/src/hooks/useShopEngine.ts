@@ -7,6 +7,7 @@ type Props = {
   vendorName: string;
   currencyName: string;
   initialGold: number;
+  characterID: number;
   onTransactionLog: (text: string) => void;
   onShopClose: () => void;
   onGoldChange: (gold: number) => void;
@@ -17,6 +18,7 @@ export function useShopEngine({
   vendorName,
   currencyName,
   initialGold,
+  characterID,
   onTransactionLog,
   onShopClose,
   onGoldChange,
@@ -57,7 +59,7 @@ export function useShopEngine({
 
     setLoading(true);
     try {
-      const result = await buyItem(shopID, selectedItem.id, quantity);
+      const result = await buyItem(shopID, selectedItem.id, quantity, characterID);
       setMessage(result.message);
       if (result.success) {
         setGold(result.gold);

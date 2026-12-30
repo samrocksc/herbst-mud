@@ -24,7 +24,6 @@ const noopZLevels = new Map<number, number>([[1, 0]]);
 
 const noopSelect = vi.fn();
 const noopEdit = vi.fn();
-const noopDelete = vi.fn();
 const noopAdd = vi.fn();
 const noopConfirmAdd = vi.fn();
 const noopCancelAdd = vi.fn();
@@ -40,7 +39,6 @@ const renderPanel = (overrides: Partial<React.ComponentProps<typeof RoomDetailPa
         zLevels={noopZLevels}
         onSelectRoom={noopSelect}
         onEditRoom={noopEdit}
-        onDeleteRoom={noopDelete}
         onRequestAddRoom={noopAdd}
         addRoomModal={undefined}
         onConfirmAddRoom={noopConfirmAdd}
@@ -56,6 +54,7 @@ const renderPanel = (overrides: Partial<React.ComponentProps<typeof RoomDetailPa
 describe("RoomDetailPanel — per-direction + Add Room button", () => {
   beforeEach(() => {
     noopAdd.mockClear();
+    noopEdit.mockClear();
     server.use(
       http.get("/api/rooms/:id/equipment", () => HttpResponse.json([])),
       http.get("/api/npc-instances", () => HttpResponse.json([])),
@@ -112,5 +111,12 @@ describe("RoomDetailPanel — per-direction + Add Room button", () => {
   it("does not render the NewRoomModal when addRoomModal is undefined", () => {
     renderPanel({ addRoomModal: undefined });
     expect(screen.queryByText(/^Add Room to the /)).not.toBeInTheDocument();
+  });
+
+  it("clicking Edit Room hands the room to onEditRoom (route navigation, TASK-020)", async () => {
+    renderPanel();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Room" }));
+    expect(noopEdit).toHaveBeenCalledTimes(1);
+    expect(noopEdit).toHaveBeenCalledWith(baseRoom);
   });
 });

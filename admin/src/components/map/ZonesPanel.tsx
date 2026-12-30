@@ -12,8 +12,10 @@
 // WorldStoreContext and does not expose world_id as a form field.
 
 import { useState, useMemo } from "react";
-import { useZones, useZoneRooms, type Zone, type ZoneRoom } from "../../hooks/useZones";
+import { useZones, useZoneRooms, type Zone, type ZoneUpdate, type ZoneRoom } from "../../hooks/useZones";
 import { useRooms } from "../../hooks/useRooms";
+import { SearchableSelect } from "../SearchableSelect";
+import { useFactions } from "../../hooks/useFactions";
 
 type ZonesPanelProps = Readonly<{
   // Optional rooms prop — if not provided, useRooms is called internally.
@@ -25,10 +27,49 @@ function genZoneId(): string {
   return "z_" + Math.random().toString(36).slice(2, 10);
 }
 
+// ADR-0007 zone combat policies — literals mirror server/service/combat_zones.go.
+const COMBAT_POLICIES = [
+  { value: "free", label: "Free — combat allowed" },
+  { value: "no_combat", label: "No combat — peaceful zone" },
+  { value: "practice", label: "Practice only" },
+] as const;
+
+type FactionOption = Readonly<{ id: string; name: string }>;
+
+// SearchableSelect options for the required_faction gate. The leading empty
+// id clears the gate ("No faction requirement"); SearchableSelect shows its
+// placeholder for empty values.
+function factionSelectOptions(
+  factions: ReadonlyArray<{ id: number; name: string; display_name?: string }>,
+): FactionOption[] {
+  const choices = factions.map((f) => ({
+    id: String(f.id),
+    name: f.display_name || f.name,
+  }));
+  return [{ id: "", name: "No faction requirement (open)" }, ...choices];
+}
+
+function factionLabel(
+  options: ReadonlyArray<FactionOption>,
+  factionId: number | null | undefined,
+): string {
+  if (factionId == null) return "";
+  const found = options.find((o) => o.id === String(factionId));
+  return found ? found.name : String(factionId);
+}
+
+// Chip text for the collapsed row header; free zones get no chip.
+function policyChip(policy: string | undefined): string | null {
+  if (!policy || policy === "free") return null;
+  return policy === "no_combat" ? "🚫 no_combat" : "🎯 practice";
+}
+
 export function ZonesPanel({ roomsProp }: ZonesPanelProps) {
   const { zones, isLoading, createZone, isCreating } = useZones();
   const { rooms: hookRooms } = useRooms();
   const rooms = roomsProp ?? hookRooms;
+  const { factions } = useFactions();
+  const factionOpts = useMemo(() => factionSelectOptions(factions), [factions]);
 
   const [expanded, setExpanded] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
@@ -58,6 +99,7 @@ export function ZonesPanel({ roomsProp }: ZonesPanelProps) {
           </button>
           {showCreate && (
             <CreateZoneForm
+              factionOptions={factionOpts}
               onSubmit={async (input) => {
                 await createZone({
                   id: input.id,
@@ -65,6 +107,8 @@ export function ZonesPanel({ roomsProp }: ZonesPanelProps) {
                   color: input.color,
                   min_level: input.min_level,
                   description: input.description,
+                  combat_policy: input.combat_policy,
+                  required_faction: input.required_faction,
                 });
                 setShowCreate(false);
               }}
@@ -72,7 +116,7 @@ export function ZonesPanel({ roomsProp }: ZonesPanelProps) {
             />
           )}
           {zones.map((z) => (
-            <ZoneRow key={z.id} zone={z} rooms={rooms} />
+            <ZoneRow key={z.id} zone={z} rooms={rooms} factionOptions={factionOpts} />
           ))}
           {zones.length === 0 && !isLoading && (
             <div className="text-text-muted text-xs italic">No zones yet.</div>
@@ -84,10 +128,20 @@ export function ZonesPanel({ roomsProp }: ZonesPanelProps) {
 }
 
 function CreateZoneForm({
+  factionOptions,
   onSubmit,
   isSubmitting,
 }: {
-  onSubmit: (input: { id: string; name: string; color: string; min_level: number; description: string }) => Promise<void>;
+  factionOptions: ReadonlyArray<FactionOption>;
+  onSubmit: (input: {
+    id: string;
+    name: string;
+    color: string;
+    min_level: number;
+    description: string;
+    combat_policy: string;
+    required_faction: number | null;
+  }) => Promise<void>;
   isSubmitting: boolean;
 }) {
   const [id, setId] = useState(genZoneId());
@@ -95,6 +149,8 @@ function CreateZoneForm({
   const [color, setColor] = useState("#8b4513");
   const [minLevel, setMinLevel] = useState(1);
   const [description, setDescription] = useState("");
+  const [combatPolicy, setCombatPolicy] = useState("free");
+  const [requiredFaction, setRequiredFaction] = useState("");
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,6 +167,8 @@ function CreateZoneForm({
         color: color || "#8b4513",
         min_level: Math.max(0, minLevel),
         description: description.trim(),
+        combat_policy: combatPolicy,
+        required_faction: requiredFaction ? Number(requiredFaction) : null,
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -165,6 +223,28 @@ function CreateZoneForm({
           className="w-full bg-surface border border-border rounded px-1 py-0.5"
         />
       </div>
+      <div>
+        <label className="block text-text-muted">Combat policy</label>
+        <select
+          value={combatPolicy}
+          onChange={(e) => setCombatPolicy(e.target.value)}
+          aria-label="Combat policy"
+          className="w-full bg-surface border border-border rounded px-1 py-0.5 text-xs"
+        >
+          {COMBAT_POLICIES.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <SearchableSelect
+        options={factionOptions}
+        value={requiredFaction}
+        onChange={setRequiredFaction}
+        label="Required faction"
+        placeholder="No faction required"
+      />
       {error && <div className="text-danger">{error}</div>}
       <button
         type="submit"
@@ -180,12 +260,15 @@ function CreateZoneForm({
 function ZoneRow({
   zone,
   rooms,
+  factionOptions,
 }: {
   zone: Zone;
   rooms: ReadonlyArray<{ id: number; name: string }>;
+  factionOptions: ReadonlyArray<FactionOption>;
 }) {
   const [expanded, setExpanded] = useState(false);
   const { deleteZone, isDeleting } = useZones();
+  const chip = policyChip(zone.combat_policy);
 
   return (
     <div className="bg-surface-muted rounded">
@@ -202,6 +285,25 @@ function ZoneRow({
         >
           {zone.name} <span className="text-text-muted">({zone.id})</span>
         </button>
+        {chip && (
+          <span
+            className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded ${
+              zone.combat_policy === "no_combat"
+                ? "bg-danger/15 text-danger"
+                : "bg-primary/15 text-primary"
+            }`}
+          >
+            {chip}
+          </span>
+        )}
+        {zone.required_faction != null && (
+          <span
+            className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary"
+            title={`Entry requires faction ${factionLabel(factionOptions, zone.required_faction)}`}
+          >
+            🔒 {factionLabel(factionOptions, zone.required_faction)}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -215,7 +317,69 @@ function ZoneRow({
           ×
         </button>
       </div>
-      {expanded && <ZoneRoomsEditor zone={zone} rooms={rooms} />}
+      {expanded && (
+        <>
+          <ZoneSettingsEditor zone={zone} factionOptions={factionOptions} />
+          <ZoneRoomsEditor zone={zone} rooms={rooms} />
+        </>
+      )}
+    </div>
+  );
+}
+
+// ZoneSettingsEditor — combat policy + required_faction gate (ADR-0007) for
+// one zone. Edits save on change via updateZoneAsync; failures surface
+// inline and the react-query refetch reverts the optimistic view.
+function ZoneSettingsEditor({
+  zone,
+  factionOptions,
+}: {
+  zone: Zone;
+  factionOptions: ReadonlyArray<FactionOption>;
+}) {
+  const { updateZoneAsync, isUpdating } = useZones();
+  const [error, setError] = useState("");
+
+  const save = async (update: ZoneUpdate) => {
+    setError("");
+    try {
+      await updateZoneAsync({ id: zone.id, update });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  return (
+    <div className="p-2 space-y-1.5 text-xs border-t border-border">
+      <div>
+        <label className="block text-text-muted">Combat policy</label>
+        <select
+          value={zone.combat_policy || "free"}
+          disabled={isUpdating}
+          aria-label={`Combat policy for ${zone.name}`}
+          onChange={(e) => void save({ combat_policy: e.target.value })}
+          className="w-full bg-surface border border-border rounded px-1 py-0.5 text-xs"
+        >
+          {COMBAT_POLICIES.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <SearchableSelect
+        options={factionOptions}
+        // 0 clears the gate server-side; null means "leave unchanged" there.
+        value={zone.required_faction != null ? String(zone.required_faction) : ""}
+        disabled={isUpdating}
+        label="Required faction"
+        placeholder="No faction required"
+        onChange={(id) => void save({ required_faction: id ? Number(id) : 0 })}
+      />
+      <p className="text-text-muted text-[10px]">
+        Locked zones gate entry to members of the chosen faction.
+      </p>
+      {error && <div className="text-danger">{error}</div>}
     </div>
   );
 }

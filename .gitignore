@@ -98,3 +98,10 @@ herbst/herbst-ssh
 admin-login-page
 admin/1
 hash_pw.go
+
+# Kanban board (tracked)
+!stories/
+!tasks/
+!completed/
+!KANBAN.md
+!.agent/

@@ -1,5 +1,5 @@
 /* eslint-disable functional/prefer-immutable-types, functional/no-mixed-types */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ALL_DIRECTIONS } from "./DirectionUtils";
 import { Button } from "../Button";
 import { SearchableSelect } from "../SearchableSelect";
@@ -13,26 +13,72 @@ import { useRooms } from "../../hooks/useRooms";
 import { RoomZonesField } from "./RoomZonesField";
 import type { Room } from "./types";
 
-type RoomEditorProps = {
+type RoomEditorForm = {
+  name: string
+  description: string
+  atmosphere: string
+  tagsText: string
+  posZ: number
+  exits: Record<string, number>
+  isStartingRoom: boolean
+  isRootRoom: boolean
+  zoneIds: string[]
+};
+
+const parseTags = (tagsText: string): string[] =>
+  tagsText.split(",").map((t) => t.trim()).filter(Boolean);
+
+/** One snapshot shape serves both the editable form and the dirty baseline. */
+const snapshotForm = (room: Room): RoomEditorForm => ({
+  name: room.name,
+  description: room.description,
+  atmosphere: room.atmosphere ?? "air",
+  tagsText: (room.tags ?? []).join(", "),
+  posZ: room.posZ ?? 0,
+  exits: { ...room.exits },
+  isStartingRoom: room.isStartingRoom ?? false,
+  isRootRoom: room.isRootRoom ?? false,
+  zoneIds: [...(room.zoneIds ?? [])],
+});
+
+// Exits are excluded from dirty tracking: every exit change is committed
+// immediately through the bidirectional-exit endpoints, so there is nothing
+// pending to save for them. Everything else is form-persisted until Save.
+const formIsDirty = (form: RoomEditorForm, initial: RoomEditorForm): boolean =>
+  form.name !== initial.name ||
+  form.description !== initial.description ||
+  form.atmosphere !== initial.atmosphere ||
+  form.posZ !== initial.posZ ||
+  form.isStartingRoom !== initial.isStartingRoom ||
+  form.isRootRoom !== initial.isRootRoom ||
+  parseTags(form.tagsText).join(",") !== parseTags(initial.tagsText).join(",") ||
+  [...form.zoneIds].sort().join(",") !== [...initial.zoneIds].sort().join(",");
+
+type RoomEditorProps = Readonly<{
   room: Room
   onCancel: () => void
-}
+  /** Called after a successful PUT; carries the floor the room now lives on. */
+  onSaved: (savedPosZ: number) => void
+  /** Reports the form's dirty state upward for the edit page's discard guard. */
+  onDirtyChange?: (dirty: boolean) => void
+}>;
 
-export function RoomEditor({ room, onCancel }: RoomEditorProps) {
-  const { rooms, updateRoom, isUpdating, createBidirectionalExit, removeBidirectionalExit } = useRooms();
-  const [form, setForm] = useState({
-    name: room.name,
-    description: room.description,
-    atmosphere: room.atmosphere ?? "air",
-    tagsText: (room as any).tags ? (room as any).tags.join(", ") : "",
-    posZ: room.posZ ?? 0,
-    exits: { ...room.exits },
-    isStartingRoom: room.isStartingRoom,
-    isRootRoom: room.isRootRoom,
-    zoneIds: [...(room.zoneIds ?? [])],
-  });
+/**
+ * RoomEditor field vocabulary (design spec §4): name, description, atmosphere,
+ * tags, posZ, per-direction exits (bidirectional semantics unchanged), zones,
+ * starting/root toggles. Exits commit on change; the rest commits on Save via
+ * PUT /api/rooms/:id with the existing optimistic version guard.
+ */
+export function RoomEditor({ room, onCancel, onSaved, onDirtyChange }: RoomEditorProps) {
+  const { rooms, updateRoomAsync, isUpdating, createBidirectionalExit, removeBidirectionalExit } = useRooms();
+  const [form, setForm] = useState<RoomEditorForm>(() => snapshotForm(room));
+  const [initial] = useState<RoomEditorForm>(() => snapshotForm(room));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    onDirtyChange?.(formIsDirty(form, initial));
+  }, [form, initial, onDirtyChange]);
 
   const handleExitChange = async (dir: string, val: string) => {
     if (val) {
@@ -61,34 +107,43 @@ export function RoomEditor({ room, onCancel }: RoomEditorProps) {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setError("");
+    if (!form.name.trim()) {
+      setError("Name is required.");
+      return;
+    }
     setSaving(true);
-    updateRoom({
-      id: room.id,
-      update: {
-        name: form.name,
-        description: form.description,
-        atmosphere: form.atmosphere,
-        tags: form.tagsText.split(",").map((t: string) => t.trim()).filter(Boolean),
-        posZ: form.posZ,
-        isStartingRoom: form.isStartingRoom,
-        isRootRoom: form.isRootRoom,
-        zoneIds: form.zoneIds,
-        version: room.version,
-      },
-    });
-    onCancel();
+    // Exit edits bump the room's server version through their own endpoints;
+    // read the live version from the rooms cache instead of the mount-time
+    // snapshot so the version guard compares against what the server holds.
+    const live = rooms.find((r) => r.id === room.id);
+    try {
+      await updateRoomAsync({
+        id: room.id,
+        update: {
+          name: form.name,
+          description: form.description,
+          atmosphere: form.atmosphere,
+          tags: parseTags(form.tagsText),
+          posZ: form.posZ,
+          isStartingRoom: form.isStartingRoom,
+          isRootRoom: form.isRootRoom,
+          zoneIds: form.zoneIds,
+          version: live?.version ?? room.version,
+        },
+      });
+      onSaved(form.posZ);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update room");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <>
-      <div className="p-3 border-b border-border flex justify-between items-center">
-        <h3 className="m-0 text-text text-base font-semibold">Edit Room</h3>
-        <Button variant="ghost" size="sm" onClick={onCancel} aria-label="Close">×</Button>
-      </div>
-
-      <div className="p-3 flex-1 overflow-y-auto">
+      <div className="px-4 pb-4">
         {error && <FormError message={error} />}
         <div className="mb-3">
           <FormField label="Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
@@ -181,11 +236,11 @@ export function RoomEditor({ room, onCancel }: RoomEditorProps) {
         </div>
       </div>
 
-      <div className="p-3 border-t border-border flex gap-2">
-        <Button variant="primary" size="md" fullWidth onClick={handleSave} disabled={isUpdating || saving}>
-          {isUpdating || saving ? "Saving..." : "Save Changes"}
+      <div className="px-4 py-3 border-t border-border flex gap-2 justify-end">
+        <Button variant="secondary" size="md" onClick={onCancel}>Cancel</Button>
+        <Button variant="primary" size="md" onClick={handleSave} disabled={isUpdating || saving || !form.name.trim()}>
+          {isUpdating || saving ? "Saving…" : "Save"}
         </Button>
-        <Button variant="secondary" size="md" fullWidth onClick={onCancel}>Cancel</Button>
       </div>
     </>
   );

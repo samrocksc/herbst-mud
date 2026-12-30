@@ -1,34 +1,88 @@
+/* eslint-disable functional/no-mixed-types, no-restricted-syntax -- interface is the established React Flow prop shape; data + handler props are intentional */
 import { useMemo } from "react";
-import { ReactFlow, type Node, type Edge, MiniMap, Controls, Background } from "@xyflow/react";
+import {
+  ReactFlow,
+  type Node,
+  type Edge,
+  type NodeTypes,
+  type OnNodesChange,
+  type XYPosition,
+  MiniMap,
+  Controls,
+  Background,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { RoomNode } from "./RoomNode";
 
 interface ReactFlowCanvasProps {
-  nodes: Node[];
-  edges: Edge[];
+  nodes: ReadonlyArray<Node>
+  edges: ReadonlyArray<Edge>
+  onNodesChange?: OnNodesChange
+  onNodeClick?: (roomId: number) => void
+  onNodeDragStop?: (roomId: number, position: XYPosition) => void
+  /**
+   * Zone-highlight dimming (Z slice): node wrappers carrying these room ids
+   * are marked `zone-dim` (CSS opacity). Null/undefined = no highlight mode.
+   */
+  dimRoomIds?: ReadonlySet<number> | null
 }
 
-export function ReactFlowCanvas({ nodes, edges }: ReactFlowCanvasProps) {
-  const memoizedNodes = useMemo(() => nodes, [nodes]);
-  const memoizedEdges = useMemo(() => edges, [edges]);
+// Module scope: a nodeTypes object recreated per render remounts every node.
+const nodeTypes: NodeTypes = {
+  room: ({ data, selected, positionAbsoluteX, positionAbsoluteY }) => (
+    <RoomNode
+      {...data}
+      pos={{ x: positionAbsoluteX, y: positionAbsoluteY }}
+      isSelected={selected}
+      zoom={1}
+    />
+  ),
+};
+
+export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNodeDragStop, dimRoomIds }: ReactFlowCanvasProps) {
+  const memoizedNodes = useMemo(() => {
+    if (!dimRoomIds || dimRoomIds.size === 0) return [...nodes];
+    return nodes.map((n) => {
+      const data = n.data as { room?: { id?: number } } | undefined;
+      const roomId = data?.room?.id ?? Number(String(n.id).replace(/^room-/, ""));
+      const dimmed = roomId != null && dimRoomIds.has(roomId);
+      return dimmed ? { ...n, className: "zone-dim" } : n;
+    });
+  }, [nodes, dimRoomIds]);
+  const memoizedEdges = useMemo(() => [...edges], [edges]);
+
+  const handleNodeClick = useMemo(() => {
+    if (!onNodeClick) return undefined;
+    return (_event: unknown, node: Node) => {
+      const data = node.data as { room?: unknown } | undefined;
+      const dataRoom = data?.room as { id?: number } | undefined;
+      const roomId = dataRoom?.id ?? Number(String(node.id).replace(/^room-/, ""));
+      if (roomId != null && Number.isFinite(roomId) && roomId > 0) {
+        onNodeClick(roomId);
+      }
+    };
+  }, [onNodeClick]);
+
+  const handleDragStop = useMemo(() => {
+    if (!onNodeDragStop) return undefined;
+    return (_event: unknown, node: Node) => {
+      const data = node.data as { room?: unknown } | undefined;
+      const dataRoom = data?.room as { id?: number } | undefined;
+      const roomId = dataRoom?.id ?? Number(String(node.id).replace(/^room-/, ""));
+      if (roomId != null && Number.isFinite(roomId) && roomId > 0) {
+        onNodeDragStop(roomId, node.position);
+      }
+    };
+  }, [onNodeDragStop]);
 
   return (
     <ReactFlow
       nodes={memoizedNodes}
       edges={memoizedEdges}
-      nodeTypes={{
-        room: ({ data, selected, position }) => (
-          <RoomNode
-            {...data}
-            pos={position}
-            isSelected={selected}
-            zoom={1} // Simplified, ideally from a store or context
-            isDragging={false} // React Flow handles dragging
-            onDragStart={() => {}}
-            onDragEnd={(id, x, y) => {}}
-          />
-        ),
-      }}
+      nodeTypes={nodeTypes}
+      onNodesChange={onNodesChange}
+      onNodeClick={handleNodeClick}
+      onNodeDragStop={handleDragStop}
       fitView
       proOptions={{ hideAttribution: true }}
       minZoom={0.5}

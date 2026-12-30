@@ -21,6 +21,11 @@ export type Zone = Readonly<{
   parent_zone_id?: string;
   color?: string;
   room_ids?: number[];
+  // ADR-0007: combat policy (free | no_combat | practice) and the optional
+  // required-faction gate. combat_policy is always sent by the server;
+  // required_faction is absent (or null) when no gate is set.
+  combat_policy: string;
+  required_faction?: number | null;
 }>;
 
 export type ZoneRoom = Readonly<{
@@ -38,6 +43,11 @@ export type ZoneInput = Readonly<{
   parent_zone_id?: string;
   color?: string;
   room_ids?: number[];
+  // ADR-0007: policy defaults to "free" server-side when omitted.
+  combat_policy?: string;
+  // Updates: send 0 to clear the faction gate (server treats null as
+  // "leave unchanged"); creation ignores values <= 0.
+  required_faction?: number | null;
 }>;
 
 export type ZoneUpdate = Partial<Omit<ZoneInput, "id">>;

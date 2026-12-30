@@ -41,6 +41,49 @@ export const DirectionShortLabels: Record<string, string> = {
   down: "▼",
 };
 
+/**
+ * Edge-center anchor for an exit direction, relative to the node's top-left
+ * corner. Cardinals leave through the middle of their matching edge
+ * (north → top-center, east → right-center, …); ordinals leave through the
+ * corner between their two edges (northeast → top-right corner, …).
+ * Unknown directions fall back to the east edge.
+ */
+export function directionAnchor(dir: string, w = NODE_W, h = NODE_H): { dx: number; dy: number } {
+  switch (dir) {
+    case "north":
+      return { dx: w / 2, dy: 0 };
+    case "south":
+      return { dx: w / 2, dy: h };
+    case "east":
+      return { dx: w, dy: h / 2 };
+    case "west":
+      return { dx: 0, dy: h / 2 };
+    case "northeast":
+      return { dx: w, dy: 0 };
+    case "northwest":
+      return { dx: 0, dy: 0 };
+    case "southeast":
+      return { dx: w, dy: h };
+    case "southwest":
+      return { dx: 0, dy: h };
+    default:
+      return { dx: w, dy: h / 2 };
+  }
+}
+
+/**
+ * RoomNode only exposes hidden React Flow handles for the four cardinals,
+ * so any direction used as a source/target handle must be clamped to one.
+ * Ordinals clamp to their vertical component (their DIRECTION_OFFSETS dy
+ * sign); unknown directions fall back to "east".
+ */
+export function cardinalHandle(dir: string): string {
+  if (dir === "north" || dir === "south" || dir === "east" || dir === "west") return dir;
+  const off = DIRECTION_OFFSETS[dir];
+  if (!off) return "east";
+  return off.dy < 0 ? "north" : "south";
+}
+
 export const ALL_DIRECTIONS = [
   "north",
   "northeast",

@@ -36,6 +36,7 @@ import { Route as DocsCharacterTagsRouteImport } from './routes/docs/character-t
 import { Route as DocsBindPointsRouteImport } from './routes/docs/bind-points'
 import { Route as DocsAchievementsRouteImport } from './routes/docs/achievements'
 import { Route as DocsAbilitySystemRouteImport } from './routes/docs/ability-system'
+import { Route as AuthZonesRouteImport } from './routes/_auth/zones'
 import { Route as AuthXpRouteImport } from './routes/_auth/xp'
 import { Route as AuthWorldsRouteImport } from './routes/_auth/worlds'
 import { Route as AuthWorldConfigRouteImport } from './routes/_auth/world-config'
@@ -66,6 +67,7 @@ import { Route as AuthChannelsRouteImport } from './routes/_auth/channels'
 import { Route as AuthAchievementsRouteImport } from './routes/_auth/achievements'
 import { Route as AuthAbilitiesRouteImport } from './routes/_auth/abilities'
 import { Route as MapRoomsNewRouteImport } from './routes/map.rooms.new'
+import { Route as AuthZonesNewRouteImport } from './routes/_auth/zones.new'
 import { Route as AuthWorldsNewRouteImport } from './routes/_auth/worlds.new'
 import { Route as AuthWorldsWorldIdRouteImport } from './routes/_auth/worlds.$worldId'
 import { Route as AuthTriggersNewRouteImport } from './routes/_auth/triggers.new'
@@ -86,6 +88,8 @@ import { Route as AuthCharactersCharacterIdRouteImport } from './routes/_auth/ch
 import { Route as AuthAbilitiesNewRouteImport } from './routes/_auth/abilities.new'
 import { Route as AuthAbilitiesAbilityIdRouteImport } from './routes/_auth/abilities.$abilityId'
 import { Route as AuthNpcsNpcIdIndexRouteImport } from './routes/_auth/npcs.$npcId.index'
+import { Route as MapRoomsRoomIdEditRouteImport } from './routes/map.rooms.$roomId.edit'
+import { Route as AuthZonesZoneIdEditRouteImport } from './routes/_auth/zones.$zoneId.edit'
 import { Route as AuthRecipesRecipeNameEditRouteImport } from './routes/_auth/recipes.$recipeName.edit'
 import { Route as AuthItemsItemIdSpawnRouteImport } from './routes/_auth/items.$itemId.spawn'
 import { Route as AuthCharactersCharacterIdExamineRouteImport } from './routes/_auth/characters.$characterId.examine'
@@ -229,6 +233,11 @@ const DocsAbilitySystemRoute = DocsAbilitySystemRouteImport.update({
   id: '/ability-system',
   path: '/ability-system',
   getParentRoute: () => DocsRoute,
+} as any)
+const AuthZonesRoute = AuthZonesRouteImport.update({
+  id: '/zones',
+  path: '/zones',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthXpRoute = AuthXpRouteImport.update({
   id: '/xp',
@@ -380,6 +389,11 @@ const MapRoomsNewRoute = MapRoomsNewRouteImport.update({
   path: '/rooms/new',
   getParentRoute: () => MapRoute,
 } as any)
+const AuthZonesNewRoute = AuthZonesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AuthZonesRoute,
+} as any)
 const AuthWorldsNewRoute = AuthWorldsNewRouteImport.update({
   id: '/new',
   path: '/new',
@@ -481,6 +495,16 @@ const AuthNpcsNpcIdIndexRoute = AuthNpcsNpcIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthNpcsNpcIdRoute,
 } as any)
+const MapRoomsRoomIdEditRoute = MapRoomsRoomIdEditRouteImport.update({
+  id: '/rooms/$roomId/edit',
+  path: '/rooms/$roomId/edit',
+  getParentRoute: () => MapRoute,
+} as any)
+const AuthZonesZoneIdEditRoute = AuthZonesZoneIdEditRouteImport.update({
+  id: '/$zoneId/edit',
+  path: '/$zoneId/edit',
+  getParentRoute: () => AuthZonesRoute,
+} as any)
 const AuthRecipesRecipeNameEditRoute =
   AuthRecipesRecipeNameEditRouteImport.update({
     id: '/edit',
@@ -568,6 +592,7 @@ export interface FileRoutesByFullPath {
   '/world-config': typeof AuthWorldConfigRoute
   '/worlds': typeof AuthWorldsRouteWithChildren
   '/xp': typeof AuthXpRoute
+  '/zones': typeof AuthZonesRouteWithChildren
   '/docs/ability-system': typeof DocsAbilitySystemRoute
   '/docs/achievements': typeof DocsAchievementsRoute
   '/docs/bind-points': typeof DocsBindPointsRoute
@@ -609,10 +634,13 @@ export interface FileRoutesByFullPath {
   '/triggers/new': typeof AuthTriggersNewRoute
   '/worlds/$worldId': typeof AuthWorldsWorldIdRoute
   '/worlds/new': typeof AuthWorldsNewRoute
+  '/zones/new': typeof AuthZonesNewRoute
   '/map/rooms/new': typeof MapRoomsNewRoute
   '/characters/$characterId/examine': typeof AuthCharactersCharacterIdExamineRoute
   '/items/$itemId/spawn': typeof AuthItemsItemIdSpawnRoute
   '/recipes/$recipeName/edit': typeof AuthRecipesRecipeNameEditRoute
+  '/zones/$zoneId/edit': typeof AuthZonesZoneIdEditRoute
+  '/map/rooms/$roomId/edit': typeof MapRoomsRoomIdEditRoute
   '/npcs/$npcId/': typeof AuthNpcsNpcIdIndexRoute
   '/items/$itemId/instances/$instanceId': typeof AuthItemsItemIdInstancesInstanceIdRoute
   '/npcs/$npcId/instances/$instanceId': typeof AuthNpcsNpcIdInstancesInstanceIdRouteWithChildren
@@ -653,6 +681,7 @@ export interface FileRoutesByTo {
   '/world-config': typeof AuthWorldConfigRoute
   '/worlds': typeof AuthWorldsRouteWithChildren
   '/xp': typeof AuthXpRoute
+  '/zones': typeof AuthZonesRouteWithChildren
   '/docs/ability-system': typeof DocsAbilitySystemRoute
   '/docs/achievements': typeof DocsAchievementsRoute
   '/docs/bind-points': typeof DocsBindPointsRoute
@@ -693,10 +722,13 @@ export interface FileRoutesByTo {
   '/triggers/new': typeof AuthTriggersNewRoute
   '/worlds/$worldId': typeof AuthWorldsWorldIdRoute
   '/worlds/new': typeof AuthWorldsNewRoute
+  '/zones/new': typeof AuthZonesNewRoute
   '/map/rooms/new': typeof MapRoomsNewRoute
   '/characters/$characterId/examine': typeof AuthCharactersCharacterIdExamineRoute
   '/items/$itemId/spawn': typeof AuthItemsItemIdSpawnRoute
   '/recipes/$recipeName/edit': typeof AuthRecipesRecipeNameEditRoute
+  '/zones/$zoneId/edit': typeof AuthZonesZoneIdEditRoute
+  '/map/rooms/$roomId/edit': typeof MapRoomsRoomIdEditRoute
   '/npcs/$npcId': typeof AuthNpcsNpcIdIndexRoute
   '/items/$itemId/instances/$instanceId': typeof AuthItemsItemIdInstancesInstanceIdRoute
   '/npcs/$npcId/instances/$instanceId': typeof AuthNpcsNpcIdInstancesInstanceIdRouteWithChildren
@@ -741,6 +773,7 @@ export interface FileRoutesById {
   '/_auth/world-config': typeof AuthWorldConfigRoute
   '/_auth/worlds': typeof AuthWorldsRouteWithChildren
   '/_auth/xp': typeof AuthXpRoute
+  '/_auth/zones': typeof AuthZonesRouteWithChildren
   '/docs/ability-system': typeof DocsAbilitySystemRoute
   '/docs/achievements': typeof DocsAchievementsRoute
   '/docs/bind-points': typeof DocsBindPointsRoute
@@ -782,10 +815,13 @@ export interface FileRoutesById {
   '/_auth/triggers/new': typeof AuthTriggersNewRoute
   '/_auth/worlds/$worldId': typeof AuthWorldsWorldIdRoute
   '/_auth/worlds/new': typeof AuthWorldsNewRoute
+  '/_auth/zones/new': typeof AuthZonesNewRoute
   '/map/rooms/new': typeof MapRoomsNewRoute
   '/_auth/characters/$characterId/examine': typeof AuthCharactersCharacterIdExamineRoute
   '/_auth/items/$itemId/spawn': typeof AuthItemsItemIdSpawnRoute
   '/_auth/recipes/$recipeName/edit': typeof AuthRecipesRecipeNameEditRoute
+  '/_auth/zones/$zoneId/edit': typeof AuthZonesZoneIdEditRoute
+  '/map/rooms/$roomId/edit': typeof MapRoomsRoomIdEditRoute
   '/_auth/npcs/$npcId/': typeof AuthNpcsNpcIdIndexRoute
   '/_auth/items/$itemId/instances/$instanceId': typeof AuthItemsItemIdInstancesInstanceIdRoute
   '/_auth/npcs/$npcId/instances/$instanceId': typeof AuthNpcsNpcIdInstancesInstanceIdRouteWithChildren
@@ -830,6 +866,7 @@ export interface FileRouteTypes {
     | '/world-config'
     | '/worlds'
     | '/xp'
+    | '/zones'
     | '/docs/ability-system'
     | '/docs/achievements'
     | '/docs/bind-points'
@@ -871,10 +908,13 @@ export interface FileRouteTypes {
     | '/triggers/new'
     | '/worlds/$worldId'
     | '/worlds/new'
+    | '/zones/new'
     | '/map/rooms/new'
     | '/characters/$characterId/examine'
     | '/items/$itemId/spawn'
     | '/recipes/$recipeName/edit'
+    | '/zones/$zoneId/edit'
+    | '/map/rooms/$roomId/edit'
     | '/npcs/$npcId/'
     | '/items/$itemId/instances/$instanceId'
     | '/npcs/$npcId/instances/$instanceId'
@@ -915,6 +955,7 @@ export interface FileRouteTypes {
     | '/world-config'
     | '/worlds'
     | '/xp'
+    | '/zones'
     | '/docs/ability-system'
     | '/docs/achievements'
     | '/docs/bind-points'
@@ -955,10 +996,13 @@ export interface FileRouteTypes {
     | '/triggers/new'
     | '/worlds/$worldId'
     | '/worlds/new'
+    | '/zones/new'
     | '/map/rooms/new'
     | '/characters/$characterId/examine'
     | '/items/$itemId/spawn'
     | '/recipes/$recipeName/edit'
+    | '/zones/$zoneId/edit'
+    | '/map/rooms/$roomId/edit'
     | '/npcs/$npcId'
     | '/items/$itemId/instances/$instanceId'
     | '/npcs/$npcId/instances/$instanceId'
@@ -1002,6 +1046,7 @@ export interface FileRouteTypes {
     | '/_auth/world-config'
     | '/_auth/worlds'
     | '/_auth/xp'
+    | '/_auth/zones'
     | '/docs/ability-system'
     | '/docs/achievements'
     | '/docs/bind-points'
@@ -1043,10 +1088,13 @@ export interface FileRouteTypes {
     | '/_auth/triggers/new'
     | '/_auth/worlds/$worldId'
     | '/_auth/worlds/new'
+    | '/_auth/zones/new'
     | '/map/rooms/new'
     | '/_auth/characters/$characterId/examine'
     | '/_auth/items/$itemId/spawn'
     | '/_auth/recipes/$recipeName/edit'
+    | '/_auth/zones/$zoneId/edit'
+    | '/map/rooms/$roomId/edit'
     | '/_auth/npcs/$npcId/'
     | '/_auth/items/$itemId/instances/$instanceId'
     | '/_auth/npcs/$npcId/instances/$instanceId'
@@ -1254,6 +1302,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/docs/ability-system'
       preLoaderRoute: typeof DocsAbilitySystemRouteImport
       parentRoute: typeof DocsRoute
+    }
+    '/_auth/zones': {
+      id: '/_auth/zones'
+      path: '/zones'
+      fullPath: '/zones'
+      preLoaderRoute: typeof AuthZonesRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_auth/xp': {
       id: '/_auth/xp'
@@ -1465,6 +1520,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapRoomsNewRouteImport
       parentRoute: typeof MapRoute
     }
+    '/_auth/zones/new': {
+      id: '/_auth/zones/new'
+      path: '/new'
+      fullPath: '/zones/new'
+      preLoaderRoute: typeof AuthZonesNewRouteImport
+      parentRoute: typeof AuthZonesRoute
+    }
     '/_auth/worlds/new': {
       id: '/_auth/worlds/new'
       path: '/new'
@@ -1604,6 +1666,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/npcs/$npcId/'
       preLoaderRoute: typeof AuthNpcsNpcIdIndexRouteImport
       parentRoute: typeof AuthNpcsNpcIdRoute
+    }
+    '/map/rooms/$roomId/edit': {
+      id: '/map/rooms/$roomId/edit'
+      path: '/rooms/$roomId/edit'
+      fullPath: '/map/rooms/$roomId/edit'
+      preLoaderRoute: typeof MapRoomsRoomIdEditRouteImport
+      parentRoute: typeof MapRoute
+    }
+    '/_auth/zones/$zoneId/edit': {
+      id: '/_auth/zones/$zoneId/edit'
+      path: '/$zoneId/edit'
+      fullPath: '/zones/$zoneId/edit'
+      preLoaderRoute: typeof AuthZonesZoneIdEditRouteImport
+      parentRoute: typeof AuthZonesRoute
     }
     '/_auth/recipes/$recipeName/edit': {
       id: '/_auth/recipes/$recipeName/edit'
@@ -1885,6 +1961,20 @@ const AuthWorldsRouteWithChildren = AuthWorldsRoute._addFileChildren(
   AuthWorldsRouteChildren,
 )
 
+interface AuthZonesRouteChildren {
+  AuthZonesNewRoute: typeof AuthZonesNewRoute
+  AuthZonesZoneIdEditRoute: typeof AuthZonesZoneIdEditRoute
+}
+
+const AuthZonesRouteChildren: AuthZonesRouteChildren = {
+  AuthZonesNewRoute: AuthZonesNewRoute,
+  AuthZonesZoneIdEditRoute: AuthZonesZoneIdEditRoute,
+}
+
+const AuthZonesRouteWithChildren = AuthZonesRoute._addFileChildren(
+  AuthZonesRouteChildren,
+)
+
 interface AuthRouteChildren {
   AuthAbilitiesRoute: typeof AuthAbilitiesRouteWithChildren
   AuthAchievementsRoute: typeof AuthAchievementsRoute
@@ -1915,6 +2005,7 @@ interface AuthRouteChildren {
   AuthWorldConfigRoute: typeof AuthWorldConfigRoute
   AuthWorldsRoute: typeof AuthWorldsRouteWithChildren
   AuthXpRoute: typeof AuthXpRoute
+  AuthZonesRoute: typeof AuthZonesRouteWithChildren
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -1947,6 +2038,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthWorldConfigRoute: AuthWorldConfigRoute,
   AuthWorldsRoute: AuthWorldsRouteWithChildren,
   AuthXpRoute: AuthXpRoute,
+  AuthZonesRoute: AuthZonesRouteWithChildren,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
@@ -2004,6 +2096,7 @@ const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
 interface MapRouteChildren {
   MapIndexRoute: typeof MapIndexRoute
   MapRoomsNewRoute: typeof MapRoomsNewRoute
+  MapRoomsRoomIdEditRoute: typeof MapRoomsRoomIdEditRoute
   MapRoomsRoomIdItemsSpawnRoute: typeof MapRoomsRoomIdItemsSpawnRoute
   MapRoomsRoomIdNpcsSpawnRoute: typeof MapRoomsRoomIdNpcsSpawnRoute
 }
@@ -2011,6 +2104,7 @@ interface MapRouteChildren {
 const MapRouteChildren: MapRouteChildren = {
   MapIndexRoute: MapIndexRoute,
   MapRoomsNewRoute: MapRoomsNewRoute,
+  MapRoomsRoomIdEditRoute: MapRoomsRoomIdEditRoute,
   MapRoomsRoomIdItemsSpawnRoute: MapRoomsRoomIdItemsSpawnRoute,
   MapRoomsRoomIdNpcsSpawnRoute: MapRoomsRoomIdNpcsSpawnRoute,
 }

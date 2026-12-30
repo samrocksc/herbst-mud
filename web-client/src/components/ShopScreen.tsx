@@ -1,55 +1,102 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ShopItem } from "../lib/types";
+import { buyItem } from "../lib/api";
+
+type Shop = {
+  shop_id: number;
+  name: string;
+  vendor_name: string;
+  currency_name: string;
+  gold: number;
+  items: readonly ShopItem[];
+};
 
 type Props = {
-  shop: { shop_id: number; name: string; vendor_name: string; currency_name: string; gold: number; items: readonly ShopItem[] };
+  shop: Shop;
+  characterId: number;
   onTransactionLog: (text: string) => void;
   onShopClose: () => void;
   onGoldChange: (gold: number) => void;
 };
 
+type MessageState = {
+  readonly text: string;
+  readonly success: boolean;
+};
+
 export default function ShopScreen({
   shop,
+  characterId,
   onTransactionLog,
   onShopClose,
   onGoldChange,
 }: Props) {
-  void onTransactionLog;
-  void onGoldChange;
-
+  const [gold, setGold] = useState(shop.gold);
+  const [items, setItems] = useState<readonly ShopItem[]>(shop.items);
   const [selectedItem, setSelectedItem] = useState<ShopItem | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<MessageState | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Sync local state when a new shop payload arrives over the WebSocket.
+  useEffect(() => {
+    setGold(shop.gold);
+    setItems(shop.items);
+    setSelectedItem(null);
+    setQuantity(1);
+    setMessage(null);
+  }, [shop]);
+
   const handleBuy = async () => {
-    if (!selectedItem || selectedItem.quantity <= 0) {
-      setMessage("Item is out of stock!");
+    // Re-read the live stock from local state — selectedItem may be stale.
+    const item = selectedItem ? items.find((i) => i.id === selectedItem.id) ?? selectedItem : null;
+    if (!item) {
+      setMessage({ text: "Select an item to buy first!", success: false });
       return;
     }
-    if (quantity > selectedItem.quantity) {
-      setMessage(`Only ${selectedItem.quantity} available!`);
+    if (item.quantity <= 0) {
+      setMessage({ text: "Item is out of stock!", success: false });
       return;
     }
-    if (selectedItem.price * quantity > shop.gold) {
-      setMessage("Not enough gold!");
+    if (quantity > item.quantity) {
+      setMessage({ text: `Only ${item.quantity} available!`, success: false });
       return;
     }
+    if (item.price * quantity > gold) {
+      setMessage({ text: "Not enough gold!", success: false });
+      return;
+    }
+
     setLoading(true);
     setMessage(null);
-    // TODO: Call buyItem API and update shop state
-    setLoading(false);
+    try {
+      const result = await buyItem(shop.shop_id, item.id, quantity, characterId);
+      setGold(result.gold);
+      onGoldChange(result.gold);
+      setItems((prev) =>
+        prev.map((i) => (i.id === item.id ? { ...i, quantity: result.stock } : i))
+      );
+      setSelectedItem((prev) =>
+        prev && prev.id === item.id ? { ...prev, quantity: result.stock } : prev
+      );
+      setMessage({ text: result.message, success: true });
+      onTransactionLog(result.message);
+    } catch (err) {
+      // No silent no-ops: surface the failure in both the screen and the log.
+      const text = `Purchase failed: ${err instanceof Error ? err.message : "Unknown error"}`;
+      setMessage({ text, success: false });
+      onTransactionLog(text);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSell = async () => {
     if (!selectedItem) {
-      setMessage("Select an item to sell first!");
+      setMessage({ text: "Select an item to sell first!", success: false });
       return;
     }
-    setLoading(true);
-    setMessage(null);
-    // TODO: Call sellItem API and update shop state
-    setLoading(false);
+    setMessage({ text: "Selling is not supported yet.", success: false });
   };
 
   const selectItem = (item: ShopItem) => {
@@ -58,7 +105,7 @@ export default function ShopScreen({
       setQuantity(1);
       setMessage(null);
     } else {
-      setMessage("This item is unavailable.");
+      setMessage({ text: "This item is unavailable.", success: false });
     }
   };
 
@@ -86,11 +133,11 @@ export default function ShopScreen({
         <div className="shrink-0 px-4 py-3 border-b border-border/50 bg-surface flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted uppercase tracking-wider">Gold:</span>
-            <span className="font-mono font-bold text-accent text-sm">{shop.gold}</span>
+            <span className="font-mono font-bold text-accent text-sm">{gold}</span>
             <span className="text-xs text-muted">{shop.currency_name}</span>
           </div>
           <div className="text-xs text-muted">
-            {shop.items.filter((i) => i.is_enabled && i.quantity > 0).length} items available
+            {items.filter((i) => i.is_enabled && i.quantity > 0).length} items available
           </div>
         </div>
 
@@ -100,12 +147,12 @@ export default function ShopScreen({
           <div className="flex-1 min-w-0 p-4 overflow-y-auto bg-surface/50">
             <div className="text-xs text-muted mb-2 uppercase tracking-wider">Items</div>
             <div className="grid grid-cols-2 gap-2">
-              {shop.items.filter((i) => i.is_enabled).length === 0 ? (
+              {items.filter((i) => i.is_enabled && i.quantity > 0).length === 0 ? (
                 <div className="col-span-2 text-center py-8 text-muted text-sm italic">
                   No items available for sale.
                 </div>
               ) : (
-                shop.items.filter((i) => i.is_enabled).map((item) => (
+                items.filter((i) => i.is_enabled).map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -215,10 +262,10 @@ export default function ShopScreen({
                   <button
                     type="button"
                     onClick={handleBuy}
-                    disabled={loading || !selectedItem.is_enabled}
+                    disabled={loading || !selectedItem.is_enabled || selectedItem.quantity <= 0}
                     className="w-full py-2 rounded bg-success hover:bg-success/80 text-background font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    Buy for {selectedItem.price * quantity} {shop.currency_name}
+                    {loading ? "Buying..." : `Buy for ${selectedItem.price * quantity} ${shop.currency_name}`}
                   </button>
                   <button
                     type="button"
@@ -238,8 +285,12 @@ export default function ShopScreen({
 
             {/* Message display */}
             {message && (
-              <div className={`mt-4 p-3 rounded text-[10px] font-mono ${message.startsWith("Success") ? "text-success" : "text-danger"}`}>
-                {message}
+              <div
+                className={`mt-4 p-3 rounded text-[10px] font-mono ${
+                  message.success ? "text-success" : "text-danger"
+                }`}
+              >
+                {message.text}
               </div>
             )}
           </div>

@@ -27,6 +27,7 @@ type Container struct {
 	Zone               *ZoneService
 	ReclassRerace      ReclassReraceService
 	Death              DeathService
+	Shop               ShopService
 	Client             *db.Client
 }
 
@@ -56,6 +57,7 @@ func NewContainer(client *db.Client, repos *repository.Container, logger *slog.L
 		Zone:               NewZoneService(repos.Zone, repos.NPCTemplate),
 		ReclassRerace:      NewReclassReraceService(client, logger),
 		Death:              deathSvc,
+		Shop:               NewShopService(repos.Tx),
 		Client:             client,
 	}
 }

@@ -186,6 +186,8 @@ func TestAdminMiddleware(t *testing.T) {
 
 	testSecret := "test-admin-secret"
 	os.Setenv("JWT_SECRET", testSecret)
+	// Restore the environment so later tests are not stuck with this secret.
+	t.Cleanup(func() { os.Unsetenv("JWT_SECRET") })
 
 	client, err := db.Open("postgres", "host=localhost port=5432 user=herbst password=herbst_password dbname=herbst_mud sslmode=disable")
 	if err != nil {

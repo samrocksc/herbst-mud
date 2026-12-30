@@ -10,11 +10,17 @@ export const Route = createFileRoute("/_auth/export")({
 type ExportData = Readonly<{
   version: string
   exported_at: string
-  rooms: readonly unknown[]
-  npcs: readonly unknown[]
-  skills: readonly unknown[]
-  items: readonly unknown[]
+  world?: Readonly<{ id?: unknown; name?: string }>
+  rooms?: readonly unknown[]
+  npcs?: readonly unknown[]
+  skills?: readonly unknown[]
+  zones?: readonly unknown[]
+  equipment?: readonly unknown[]
+  items?: readonly unknown[]
 }>
+
+// Guard every consumer: export payloads vary by version; never trust a key's presence.
+const countOf = (list: readonly unknown[] | undefined): number => list?.length ?? 0;
 
 type WorldInfo = Readonly<{
   id: string
@@ -44,9 +50,7 @@ function ExportPage() {
       if (response.ok) {
         const data = await response.json();
         setAvailableWorlds(data.worlds || []);
-        if (data.default) {
-          setSelectedWorldId(data.default);
-        }
+        setSelectedWorldId(String(data.worlds?.[0]?.id ?? "default"));
       }
     } catch (err) {
       console.error("Failed to fetch worlds:", err);
@@ -68,14 +72,14 @@ function ExportPage() {
       }
 
       const worldsData = await response.json();
-      const selectedWorld = worldsData.worlds?.find((w: WorldInfo) => w.id === selectedWorldId);
+      const selectedWorld = worldsData.worlds?.find((w: WorldInfo) => String(w.id) === selectedWorldId);
 
       if (!selectedWorld) {
         throw new Error(`World not found: ${selectedWorldId}`);
       }
 
       // Export the selected world
-      const exportResponse = await fetch(`${window.location.origin}/admin/export`);
+      const exportResponse = await fetch(`${window.location.origin}/admin/export?world_id=${encodeURIComponent(String(selectedWorld.id))}`);
       if (!exportResponse.ok) {
         throw new Error("Export failed: " + exportResponse.statusText);
       }
@@ -94,7 +98,7 @@ function ExportPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      setMessage(`Exported ${data.rooms.length} rooms, ${data.npcs.length} NPCs, ${data.skills.length} skills from world: ${selectedWorld.name}`);
+      setMessage(`Exported ${countOf(data.rooms)} rooms, ${countOf(data.npcs)} NPCs, ${countOf(data.skills)} skills from world: ${selectedWorld.name}`);
       setMessageType("success");
     } catch (err) {
       setMessage("Export failed: " + (err instanceof Error ? err.message : "Unknown error"));
@@ -125,7 +129,7 @@ function ExportPage() {
       const validation = await response.json();
 
       if (!validation.is_valid) {
-        setMessage("Validation failed: " + validation.errors.join(", "));
+        setMessage("Validation failed: " + (validation.errors ?? ["unknown validation error"]).join(", "));
         setMessageType("error");
         return;
       }
@@ -188,7 +192,7 @@ function ExportPage() {
       }
 
       const result = await response.json();
-      setMessage(`Wiped ${result.npcs_wiped} NPCs, ${result.rooms_wiped} rooms. Reinitialized: ${result.reinitialized.join(", ")}`);
+      setMessage(`Wiped ${result.npcs_wiped} NPCs, ${result.rooms_wiped} rooms. Reinitialized: ${(result.reinitialized ?? []).join(", ")}`);
       setMessageType("success");
       setShowWipeConfirm(false);
     } catch (err) {
@@ -294,10 +298,11 @@ function ExportPage() {
                 <div className="text-sm text-text-muted space-y-1">
                   <div>Version: {exportPreview.version}</div>
                   <div>Exported: {new Date(exportPreview.exported_at).toLocaleString()}</div>
-                  <div>Rooms: {exportPreview.rooms.length}</div>
-                  <div>NPCs: {exportPreview.npcs.length}</div>
-                  <div>Skills: {exportPreview.skills.length}</div>
-                  <div>Items: {exportPreview.items.length}</div>
+                  <div>Rooms: {countOf(exportPreview.rooms)}</div>
+                  <div>NPCs: {countOf(exportPreview.npcs)}</div>
+                  <div>Skills: {countOf(exportPreview.skills)}</div>
+                  <div>Zones: {countOf(exportPreview.zones)}</div>
+                  <div>Items/Equipment: {countOf(exportPreview.items)} / {countOf(exportPreview.equipment)}</div>
                 </div>
               </div>
             )}

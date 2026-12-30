@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from "react";
 import { useMUDSocket } from "../hooks/useMUDSocket";
 import type { ConversationState } from "../hooks/useMUDSocket";
-import type { ShopSession } from "../lib/types";
+import type { PlayerStatePayload, ShopSession } from "../lib/types";
 
 interface MUDConnectionContextType {
   state: string;
@@ -12,6 +12,7 @@ interface MUDConnectionContextType {
   shopData: ShopSession | null;
   clearShopData: () => void;
   vitals: any;
+  playerState: PlayerStatePayload | null;
   debugLog: any[];
   connect: (url: string) => void;
   send: (type: "command" | "heartbeat", payload: string) => void;
@@ -34,6 +35,7 @@ export const MUDConnectionProvider: React.FC<{ children: React.ReactNode }> = ({
       shopData: socket.shopData,
       clearShopData: socket.clearShopData,
       vitals: socket.vitals,
+      playerState: socket.playerState,
       debugLog: socket.debugLog,
       connect: socket.connect,
       send: socket.send,

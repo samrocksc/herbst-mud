@@ -84,3 +84,23 @@
 .custom-reactflow .react-flow__background {
   background-color: var(--color-surface, #f8fafc);
 }
+
+/* Zone-highlight dimming (Z slice): non-member rooms of the highlighted
+   zone fade to 25% opacity; members stay fully lit. See useZoneHighlight. */
+.react-flow .zone-dim {
+  opacity: 0.25;
+  filter: saturate(0.5);
+  transition: opacity 150ms ease;
+}
+
+/* BUG-006 fix: the pane/renderer layer (z4) was painting ABOVE the node
+   viewport (z2), so every canvas mouse click hit the pane and node clicks
+   (selection + zone paint) were dead for real users. The viewport must sit
+   ABOVE the renderer stack (z4) for nodes to be hit-testable; panels also
+   use z5+ so they stay on top of nodes. */
+.react-flow__viewport {
+  z-index: 5;
+}
+.react-flow .react-flow__node {
+  z-index: 3;
+}

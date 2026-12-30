@@ -10,6 +10,16 @@ export type Room = Readonly<{
   tags?: string[]
   version?: number
   zoneIds?: string[]
+  /** TASK-017/ADR-0008: enclosure containment. Verbatim wire key (ent StructTag). Null on the outside plane; children carry their enclosure entry room's id. */
+  parent_room_id?: number | null
+}>
+
+/** POST /api/exits/connect body: link two EXISTING rooms with an exit. */
+export type ConnectRoomsPayload = Readonly<{
+  sourceRoomId: number
+  direction: string
+  targetRoomId: number
+  oneWay: boolean
 }>
 
 export type NPC = Readonly<{

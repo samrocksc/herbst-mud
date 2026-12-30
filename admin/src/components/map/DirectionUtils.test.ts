@@ -1,6 +1,6 @@
 /* eslint-disable functional/no-return-void */
 import { describe, it, expect } from "vitest";
-import { getNoOverlapOffset, estimateNodeSize } from "./DirectionUtils";
+import { getNoOverlapOffset, estimateNodeSize, directionAnchor, cardinalHandle } from "./DirectionUtils";
 import { NODE_W, NODE_H } from "./constants";
 import type { Room } from "./types";
 
@@ -60,5 +60,48 @@ describe("getNoOverlapOffset", () => {
     const sw = getNoOverlapOffset("southwest", source, target, margin);
     expect(sw.dx).toBe(-(target.w + margin));
     expect(sw.dy).toBe(source.h + margin);
+  });
+});
+
+describe("directionAnchor", () => {
+  it("anchors cardinals at the center of their matching edge", () => {
+    expect(directionAnchor("north", 140, 100)).toEqual({ dx: 70, dy: 0 });
+    expect(directionAnchor("south", 140, 100)).toEqual({ dx: 70, dy: 100 });
+    expect(directionAnchor("east", 140, 100)).toEqual({ dx: 140, dy: 50 });
+    expect(directionAnchor("west", 140, 100)).toEqual({ dx: 0, dy: 50 });
+  });
+
+  it("anchors ordinals at the corner between their two edges", () => {
+    expect(directionAnchor("northeast", 140, 100)).toEqual({ dx: 140, dy: 0 });
+    expect(directionAnchor("northwest", 140, 100)).toEqual({ dx: 0, dy: 0 });
+    expect(directionAnchor("southeast", 140, 100)).toEqual({ dx: 140, dy: 100 });
+    expect(directionAnchor("southwest", 140, 100)).toEqual({ dx: 0, dy: 100 });
+  });
+
+  it("falls back to the east edge for unknown directions and defaults to NODE_W x NODE_H", () => {
+    expect(directionAnchor("banana")).toEqual({ dx: NODE_W, dy: NODE_H / 2 });
+    expect(directionAnchor("north")).toEqual({ dx: NODE_W / 2, dy: 0 });
+  });
+});
+
+describe("cardinalHandle", () => {
+  it("passes cardinals through unchanged", () => {
+    expect(cardinalHandle("north")).toBe("north");
+    expect(cardinalHandle("south")).toBe("south");
+    expect(cardinalHandle("east")).toBe("east");
+    expect(cardinalHandle("west")).toBe("west");
+  });
+
+  it("clamps ordinals to their vertical React Flow handle", () => {
+    expect(cardinalHandle("northeast")).toBe("north");
+    expect(cardinalHandle("northwest")).toBe("north");
+    expect(cardinalHandle("southeast")).toBe("south");
+    expect(cardinalHandle("southwest")).toBe("south");
+  });
+
+  it("falls back to east for directions without a placement offset", () => {
+    expect(cardinalHandle("banana")).toBe("east");
+    expect(cardinalHandle("up")).toBe("east");
+    expect(cardinalHandle("down")).toBe("east");
   });
 });

@@ -155,11 +155,16 @@ function InventoryView({ inventory }: { readonly inventory: readonly InventoryIt
       {inventory.map((item) => (
         <div
           key={item.id}
-          className="flex items-center justify-between px-2 py-1.5 rounded border border-border"
+          className="flex items-center justify-between gap-2 px-2 py-1.5 rounded border border-border"
         >
-          <span className="text-xs font-mono">{item.name}</span>
+          <span className="text-xs font-mono min-w-0 break-words">
+            {item.equipped ? (
+              <span className="mr-1 text-[10px] font-bold text-success" title="Equipped">E</span>
+            ) : null}
+            {item.name}
+          </span>
           {item.quantity != null ? (
-            <span className="text-[10px] text-muted">x{item.quantity}</span>
+            <span className="text-[10px] text-muted shrink-0">x{item.quantity}</span>
           ) : null}
         </div>
       ))}
@@ -226,9 +231,9 @@ export default function CharacterPanel({
   onDelete,
 }: Readonly<CharacterPanelProps>) {
   return (
-    <div className="flex flex-col h-full bg-surface border-l border-border">
+    <div className="flex flex-col h-full min-w-0 bg-surface border-l border-border">
       <div className="shrink-0 flex items-center justify-between px-3 py-2 border-b border-border md:border-b-0 gap-2">
-        <div className="flex-1 min-w-0 overflow-x-auto flex gap-1 scrollbar-thin">
+        <div className="flex-1 min-w-0 flex flex-wrap gap-1">
           <button
             type="button"
             onClick={() => onTabChange("skills")}

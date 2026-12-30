@@ -2,6 +2,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPut, apiPost, apiDelete } from "../utils/apiFetch";
 import { useWorldStore } from "../contexts/WorldStoreContext";
+import type { ConnectRoomsPayload } from "../components/map/types";
 
 type Room = Readonly<{
   id: number
@@ -12,6 +13,9 @@ type Room = Readonly<{
   exits: Record<string, number>
   posZ: number
   version: number
+  zoneIds?: string[]
+  /** TASK-017/ADR-0008: verbatim wire key. Null on the outside plane; children carry their enclosure entry room's id. */
+  parent_room_id?: number | null
 }>
 
 type RoomInput = {
@@ -24,6 +28,8 @@ type RoomInput = {
   atmosphere?: string
   tags?: string[]
   zoneIds?: string[]
+  /** ADR-0008: place the new room inside this enclosure; mapped onto the verbatim `parent_room_id` wire key. */
+  parentRoomId?: number
 }
 
 type RoomUpdate = Partial<RoomInput> & {
@@ -48,9 +54,22 @@ export function useRooms() {
 
   const createMutation = useMutation({
     mutationFn: (input: RoomInput) => {
-      const params = new URLSearchParams(currentWorld ? [["world_id", currentWorld]] : []);
-      const qs = params.toString() ? `?${params.toString()}` : "";
-      return apiPost<Room>(`${API_BASE}/api/rooms${qs}`, input);
+      // BUG-004 (client half): never guess a world silently. When no world has
+      // been selected (default), attribute-less creates landed on world "1"
+      // even though the user was working on another world. Surface the error
+      // through the create form instead.
+      if (!currentWorld || currentWorld === "default") {
+        return Promise.reject(
+          new Error("Select a world in the Dashboard before creating a room."),
+        );
+      }
+      const params = new URLSearchParams([["world_id", currentWorld]]);
+      const qs = `?${params.toString()}`;
+      // ADR-0008: the camelCase input surfaces the verbatim `parent_room_id`
+      // wire key the create endpoint binds (ParentRoomID *int).
+      const { parentRoomId, ...base } = input;
+      const body = parentRoomId == null ? base : { ...base, parent_room_id: parentRoomId };
+      return apiPost<Room>(`${API_BASE}/api/rooms${qs}`, body);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["rooms"] });
@@ -110,6 +129,22 @@ export function useRooms() {
     },
   });
 
+  const connectRoomsMutation = useMutation({
+    mutationFn: ({ sourceRoomId, direction, targetRoomId, oneWay }: ConnectRoomsPayload) => {
+      const params = new URLSearchParams(currentWorld ? [["world_id", currentWorld]] : []);
+      const qs = params.toString() ? `?${params.toString()}` : "";
+      return apiPost<{ source: Room; target: Room }>(`${API_BASE}/api/exits/connect${qs}`, {
+        sourceRoomId,
+        direction,
+        targetRoomId,
+        oneWay,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["rooms"] });
+    },
+  });
+
   return {
     rooms: roomsQuery.data ?? [],
     isLoading: roomsQuery.isLoading,
@@ -127,5 +162,21 @@ export function useRooms() {
     cleanupOrphanExits: cleanupMutation.mutate,
     createBidirectionalExit: bidirectionalExitMutation.mutateAsync,
     removeBidirectionalExit: removeBidirectionalExitMutation.mutateAsync,
+    connectRoomsAsync: connectRoomsMutation.mutateAsync,
+    isConnectingRooms: connectRoomsMutation.isPending,
   };
+}
+
+/**
+ * TASK-018/ADR-0008: children of an enclosure room (GET /api/rooms/:id/interior).
+ * Disabled on the outside plane. The query is prefix-keyed under "rooms"
+ * so the map's rooms mutations (create/update/delete/connect) invalidate it
+ * for free; it stays active only while the interior view holds it open.
+ */
+export function useInteriorRooms(enclosureId: number | null) {
+  return useQuery<Room[]>({
+    queryKey: ["rooms", "interior", enclosureId],
+    queryFn: async () => apiGet<Room[]>(`${API_BASE}/api/rooms/${enclosureId}/interior`),
+    enabled: enclosureId != null,
+  });
 }

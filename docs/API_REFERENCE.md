@@ -20,6 +20,7 @@ Complete REST API documentation for the Herbst MUD server.
 - [Characters](#characters)
 - [Rooms](#rooms)
 - [Equipment](#equipment)
+- [Shops](#shops)
 - [Skills & Talents](#skills--talents)
 - [Quests](#quests)
 - [Dialog Nodes](#dialog-nodes)
@@ -623,6 +624,66 @@ Content-Type: application/json
 ```
 
 **Authentication:** Required (Owner)
+
+---
+
+## Shops
+
+Vendor purchase flow (TASK-002 / ADR-0004). Shops are administered through
+the admin shop CRUD under `/api/shops` (JWT + admin); the game client buys
+through the player endpoint below.
+
+### Buy Shop Item
+
+```http
+POST /api/shops/{shopId}/buy?character_id=42
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "item_id": 7,
+  "quantity": 2
+}
+```
+
+**Authentication:** Required (JWT; the character must belong to the authenticated user)
+
+**Validation — the transaction commits or rolls back atomically:**
+- Character exists, is not an NPC, and belongs to the caller.
+- Shop exists and is active, and is in the character's current world.
+- A vendor NPC instance for the shop's template stands in the character's room.
+- Item belongs to the shop and is enabled; `quantity` is between 1 and 100.
+- Shop item stock is decremented only if sufficient stock remains.
+- Character gold is debited only if the balance covers `price × quantity` (never negative).
+- One owned, unequipped equipment instance is minted per purchased unit.
+
+**Success Response (200):**
+```json
+{
+  "success": true,
+  "message": "Bought Rolling Pin x2 for 30 gold.",
+  "gold": 170,
+  "stock": 8,
+  "item": {
+    "id": 7,
+    "name": "Rolling Pin",
+    "equipment_template_id": 12,
+    "price": 15,
+    "quantity": 8
+  },
+  "instance_ids": [101, 102]
+}
+```
+
+**Error Responses:**
+- `400` — invalid quantity, malformed request, or missing `character_id` query param
+- `401` — missing or invalid JWT
+- `402` — insufficient gold (payment failed; transaction rolled back)
+- `404` — shop, shop item, or character not found; a character that is not the caller's is also reported as 404
+- `409` — business rule: shop closed, item disabled, wrong world, vendor absent, or insufficient stock
+- `500` — internal failure (transaction rolled back)
+
+**Client:** `web-client` calls this via `buyItem()` in `web-client/src/lib/api.ts`; the shop screen updates gold, stock, inventory, and the transaction log from the response.
 
 ---
 

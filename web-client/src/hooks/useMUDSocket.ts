@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RoomScreenPayload, VitalsPayload, ShopSession } from "../lib/types";
+import type { PlayerStatePayload, RoomScreenPayload, VitalsPayload, ShopSession } from "../lib/types";
 
 export type ConnectionState = "idle" | "connecting" | "connected" | "error" | "closed";
 
 export type WSLine = {
   id: number;
   text: string;
-  kind: "system" | "output" | "error" | "input" | "ping" | "notification";
+  // "combat" lines come from the combat engine (TASK-009): Scrollback hides
+  // them by kind — they render in CombatScreen's log instead.
+  kind: "system" | "output" | "error" | "input" | "ping" | "notification" | "combat";
+  tone?: "negative" | "positive" | string;
   timestamp: number;
 };
 
@@ -47,6 +50,7 @@ interface HookRefs {
   conversationRef: { current: ConversationState | null };
   shopDataRef: { current: ShopSession | null };
   vitalsRef: { current: VitalsPayload | null };
+  playerStateRef: { current: PlayerStatePayload | null };
   debugLogRef: { current: DebugEntry[] };
   wsRef: { current: WebSocket | null };
   urlRef: { current: string | null };
@@ -73,6 +77,7 @@ export function useMUDSocket() {
     setShopData(null);
   }, []);
   const [vitals, setVitals] = useState<VitalsPayload | null>(null);
+  const [playerState, setPlayerState] = useState<PlayerStatePayload | null>(null);
   const [debugLog, setDebugLog] = useState<DebugEntry[]>([]);
 
   // Create a unique identity for this hook instance - always first
@@ -88,6 +93,7 @@ export function useMUDSocket() {
       conversationRef: { current: null },
       shopDataRef: { current: null },
       vitalsRef: { current: null },
+      playerStateRef: { current: null },
       debugLogRef: { current: [] },
       wsRef: { current: null },
       urlRef: { current: null },
@@ -106,6 +112,7 @@ export function useMUDSocket() {
   const conversationRef = refs.conversationRef;
   const shopDataRef = refs.shopDataRef;
   const vitalsRef = refs.vitalsRef;
+  const playerStateRef = refs.playerStateRef;
   const debugLogRef = refs.debugLogRef;
   const wsRef = refs.wsRef;
   const urlRef = refs.urlRef;
@@ -169,6 +176,7 @@ export function useMUDSocket() {
     linesRef.current = [];
     roomScreenRef.current = null;
     conversationRef.current = null;
+    playerStateRef.current = null;
     logDebug("state", "connecting", url);
 
     const ws = new WebSocket(url);
@@ -184,7 +192,7 @@ export function useMUDSocket() {
     ws.onmessage = (e) => {
       logDebug("recv", "raw", String(e.data));
       try {
-        const msg = JSON.parse(e.data) as { type: string; text?: string; data?: unknown; timestamp?: number };
+        const msg = JSON.parse(e.data) as { type: string; kind?: string; tone?: string; room?: number; text?: string; data?: unknown; timestamp?: number };
         logDebug("recv", `type=${msg.type}`, JSON.stringify(msg).slice(0, 500));
 
         if (msg.type === "screen" && msg.data) {
@@ -208,6 +216,19 @@ export function useMUDSocket() {
           return;
         }
 
+        // TASK-008: player_state pushes carry gold/XP/level plus vitals so
+        // the header stays synced with the DB after kills and on connect.
+        // The payload is a superset of VitalsPayload, so it drives both states.
+        if (msg.type === "player_state" && msg.data) {
+          logDebug("state", "player_state payload received");
+          const ps = msg.data as PlayerStatePayload;
+          playerStateRef.current = ps;
+          setPlayerState(ps);
+          vitalsRef.current = ps;
+          setVitals(ps);
+          return;
+        }
+
         if (msg.type === "shop" && msg.data) {
           logDebug("state", "shop payload received");
           const shopPayload = msg.data as ShopSession;
@@ -216,14 +237,22 @@ export function useMUDSocket() {
           return;
         }
 
+        // TASK-008: heartbeat replies ("pong") are debug-only — they no
+        // longer produce orphan scrollback lines.
+        if (msg.type === "ping") {
+          return;
+        }
+
         const kind: WSLine["kind"] =
-          msg.type === "output" ? "output" :
+          msg.kind === "refusal" || msg.type === "refusal"
+            ? (msg.tone === "negative" ? "error" : "output")
+            :           msg.type === "output" ? "output" :
           msg.type === "system" ? "system" :
           msg.type === "error" ? "error" :
           msg.type === "ping" ? "ping" :
           msg.type === "notification" ? "notification" : "output";
 
-        const newLine: WSLine = { id: ++globalLineId, text: msg.text ?? "", kind, timestamp: msg.timestamp ?? Date.now() };
+        const newLine: WSLine = { id: ++globalLineId, text: msg.text ?? "", kind, tone: msg.tone, timestamp: msg.timestamp ?? Date.now() };
         linesRef.current = [...linesRef.current, newLine];
         setLines(linesRef.current);
       } catch (err) {
@@ -293,6 +322,7 @@ export function useMUDSocket() {
   const setRoomScreenRef = useRef(setRoomScreen);
   const setConversationRef = useRef(setConversation);
   const setVitalsRef = useRef(setVitals);
+  const setPlayerStateRef = useRef(setPlayerState);
   const setDebugLogRef = useRef(setDebugLog);
 
   useEffect(() => {
@@ -301,8 +331,9 @@ export function useMUDSocket() {
     setRoomScreenRef.current = setRoomScreen;
     setConversationRef.current = setConversation;
     setVitalsRef.current = setVitals;
+    setPlayerStateRef.current = setPlayerState;
     setDebugLogRef.current = setDebugLog;
-  }, [setState, setLines, setRoomScreen, setConversation, setVitals, setDebugLog]);
+  }, [setState, setLines, setRoomScreen, setConversation, setVitals, setPlayerState, setDebugLog]);
 
   // Heartbeat every 25s to keep connection alive
   useEffect(() => {
@@ -318,6 +349,7 @@ export function useMUDSocket() {
     if (refs.roomScreenRef.current) setRoomScreenRef.current(refs.roomScreenRef.current);
     if (refs.conversationRef.current) setConversationRef.current(refs.conversationRef.current);
     if (refs.vitalsRef.current) setVitalsRef.current(refs.vitalsRef.current);
+    if (refs.playerStateRef.current) setPlayerStateRef.current(refs.playerStateRef.current);
     setStateRef.current(refs.stateRef.current);
   }, []);
 
@@ -330,6 +362,7 @@ export function useMUDSocket() {
     shopData,
     clearShopData,
     vitals,
+    playerState,
     debugLog,
     connect: cached.connect,
     send: cached.send,

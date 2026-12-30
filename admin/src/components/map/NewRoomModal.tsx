@@ -10,6 +10,8 @@ type NewRoomModalProps = Readonly<{
   open: boolean;
   parentRoom: Room | null;
   direction: string | null;
+  /** TASK-018: set when the toolbar "+" runs inside an enclosure drill-in. */
+  insideEnclosure?: Room | null;
   onConfirm: (input: { name: string; description: string }) => void;
   onCancel: () => void;
   isLoading?: boolean;
@@ -19,6 +21,7 @@ export function NewRoomModal({
   open,
   parentRoom,
   direction,
+  insideEnclosure = null,
   onConfirm,
   onCancel,
   isLoading,
@@ -27,9 +30,11 @@ export function NewRoomModal({
   const [description, setDescription] = useState("");
 
   useEffect(() => {
-    if (open && parentRoom) {
+    // Reset on every open so the hoisted toolbar instance (parentRoom null)
+    // starts fresh instead of carrying stale values between uses.
+    if (open) {
       setName("New Room");
-      setDescription(parentRoom.description ?? "");
+      setDescription(parentRoom?.description ?? "");
     }
   }, [open, parentRoom]);
 
@@ -39,13 +44,22 @@ export function NewRoomModal({
     onConfirm({ name: name.trim(), description: description.trim() });
   };
 
+  const title = direction
+    ? `Add Room to the ${direction}`
+    : insideEnclosure
+      ? `Add Room inside ${insideEnclosure.name}`
+      : "Add Room";
+
   return (
-    <Modal
-      isOpen={open}
-      onClose={onCancel}
-      title={direction ? `Add Room to the ${direction}` : "Add Room"}
-    >
+    <Modal isOpen={open} onClose={onCancel} title={title}>
       <form onSubmit={handleSubmit} className="space-y-3">
+        {insideEnclosure && (
+          <p className="text-xs text-text-muted" data-testid="new-room-parent-hint">
+            {"Created inside "}
+            <strong>{insideEnclosure.name}</strong>
+            {" — the new room's parent_room_id is pre-selected to this enclosure entry."}
+          </p>
+        )}
         <FormField label="Name" value={name} onChange={setName} required autoFocus />
         <TextareaField
           label="Description"

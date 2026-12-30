@@ -8,6 +8,8 @@ type RoomDeleteModalProps = Readonly<{
   room: Room | null;
   affectedCharacterCount?: number;
   orphanExitCount?: number;
+  /** TASK-018/ADR-0008: children cascade with the enclosure (FK ON DELETE CASCADE). */
+  interiorChildCount?: number;
   onConfirm: () => void;
   onCancel: () => void;
   isLoading?: boolean;
@@ -18,6 +20,7 @@ export function RoomDeleteModal({
   room,
   affectedCharacterCount = 0,
   orphanExitCount = 0,
+  interiorChildCount = 0,
   onConfirm,
   onCancel,
   isLoading,
@@ -43,6 +46,11 @@ export function RoomDeleteModal({
           <ul className="list-disc list-inside ml-2">
             <li>{affectedCharacterCount} character(s) currently in this room will be relocated</li>
             <li>{orphanExitCount} exit(s) in other rooms will be cleaned up</li>
+            {interiorChildCount > 0 && (
+              <li data-testid="delete-cascade-note">
+                {interiorChildCount} interior room(s) inside this enclosure will also be deleted (cascade)
+              </li>
+            )}
           </ul>
         </div>
         <p className="text-text-muted text-xs">

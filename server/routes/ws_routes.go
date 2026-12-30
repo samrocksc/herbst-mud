@@ -1220,6 +1220,8 @@ func tryShop(targetName string, wsc *WSConn, repos *repository.Container) string
 	}
 
 	// Send shop screen event to client
+	// "gold" is the buying character's balance — the shop UI budgets
+	// purchases against the player's gold, not the vendor's reserves.
 	wsc.send(ServerMessage{
 		Type: "shop",
 		Text: shop.Name,
@@ -1229,7 +1231,7 @@ func tryShop(targetName string, wsc *WSConn, repos *repository.Container) string
 			"vendor_name":     targetNPC.Name,
 			"npc_template_id": targetNPC.NpcTemplateID,
 			"currency_name":   "gold",
-			"gold":            shop.GoldReserves,
+			"gold":            char.GoldCredits,
 			"items":           items,
 		},
 		Timestamp: time.Now().UnixMilli(),

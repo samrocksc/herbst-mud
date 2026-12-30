@@ -15,32 +15,14 @@ type Props = {
   lines: WSLine[]
 };
 
-// Combat messages are filtered out - they appear in the CombatScreen instead
-function isCombatMessage(text: string): boolean {
-  // Combat messages start with these emoji prefixes or contain combat keywords
-  const combatPrefixes = ["⚔", "🎲", "✨", "☠", "🛡️"];
-  const combatKeywords = ["hit", "miss", "crit", "fumble", "damage", "Combat", "combat"];
-
-  for (const prefix of combatPrefixes) {
-    if (text.startsWith(prefix)) {
-      return true;
-    }
-  }
-
-  const lower = text.toLowerCase();
-  for (const keyword of combatKeywords) {
-    if (lower.includes(keyword)) {
-      return true;
-    }
-  }
-
-  return false;
-}
+// Combat lines are filtered out by their explicit kind (set by the combat
+// engine in GameScreen) — they render in the CombatScreen log instead.
+// No keyword sniffing: server text that merely says "damage" stays visible.
 
 export default function Scrollback({ lines }: Props) {
   return (
     <div className="flex flex-col min-h-full">
-      {lines.filter((line) => !isCombatMessage(line.text)).map((line) => (
+      {lines.filter((line) => line.kind !== "combat").map((line) => (
         line.text === "" ? (
           <div key={line.id} className="h-1" />
         ) : (

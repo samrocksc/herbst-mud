@@ -1,5 +1,5 @@
 /* eslint-disable functional/no-mixed-types, functional/prefer-immutable-types */
-import { useState, memo } from "react";
+import { memo } from "react";
 import type { Room } from "./types";
 import { ALL_DIRECTIONS } from "./DirectionUtils";
 import { Button } from "../Button";
@@ -11,10 +11,13 @@ import { RoomDeleteModal } from "./RoomDeleteModal";
 type RoomDetailPanelProps = {
   selectedRoom: Room;
   rooms: Room[];
-  zLevels: Map<number, number>;
+  zLevels: ReadonlyMap<number, number>;
   onSelectRoom: (room: Room | null) => void;
   onEditRoom: (room: Room) => void;
-  onDeleteRoom: (roomId: number) => void;
+  /** TASK-018: drill into the selected room's enclosure ("Edit inside"). */
+  onEnterEnclosure?: (room: Room) => void;
+  /** TASK-018: enclosure context for the panel's add-room modal (interior view). */
+  insideEnclosure?: Room | null;
   onRequestDeleteRoom?: (roomId: number) => void;
   onRequestAddRoom: (dir: string) => void;
   addRoomModal?: {
@@ -37,7 +40,8 @@ export const RoomDetailPanel = memo(function RoomDetailPanel({
   zLevels,
   onSelectRoom,
   onEditRoom,
-  onDeleteRoom,
+  onEnterEnclosure,
+  insideEnclosure,
   onRequestDeleteRoom,
   onRequestAddRoom,
   addRoomModal,
@@ -49,6 +53,11 @@ export const RoomDetailPanel = memo(function RoomDetailPanel({
   onCancelDeleteRoom,
   isDeletingRoom,
 }: RoomDetailPanelProps) {
+  // TASK-018: the selected room's interior count drives both the "Edit
+  // inside" drill-in action and the cascade line in the delete confirm.
+  const interiorChildCount = rooms.filter(
+    (r) => r.parent_room_id != null && r.parent_room_id === selectedRoom.id,
+  ).length;
 
   return (
     <>
@@ -151,26 +160,43 @@ export const RoomDetailPanel = memo(function RoomDetailPanel({
         </div>
       </div>
 
-      <div className="p-3 border-t border-border flex gap-2 flex-shrink-0">
-        <Button variant="accent" size="md" fullWidth onClick={() => onEditRoom(selectedRoom)}>
-          Edit Room
-        </Button>
-        {onRequestDeleteRoom && (
+      <div className="p-3 border-t border-border flex-shrink-0">
+        {/* TASK-018 scope 1: "Edit inside" replaces the enclosure dead-end. */}
+        {interiorChildCount > 0 && onEnterEnclosure && (
           <Button
-            variant="danger"
+            variant="outline"
             size="md"
             fullWidth
-            onClick={() => onRequestDeleteRoom(selectedRoom.id)}
+            className="mb-2"
+            onClick={() => onEnterEnclosure(selectedRoom)}
           >
-            Delete Room
+            {"🏛 Edit inside ("}
+            {interiorChildCount}
+            {")"}
           </Button>
         )}
+        <div className="flex gap-2">
+          <Button variant="accent" size="md" fullWidth onClick={() => onEditRoom(selectedRoom)}>
+            Edit Room
+          </Button>
+          {onRequestDeleteRoom && (
+            <Button
+              variant="danger"
+              size="md"
+              fullWidth
+              onClick={() => onRequestDeleteRoom(selectedRoom.id)}
+            >
+              Delete Room
+            </Button>
+          )}
+        </div>
       </div>
 
       {onRequestDeleteRoom && deleteRoomModalOpen && onConfirmDeleteRoom && onCancelDeleteRoom && (
         <RoomDeleteModal
           open={deleteRoomModalOpen}
           room={selectedRoom}
+          interiorChildCount={interiorChildCount}
           onConfirm={onConfirmDeleteRoom}
           onCancel={onCancelDeleteRoom}
           isLoading={isDeletingRoom}
@@ -182,6 +208,7 @@ export const RoomDetailPanel = memo(function RoomDetailPanel({
           open={addRoomModal.open}
           parentRoom={addRoomModal.fromRoom}
           direction={addRoomModal.dir}
+          insideEnclosure={insideEnclosure ?? null}
           onConfirm={onConfirmAddRoom}
           onCancel={onCancelAddRoom}
           isLoading={isAddingRoom}

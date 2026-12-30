@@ -12,7 +12,6 @@ type MapCanvasProps = Readonly<{
   selectedRoom: Room | null
   zoom: number
   panOffset: { x: number; y: number }
-  isDragging: boolean
   onWheel: (e: WheelEvent) => void
   onSelectRoom: (room: Room | null) => void
   getNPCsInRoom: (roomId: number) => NPC[]
@@ -23,7 +22,7 @@ type MapCanvasProps = Readonly<{
 }>
 
 export function MapCanvas({
-  rooms, nodePositions, selectedRoom, zoom, panOffset, isDragging,
+  rooms, nodePositions, selectedRoom, zoom, panOffset,
   onWheel, onSelectRoom,
   getNPCsInRoom, getEquipmentInRoom, viewportRef,
   currentZLevel, onCreateRoom,
@@ -56,7 +55,6 @@ export function MapCanvas({
             <RoomNode
               key={room.id}
               room={room}
-              pos={pos}
               isSelected={selectedRoom?.id === room.id}
               roomNpcs={getNPCsInRoom(room.id)}
               roomItems={getEquipmentInRoom(room.id)}

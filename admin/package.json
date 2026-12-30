@@ -17,8 +17,10 @@
     "@tanstack/react-router": "^1.157.3",
     "@xyflow/react": "^12.10.1",
     "immer": "^11.1.11",
+    "pino": "^10.4.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "react-error-boundary": "^6.1.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

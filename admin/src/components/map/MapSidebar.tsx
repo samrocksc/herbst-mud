@@ -5,16 +5,19 @@ import { DashboardIcon } from "../icons/DashboardIcon";
 import { NPCsIcon } from "../icons/NPCsIcon";
 import { ItemsIcon } from "../icons/ItemsIcon";
 import type { Room, NPC } from "./types";
-import { ZonesPanel } from "./ZonesPanel";
+import { ZoneLegend } from "./ZoneLegend";
+import type { ZonePaintController } from "./ZonePaintTool";
 
 type MapSidebarProps = Readonly<{
   rooms: Room[]
   npcs: NPC[]
-  zLevels: Map<number, number>
+  zLevels: ReadonlyMap<number, number>
   currentZLevel: number
   selectedRoom: Room | null
   setCurrentZLevel: (z: number) => void
   setSelectedRoom: (room: Room | null) => void
+  /** Shared paint controller so canvas clicks bridge to the paint tool. */
+  paintController?: ZonePaintController
 }>
 
 export function MapSidebar({
@@ -25,6 +28,7 @@ export function MapSidebar({
   selectedRoom,
   setCurrentZLevel,
   setSelectedRoom,
+  paintController,
 }: MapSidebarProps) {
   const zLevelRange = Array.from(new Set(Array.from(zLevels.values()))).sort((a, b) => a - b);
   const roomsOnFloor = Array.from(zLevels.values()).filter((z) => z === currentZLevel).length;
@@ -89,8 +93,8 @@ export function MapSidebar({
         </Link>
       </div>
 
-      {/* Zones section (admin can manually add zones, manage room chips) */}
-      <ZonesPanel />
+      {/* Zones section: read-only legend + paint mode. CRUD lives on /zones. */}
+      <ZoneLegend withPaintTool controller={paintController} />
 
       {/* Add Room button */}
       <div className="p-3 border-b border-border">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CombatTarget, CombatLogEntry, CharacterSkill } from "../lib/types";
 import type { EquipmentItem } from "../lib/api";
-import { getCombatStatus, applyDamage, healCharacter, getCharacterEquipment, adjustMana } from "../lib/api";
+import { getCombatStatus, applyDamage, healCharacter, getCharacterEquipment, adjustMana, adjustStamina } from "../lib/api";
 import {
   rollD20,
   calculatePlayerDamage,
@@ -13,8 +13,10 @@ import {
 
 const TICK_MS = 1500;
 
-// AbilityData represents an ability for combat display
-type AbilityData = {
+// AbilityData represents an ability for combat display. Each ability now
+// carries its own effects (TASK-008) so the engine resolves the right
+// effect for the queued ability instead of falling back to a global list.
+export type AbilityData = {
   readonly id: number;
   readonly name: string;
   readonly description?: string;
@@ -23,14 +25,17 @@ type AbilityData = {
   readonly manaCost?: number;
   readonly staminaCost?: number;
   readonly cooldown?: number;
+  readonly effects?: readonly EffectData[];
 };
 
-// EffectData represents an ability effect
-type EffectData = {
+// EffectData represents an ability effect.
+export type EffectData = {
   readonly effectType: string;
   readonly effectMessage?: string;
   readonly target: string;
   readonly value: number;
+  readonly duration?: number;
+  readonly sortOrder?: number;
 };
 
 type Props = {
@@ -41,13 +46,27 @@ type Props = {
   initialMaxHP: number;
   initialMana: number;
   initialMaxMana: number;
+  initialStamina: number;
+  initialMaxStamina: number;
   skills: readonly CharacterSkill[];
   onLog: (text: string, kind: CombatLogEntry["kind"]) => void;
+  // Escape-roll outcome must reach scrollback even after the combat panel
+  // closes (kind "flee" lines are hidden from scrollback by design).
+  onFleeResult?: (text: string) => void;
   onCombatEnd: () => void;
   onPlayerHPChange: (hp: number) => void;
-  // Optional: pass ability details to display messages
+  // Optional: push merged vitals whenever the engine changes HP/STA/MANA
+  // so the header stays in sync mid-combat (TASK-008 item 5).
+  onVitals?: (v: {
+    hp: number;
+    maxHP: number;
+    stamina: number;
+    maxStamina: number;
+    mana: number;
+    maxMana: number;
+  }) => void;
+  // Optional: pass ability details (now with per-ability effects)
   abilities?: readonly AbilityData[];
-  effects?: readonly EffectData[];
 };
 
 export function useCombatEngine({
@@ -58,11 +77,14 @@ export function useCombatEngine({
   initialMaxHP,
   initialMana,
   initialMaxMana,
+  initialStamina,
+  initialMaxStamina,
   onLog,
+  onFleeResult,
   onCombatEnd,
   onPlayerHPChange,
+  onVitals,
   abilities = [],
-  effects = [],
 }: Props) {
   const [inCombat, setInCombat] = useState(false);
   const [targets, setTargets] = useState<CombatTarget[]>([]);
@@ -72,10 +94,18 @@ export function useCombatEngine({
   const [playerHP, setPlayerHP] = useState(initialHP);
   const [playerMana, setPlayerMana] = useState(initialMana);
   const [playerMaxMana, setPlayerMaxMana] = useState(initialMaxMana);
+  const [playerStamina, setPlayerStamina] = useState(initialStamina);
+  const [playerMaxStamina, setPlayerMaxStamina] = useState(initialMaxStamina);
+  const [cooldowns, setCooldowns] = useState<Record<string, number>>({});
 
   const targetsRef = useRef(targets);
   const playerHPRef = useRef(playerHP);
   const playerManaRef = useRef(playerMana);
+  const playerStaminaRef = useRef(playerStamina);
+  const playerMaxManaRef = useRef(playerMaxMana);
+  const playerMaxStaminaRef = useRef(playerMaxStamina);
+  const cooldownsRef = useRef(cooldowns);
+  const stunnedRoundsRef = useRef<Record<number, number>>({});
   const inCombatRef = useRef(inCombat);
   const roundRef = useRef(round);
   const queuedRef = useRef(queuedAction);
@@ -85,9 +115,25 @@ export function useCombatEngine({
   targetsRef.current = targets;
   playerHPRef.current = playerHP;
   playerManaRef.current = playerMana;
+  playerStaminaRef.current = playerStamina;
+  playerMaxManaRef.current = playerMaxMana;
+  playerMaxStaminaRef.current = playerMaxStamina;
+  cooldownsRef.current = cooldowns;
   inCombatRef.current = inCombat;
   roundRef.current = round;
   queuedRef.current = queuedAction;
+
+  // pushVitals notifies the host (header) of every HP/STA/MANA change.
+  const pushVitals = useCallback(() => {
+    onVitals?.({
+      hp: playerHPRef.current,
+      maxHP: initialMaxHP,
+      stamina: playerStaminaRef.current,
+      maxStamina: playerMaxStaminaRef.current,
+      mana: playerManaRef.current,
+      maxMana: playerMaxManaRef.current,
+    });
+  }, [onVitals, initialMaxHP]);
 
   const addLog = useCallback(
     (text: string, kind: CombatLogEntry["kind"]) => {
@@ -206,7 +252,23 @@ export function useCombatEngine({
       const finalDamage = isCrit ? damage * 2 : damage;
       console.log("[Combat] Attack:", target.name, "damage:", damage, "final:", finalDamage, "isCrit:", isCrit, "equipment count:", equipmentRef.current.length);
 
-      const dmgResult = await applyDamage(target.id, finalDamage, characterID);
+      let dmgResult: Awaited<ReturnType<typeof applyDamage>>;
+      try {
+        dmgResult = await applyDamage(target.id, finalDamage, characterID);
+      } catch (err) {
+        // TASK-012: a zone-policy refusal (409) carries the zone-named
+        // server line — surface it and end combat instead of looping
+        // against the refusal every tick.
+        addLog(`✗ ${err instanceof Error ? err.message : String(err)}`, "error");
+        setInCombat(false);
+        inCombatRef.current = false;
+        if (tickRef.current) {
+          clearInterval(tickRef.current);
+          tickRef.current = null;
+        }
+        onCombatEnd();
+        return;
+      }
       if (dmgResult.messages && dmgResult.messages.length > 0) {
         for (const msg of dmgResult.messages) {
           addLog(msg, "system");
@@ -231,63 +293,131 @@ export function useCombatEngine({
         addLog(`⚔ You hit ${target.name} for ${finalDamage} damage!`, "hit");
       }
     },
-    [characterID, characterLevel, characterStrength, addLog, fetchTargetHP, equipmentRef]
+    [characterID, characterLevel, characterStrength, addLog, fetchTargetHP, equipmentRef, onCombatEnd]
   );
 
   const performPlayerAbility = useCallback(
-    async (target: CombatTarget, ability: AbilityData, effect: EffectData) => {
-      // Check mana/stamina cost (use manaRef for current mana value)
-      if (ability.manaCost && playerManaRef.current < ability.manaCost) {
-        addLog(`Not enough mana for ${ability.name}`, "error");
+    async (target: CombatTarget, ability: AbilityData) => {
+      const abilityEffects = [...(ability.effects ?? [])].sort(
+        (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+      );
+
+      // Costs: mana and stamina are separate pools (Slap costs STAMINA).
+      const manaCost = ability.manaCost ?? 0;
+      const staminaCost = ability.staminaCost ?? 0;
+      if (manaCost > 0 && playerManaRef.current < manaCost) {
+        addLog(`Not enough mana for ${ability.name} (${manaCost} needed).`, "error");
         return;
       }
-      if (ability.staminaCost && playerManaRef.current < ability.staminaCost) {
-        addLog(`Not enough stamina for ${ability.name}`, "error");
+      if (staminaCost > 0 && playerStaminaRef.current < staminaCost) {
+        addLog(`Not enough stamina for ${ability.name} (${staminaCost} needed).`, "error");
         return;
       }
 
-      // Apply costs - deduct from server and update local state
-      if (ability.manaCost) {
-        try {
-          const result = await adjustMana(characterID, -ability.manaCost);
+      // Deduct costs via the server combat endpoints, then mirror locally.
+      try {
+        if (manaCost > 0) {
+          const result = await adjustMana(characterID, -manaCost);
+          playerManaRef.current = result.mana;
           setPlayerMana(result.mana);
-          setPlayerMaxMana(result.maxMana);
-          console.log(`[COMBAT] Mana after deduction: ${result.mana}/${result.maxMana}`);
-        } catch (err) {
-          console.error(`Failed to deduct mana: ${err}`);
+          if (result.maxMana > 0) setPlayerMaxMana(result.maxMana);
         }
+        if (staminaCost > 0) {
+          const result = await adjustStamina(characterID, -staminaCost);
+          playerStaminaRef.current = result.stamina;
+          setPlayerStamina(result.stamina);
+          if (result.maxStamina > 0) setPlayerMaxStamina(result.maxStamina);
+        }
+        pushVitals();
+      } catch (err) {
+        // TASK-009 P1: a failed deduction aborts the ability — never cast
+        // for free, and never swallow the error silently.
+        addLog(`✗ ${ability.name} aborted — cost deduction failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+        return;
       }
 
-      // Show the cast message first (if available)
-      const castMsg = formatCombatMessage(ability, effect, target.name);
+      // Cast line first (template messages take priority).
+      const firstEffect: EffectData = abilityEffects[0] ?? { effectType: "", target: "enemy", value: 0 };
+      const castMsg = formatCombatMessage(ability, firstEffect, target.name);
       if (castMsg) {
         addLog(castMsg, "system");
       }
 
-      if (effect.effectType === "damage") {
-        const dmgResult = await applyDamage(target.id, effect.value, characterID);
-        if (dmgResult.messages && dmgResult.messages.length > 0) {
-          for (const msg of dmgResult.messages) {
-            addLog(msg, "system");
-          }
-        }
-        if (dmgResult.defeated && dmgResult.gold_dropped && dmgResult.gold_dropped > 0) {
-          addLog(`💰 ${target.name} drops ${dmgResult.gold_dropped} gold!`, "system");
-        }
-        // Log the damage message showing ability name and damage dealt
-        addLog(`Your ${ability.name} hits ${target.name} for ${effect.value} damage!`, "hit");
+      // Start the cooldown (ticks remaining).
+      const cdTicks = ability.cooldown ?? 0;
+      if (cdTicks > 0) {
+        const next = { ...cooldownsRef.current, [ability.name]: cdTicks };
+        cooldownsRef.current = next;
+        setCooldowns(next);
       }
 
-      const newHP = await fetchTargetHP(target.id);
-      if (newHP != null) {
-        const updated = targetsRef.current.map((t) =>
-          t.id === target.id ? { ...t, hp: newHP } : t
-        );
-        targetsRef.current = updated;
-        setTargets(updated);
+      // Resolve each effect in order: damage / stun / heal.
+      let damagedTarget = false;
+      for (const effect of abilityEffects) {
+        if (effect.effectType === "damage") {
+          damagedTarget = true;
+          let dmgResult: Awaited<ReturnType<typeof applyDamage>>;
+          try {
+            dmgResult = await applyDamage(target.id, effect.value, characterID);
+          } catch (err) {
+            // TASK-012: zone-policy refusals abort the ability (costs are
+            // already paid) with the server's zone-named refusal line.
+            addLog(`✗ ${ability.name} aborted: ${err instanceof Error ? err.message : String(err)}`, "error");
+            setInCombat(false);
+            inCombatRef.current = false;
+            if (tickRef.current) {
+              clearInterval(tickRef.current);
+              tickRef.current = null;
+            }
+            onCombatEnd();
+            return;
+          }
+          for (const msg of dmgResult.messages ?? []) addLog(msg, "system");
+          if (dmgResult.defeated && dmgResult.gold_dropped && dmgResult.gold_dropped > 0) {
+            addLog(`💰 ${target.name} drops ${dmgResult.gold_dropped} gold!`, "system");
+          }
+          addLog(`💥 Your ${ability.name} hits ${target.name} for ${effect.value} damage!`, "hit");
+        } else if (effect.effectType === "stun") {
+          const rounds = effect.value > 0 ? effect.value : (effect.duration ?? 0) > 0 ? (effect.duration ?? 1) : 1;
+          const next = {
+            ...stunnedRoundsRef.current,
+            [target.id]: (stunnedRoundsRef.current[target.id] ?? 0) + rounds,
+          };
+          stunnedRoundsRef.current = next;
+          addLog(`⏳ ${target.name} is stunned for ${rounds} round(s)!`, "system");
+          const updated = targetsRef.current.map((t) =>
+            t.id === target.id ? { ...t, stunned: true } : t
+          );
+          targetsRef.current = updated;
+          setTargets(updated);
+        } else if (effect.effectType === "heal") {
+          try {
+            const result = await healCharacter(characterID, effect.value);
+            playerHPRef.current = result.hp;
+            setPlayerHP(result.hp);
+            onPlayerHPChange(result.hp);
+            addLog(`✨ ${ability.name} heals you for ${effect.value} HP (${result.hp}/${result.maxHp}).`, "heal");
+            pushVitals();
+          } catch (err) {
+            // TASK-009 P1: surface the failure in the combat log — no silent
+            // console-only handling (costs were already paid).
+            addLog(`✗ ${ability.name} heal failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+          }
+        }
+      }
+
+      if (damagedTarget) {
+        const newHP = await fetchTargetHP(target.id);
+        if (newHP != null) {
+          const updated = targetsRef.current.map((t) =>
+            t.id === target.id ? { ...t, hp: newHP } : t
+          );
+          targetsRef.current = updated;
+          setTargets(updated);
+        }
       }
     },
-    [characterID, addLog, formatCombatMessage, fetchTargetHP]
+    [characterID, addLog, formatCombatMessage, fetchTargetHP, pushVitals, onPlayerHPChange, onCombatEnd]
   );
 
   const performEnemyTurn = useCallback(async () => {
@@ -296,6 +426,28 @@ export function useCombatEngine({
     if (aliveTargets.length === 0) return;
 
     const target = aliveTargets[0];
+
+    // TASK-008: a stunned enemy loses its turn; the stun ticks down here.
+    const stunLeft = stunnedRoundsRef.current[target.id] ?? 0;
+    if (stunLeft > 0) {
+      const nextStun = { ...stunnedRoundsRef.current };
+      const remaining = stunLeft - 1;
+      if (remaining > 0) {
+        nextStun[target.id] = remaining;
+        addLog(`💫 ${target.name} is stunned and cannot act! (${remaining} round(s) left)`, "system");
+      } else {
+        delete nextStun[target.id];
+        addLog(`💫 ${target.name} shakes off the stun.`, "system");
+      }
+      stunnedRoundsRef.current = nextStun;
+      const updated = targetsRef.current.map((t) =>
+        t.id === target.id ? { ...t, stunned: remaining > 0 } : t
+      );
+      targetsRef.current = updated;
+      setTargets(updated);
+      return;
+    }
+
     const enemyDexMod = Math.floor((target.level ?? 1) / 3);
     const { roll, total, isCrit, isFumble } = rollD20(enemyDexMod);
     const playerAC = calculateEnemyAC(characterLevel);
@@ -311,11 +463,18 @@ export function useCombatEngine({
     }
 
     const damage = calculateEnemyDamage(target.level ?? 1, isCrit);
-    await applyDamage(characterID, damage);
+    const dmgResult = await applyDamage(characterID, damage);
 
-    const newHP = Math.max(0, playerHPRef.current - damage);
+    // TASK-009 P1: the server is authoritative on the player's HP (it may
+    // clamp or nullify damage, e.g. immortal characters) — trust its answer
+    // and fall back to the local mirror only when it does not return one.
+    const newHP = typeof dmgResult.hp === "number"
+      ? dmgResult.hp
+      : Math.max(0, playerHPRef.current - damage);
+    playerHPRef.current = newHP;
     setPlayerHP(newHP);
     onPlayerHPChange(newHP);
+    pushVitals();
 
     if (isCrit) {
       addLog(`⚔ ${target.name} critical hit! ${damage} damage!`, "crit");
@@ -331,15 +490,25 @@ export function useCombatEngine({
         clearInterval(tickRef.current);
         tickRef.current = null;
       }
-      await healCharacter(characterID, initialMaxHP);
+      const healed = await healCharacter(characterID, initialMaxHP);
+      playerHPRef.current = healed.hp;
+      setPlayerHP(healed.hp);
       onCombatEnd();
     }
-  }, [characterID, characterLevel, initialMaxHP, addLog, onCombatEnd, onPlayerHPChange]);
+  }, [characterID, characterLevel, initialMaxHP, addLog, onCombatEnd, onPlayerHPChange, pushVitals]);
 
   const processTick = useCallback(async () => {
     if (!inCombatRef.current) return;
 
     setRound((r) => r + 1);
+
+    // Cooldowns tick down each round (TASK-008).
+    const nextCooldowns: Record<string, number> = {};
+    for (const [name, cd] of Object.entries(cooldownsRef.current)) {
+      if (cd > 1) nextCooldowns[name] = cd - 1;
+    }
+    cooldownsRef.current = nextCooldowns;
+    setCooldowns(nextCooldowns);
 
     const action = queuedRef.current;
     setQueuedAction(null);
@@ -348,6 +517,7 @@ export function useCombatEngine({
       const { success, roll, total } = attemptFlee(characterLevel);
       if (success) {
         addLog(`🏃 Escape successful! (d20=${roll} + ${Math.floor(characterLevel / 2)} = ${total} vs DC 12)`, "flee");
+        onFleeResult?.(`🏃 Escape successful! (d20=${roll} + ${Math.floor(characterLevel / 2)} = ${total} vs DC 12)`);
         setInCombat(false);
         inCombatRef.current = false;
         if (tickRef.current) {
@@ -358,32 +528,21 @@ export function useCombatEngine({
         return;
       }
       addLog(`🏃 Escape failed! (d20=${roll} + ${Math.floor(characterLevel / 2)} = ${total} vs DC 12)`, "flee");
+      onFleeResult?.(`🏃 Escape failed! (d20=${roll} + ${Math.floor(characterLevel / 2)} = ${total} vs DC 12)`);
     } else if (action === "attack" || action == null) {
       const aliveTargets = targetsRef.current.filter((t) => t.hp > 0);
       if (aliveTargets.length > 0) {
         await performPlayerAttack(aliveTargets[0]);
       }
     } else {
-      // Try to find and cast the ability
+      // TASK-008: resolve the queued ability — costs via the server combat
+      // endpoints, its own effects applied to the target, cooldown started.
       const queuedAbility = abilities.find((a) => a.name === action);
-      if (queuedAbility && queuedAbility.id > 0) {
-        const aliveTargets = targetsRef.current.filter((t) => t.hp > 0);
-        if (aliveTargets.length > 0) {
-          const target = aliveTargets[0];
-          // Find the first damage effect for this ability
-          const damageEffect = effects.find(
-            (e) => e.effectType === "damage" && e.target === "enemy"
-          ) || effects[0];
-          if (damageEffect) {
-            await performPlayerAbility(target, queuedAbility, damageEffect);
-          }
-        }
-      } else {
-        // Unknown action - treat as attack
-        const aliveTargets = targetsRef.current.filter((t) => t.hp > 0);
-        if (aliveTargets.length > 0) {
-          await performPlayerAttack(aliveTargets[0]);
-        }
+      const aliveTargets = targetsRef.current.filter((t) => t.hp > 0);
+      if (queuedAbility && queuedAbility.id > 0 && aliveTargets.length > 0) {
+        await performPlayerAbility(aliveTargets[0], queuedAbility);
+      } else if (aliveTargets.length > 0) {
+        await performPlayerAttack(aliveTargets[0]);
       }
     }
 
@@ -402,7 +561,7 @@ export function useCombatEngine({
       }
       onCombatEnd();
     }
-  }, [characterLevel, addLog, onCombatEnd, performPlayerAttack, performEnemyTurn, abilities, effects, performPlayerAbility]);
+  }, [characterLevel, addLog, onCombatEnd, performPlayerAttack, performEnemyTurn, abilities, performPlayerAbility]);
 
   const startCombat = useCallback(
     async (newTargets: CombatTarget[]) => {
@@ -410,7 +569,7 @@ export function useCombatEngine({
         newTargets.map(async (t) => {
           try {
             const status = await getCombatStatus(t.id);
-            return { ...t, hp: status.hp, maxHp: status.maxHp };
+            return { ...t, hp: status.hp, maxHp: status.maxHp, level: status.level ?? t.level };
           } catch {
             return t;
           }
@@ -424,6 +583,13 @@ export function useCombatEngine({
       setInCombat(true);
       inCombatRef.current = true;
       roundRef.current = 1;
+
+      // TASK-008: each fight starts with clean cooldown/stun state and a
+      // vitals snapshot so the header matches the combat panel.
+      stunnedRoundsRef.current = {};
+      cooldownsRef.current = {};
+      setCooldowns({});
+      pushVitals();
 
       addLog(`⚔ Combat started with ${refreshed.map((t) => t.name).join(", ")}!`, "system");
 
@@ -439,12 +605,17 @@ export function useCombatEngine({
         });
       }, TICK_MS);
     },
-    [addLog, processTick, fetchEquipment]
+    [addLog, processTick, fetchEquipment, pushVitals]
   );
 
   const queueAction = useCallback(
     (action: string) => {
       if (!inCombatRef.current) return;
+      const cd = cooldownsRef.current[action];
+      if (cd && cd > 0) {
+        addLog(`⏳ ${action} is on cooldown (${cd} round${cd === 1 ? "" : "s"} left).`, "error");
+        return;
+      }
       setQueuedAction(action);
       addLog(`⏱ Queued: ${action}`, "queue");
     },
@@ -478,6 +649,9 @@ export function useCombatEngine({
     playerHP,
     playerMana,
     playerMaxMana,
+    playerStamina,
+    playerMaxStamina,
+    cooldowns,
     startCombat,
     queueAction,
     exitCombat,

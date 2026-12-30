@@ -2,7 +2,7 @@ import type { Ability, AbilityInput } from "../hooks/useAbilities";
 import type { EquipmentTemplate, EquipmentTemplateInput } from "../hooks/useEquipmentTemplates";
 import type { Quest, QuestInput } from "../hooks/useQuests";
 import type { World, WorldInput } from "../hooks/useWorlds";
-import type { Character, CharacterUpdate } from "../hooks/useCharacters";
+import type { Character } from "../hooks/useCharacters";
 import type { Tag, TagInput } from "../hooks/useTags";
 import type { Race, RaceInput } from "../hooks/useRaces";
 
@@ -25,6 +25,8 @@ export function makeAbility(overrides?: Partial<Ability>): Ability {
     proc_chance: 0,
     proc_event: "",
     faction_skills: null,
+    required_skill_id: null,
+    required_skill_level: 1,
     ...overrides,
   };
 }
@@ -45,6 +47,8 @@ export function makeAbilityInput(overrides?: Partial<AbilityInput>): AbilityInpu
     proc_event: "",
     ability_class: "active",
     required_tag: "",
+    required_skill_id: null,
+    required_skill_level: 1,
     ...overrides,
   };
 }
@@ -82,6 +86,7 @@ export function makeEquipmentTemplate(overrides?: Partial<EquipmentTemplate>): E
     damage_type: "slashing",
     weapon_type: "sword",
     is_two_handed: false,
+    resistance_modifiers: null,
     ...overrides,
   };
 }
@@ -198,11 +203,13 @@ export function makeCharacter(overrides?: Partial<Character>): Character {
     description: "A test character",
     level: 1,
     xp: 0,
+    gold_credits: 0,
     strength: 10,
     dexterity: 10,
     constitution: 10,
     intelligence: 10,
     wisdom: 10,
+    charisma: 10,
     lastSeenAt: null,
     ...overrides,
   };
@@ -232,12 +239,16 @@ export function makeRace(overrides?: Partial<Race>): Race {
     display_name: "Human",
     description: "A standard human",
     stat_modifiers: null,
+    stat_growth_multipliers: null,
     skill_grants: [],
     ability_modifiers: [],
     equipment_slots: [],
     requirement_tags: [],
     color: "#ffccaa",
     tags: [],
+    resistances: null,
+    vulnerabilities: null,
+    world_id: "1",
     ...overrides,
   };
 }
@@ -248,11 +259,15 @@ export function makeRaceInput(overrides?: Partial<RaceInput>): RaceInput {
     display_name: "Human",
     description: "A standard human",
     stat_modifiers: "",
+    stat_growth_multipliers: { hp: 1, mana: 1, stamina: 1 },
     skill_grants: [],
     equipment_slots: [],
     requirement_tags: [],
     color: "#ffccaa",
     tags: [],
+    resistances: {},
+    vulnerabilities: {},
+    world_id: "1",
     ...overrides,
   };
 }

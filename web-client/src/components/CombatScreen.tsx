@@ -1,7 +1,7 @@
 import type { CombatTarget, CombatLogEntry, CharacterSkill } from "../lib/types";
 import CombatTargetList from "./CombatTargetList";
 import CombatVitals from "./CombatVitals";
-import CombatActionBar from "./CombatActionBar";
+import CombatActionBar, { type SkillMeta } from "./CombatActionBar";
 import CombatLog from "./CombatLog";
 
 type Props = {
@@ -16,6 +16,9 @@ type Props = {
   readonly playerMana: number;
   readonly playerMaxMana: number;
   readonly skills: readonly CharacterSkill[];
+  // TASK-008 (item 4): per-slot ability meta (costs/cooldown) + cooldown ticks.
+  readonly skillMeta: readonly SkillMeta[];
+  readonly cooldowns: Readonly<Record<string, number>>;
   readonly potionCount: number;
   readonly onSkill: (slot: number) => void;
   readonly onPotion: () => void;
@@ -34,6 +37,8 @@ export default function CombatScreen({
   playerMana,
   playerMaxMana,
   skills,
+  skillMeta,
+  cooldowns,
   potionCount,
   onSkill,
   onPotion,
@@ -72,6 +77,10 @@ export default function CombatScreen({
       {/* Action Bar */}
       <CombatActionBar
         skills={skills}
+        skillMeta={skillMeta}
+        cooldowns={cooldowns}
+        playerMana={playerMana}
+        playerStamina={playerStamina}
         potionCount={potionCount}
         onSkill={onSkill}
         onPotion={onPotion}

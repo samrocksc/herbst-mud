@@ -1,4 +1,4 @@
-import { useRef, forwardRef, useImperativeHandle, useCallback } from "react";
+import { useRef, forwardRef, useImperativeHandle, useCallback, useState } from "react";
 import { Button } from "../ui";
 
 export type InputBarHandle = { focus: () => void };
@@ -12,22 +12,21 @@ type Props = {
 
 const InputBar = forwardRef<InputBarHandle, Props>(function InputBar({ onSubmit, history, historyIndex, setHistoryIndex }, ref) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [value, setValue] = useState("");
 
   useImperativeHandle(ref, () => ({
     focus: () => inputRef.current?.focus(),
   }));
 
   const handleSubmit = useCallback(() => {
-    const val = inputRef.current?.value || "";
+    const val = value;
     if (val.trim()) {
       onSubmit(val);
-      if (inputRef.current) inputRef.current.value = "";
+      setValue("");
     }
-  }, [onSubmit]);
+  }, [onSubmit, value]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    const val = inputRef.current?.value || "";
-
     if (e.key === "Enter") {
       e.preventDefault();
       handleSubmit();
@@ -35,7 +34,7 @@ const InputBar = forwardRef<InputBarHandle, Props>(function InputBar({ onSubmit,
     }
 
     // Movement when input is empty
-    if (val === "" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+    if (value === "" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       const dirMap: Record<string, string> = {
         ArrowUp: "n",
@@ -52,19 +51,17 @@ const InputBar = forwardRef<InputBarHandle, Props>(function InputBar({ onSubmit,
       e.preventDefault();
       const newIndex = Math.min(historyIndex + 1, history.length - 1);
       setHistoryIndex(newIndex);
-      if (inputRef.current) inputRef.current.value = history[newIndex] || "";
+      setValue(history[newIndex] || "");
       return;
     }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       const newIndex = Math.max(historyIndex - 1, -1);
       setHistoryIndex(newIndex);
-      if (inputRef.current) {
-        inputRef.current.value = newIndex >= 0 ? history[newIndex] : "";
-      }
+      setValue(newIndex >= 0 ? history[newIndex] : "");
       return;
     }
-  }, [handleSubmit, history, historyIndex, setHistoryIndex, onSubmit]);
+  }, [handleSubmit, value, history, historyIndex, setHistoryIndex, onSubmit]);
 
   return (
     <div
@@ -75,6 +72,8 @@ const InputBar = forwardRef<InputBarHandle, Props>(function InputBar({ onSubmit,
       <input
         ref={inputRef}
         type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
         autoFocus
         autoComplete="off"
         autoCorrect="off"
@@ -83,7 +82,11 @@ const InputBar = forwardRef<InputBarHandle, Props>(function InputBar({ onSubmit,
         onKeyDown={handleKeyDown}
         className="flex-1 bg-surface text-foreground font-mono text-sm outline-none placeholder-muted"
         placeholder="Type a command..." />
-      <Button variant="secondary" size="sm" onClick={handleSubmit}>SEND</Button>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={handleSubmit}
+        disabled={!value.trim()}>SEND</Button>
     </div>
   );
 });

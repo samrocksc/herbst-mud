@@ -25,7 +25,10 @@ export default function CombatTargetList({ targets }: Props) {
       {targets.map((t) => (
         <div key={t.id} className="space-y-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-danger">🎯 {t.name}</span>
+            <span className="font-bold text-danger" title={t.stunned ? "Stunned" : undefined}>
+              🎯 {t.name}
+              {t.stunned ? <span className="ml-1">⏳</span> : null}
+            </span>
             <span className="text-muted text-[10px]">
               {t.hp}/{t.maxHp} HP
             </span>

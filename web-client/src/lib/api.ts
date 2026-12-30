@@ -86,6 +86,8 @@ export type Character = {
   readonly gender: string;
   readonly level: number;
   readonly class: string;
+  readonly gold_credits?: number;
+  readonly xp?: number;
 };
 
 export type Race = {
@@ -271,7 +273,7 @@ export async function unequipAbility(charID: number, slot: number): Promise<void
   }
 }
 
-export async function getCombatStatus(charID: number): Promise<{ hp: number; maxHp: number; isNPC: boolean }> {
+export async function getCombatStatus(charID: number): Promise<{ hp: number; maxHp: number; isNPC: boolean; level?: number }> {
   const res = await fetch(`${API_BASE}/characters/${charID}/combat-status`, { headers: headers() });
   if (!res.ok) {
     const err = await res.json().catch((): { readonly error: string } => ({ error: "Failed to load combat status" }));
@@ -299,7 +301,7 @@ export async function applyDamage(
   return res.json();
 }
 
-export async function healCharacter(charID: number, amount: number): Promise<void> {
+export async function healCharacter(charID: number, amount: number): Promise<{ hp: number; maxHp: number }> {
   const res = await fetch(`${API_BASE}/characters/${charID}/heal`, {
     method: "POST",
     headers: headers(),
@@ -309,6 +311,7 @@ export async function healCharacter(charID: number, amount: number): Promise<voi
     const err = await res.json().catch((): { readonly error: string } => ({ error: "Failed to heal" }));
     throw new Error(err.error || "Failed to heal");
   }
+  return res.json();
 }
 
 export async function adjustMana(charID: number, amount: number): Promise<{ id: number; mana: number; maxMana: number }> {
@@ -324,6 +327,19 @@ export async function adjustMana(charID: number, amount: number): Promise<{ id: 
   return res.json();
 }
 
+export async function adjustStamina(charID: number, amount: number): Promise<{ id: number; stamina: number; maxStamina: number }> {
+  const res = await fetch(`${API_BASE}/characters/${charID}/stamina`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ amount }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch((): { readonly error: string } => ({ error: "Failed to adjust stamina" }));
+    throw new Error(err.error || "Failed to adjust stamina");
+  }
+  return res.json();
+}
+
 export async function getCharacterEquipment(charID: number): Promise<readonly EquipmentItem[]> {
   const res = await fetch(`${API_BASE}/equipment?ownerId=${charID}`, { headers: headers() });
   if (!res.ok) {
@@ -335,27 +351,25 @@ export async function getCharacterEquipment(charID: number): Promise<readonly Eq
 }
 
 export async function equipItem(itemID: number, charID: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/equipment/${itemID}/equip`, {
+  const res = await fetch(`${API_BASE}/api/equipment/${itemID}/equip?character_id=${charID}`, {
     method: "PUT",
     headers: headers(),
-    body: JSON.stringify({ character_id: charID }),
   });
   if (!res.ok) {
     const err = await res.json().catch((): { readonly error: string } => ({ error: "Failed to equip item" }));
-    console.error({ endpoint: `/equipment/${itemID}/equip`, status: res.status, body: err, characterID: charID });
+    console.error({ endpoint: `/api/equipment/${itemID}/equip`, status: res.status, body: err, characterID: charID });
     throw new Error(err.error || "Failed to equip item");
   }
 }
 
 export async function unequipItem(itemID: number, charID: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/equipment/${itemID}/unequip`, {
+  const res = await fetch(`${API_BASE}/api/equipment/${itemID}/unequip?character_id=${charID}`, {
     method: "PUT",
     headers: headers(),
-    body: JSON.stringify({ character_id: charID }),
   });
   if (!res.ok) {
     const err = await res.json().catch((): { readonly error: string } => ({ error: "Failed to unequip item" }));
-    console.error({ endpoint: `/equipment/${itemID}/unequip`, status: res.status, body: err, characterID: charID });
+    console.error({ endpoint: `/api/equipment/${itemID}/unequip`, status: res.status, body: err, characterID: charID });
     throw new Error(err.error || "Failed to unequip item");
   }
 }
@@ -392,8 +406,23 @@ export async function getShopItems(shopID: number): Promise<readonly ShopItem[]>
   return data.items;
 }
 
-export async function buyItem(shopID: number, itemID: number, quantity: number): Promise<{ success: boolean; message: string; gold: number }> {
-  const res = await fetch(`${API_BASE}/api/shops/${shopID}/buy`, {
+export type BuyItemResult = {
+  readonly success: boolean;
+  readonly message: string;
+  readonly gold: number;
+  readonly stock: number;
+  readonly item: {
+    readonly id: number;
+    readonly name: string;
+    readonly equipment_template_id: number;
+    readonly price: number;
+    readonly quantity: number;
+  };
+  readonly instance_ids: readonly number[];
+};
+
+export async function buyItem(shopID: number, itemID: number, quantity: number, characterID: number): Promise<BuyItemResult> {
+  const res = await fetch(`${API_BASE}/api/shops/${shopID}/buy?character_id=${characterID}`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ item_id: itemID, quantity }),

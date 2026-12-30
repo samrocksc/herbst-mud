@@ -1,4 +1,5 @@
 /* eslint-disable functional/no-mixed-types */
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../Button";
 import { Tooltip } from "../Tooltip";
 
@@ -10,9 +11,13 @@ type MapToolbarProps = Readonly<{
   onResetView?: () => void
   onRelayout?: () => void
   onCleanupOrphanExits?: () => void
+  onConnectRooms?: () => void
+  onNewRoom?: () => void
   onGoToFloor: (z: number) => void
   onAddFloor: () => void
   onDeleteFloor: () => void
+  /** TASK-018: set while an enclosure drill-in is open (floor ops stay out of interior views). */
+  floorControlsDisabled?: boolean
 }>
 
 export function MapToolbar({
@@ -23,16 +28,35 @@ export function MapToolbar({
   onResetView,
   onRelayout,
   onCleanupOrphanExits,
+  onConnectRooms,
+  onNewRoom,
   onGoToFloor,
   onAddFloor,
   onDeleteFloor,
+  floorControlsDisabled = false,
 }: MapToolbarProps) {
   const minZ = zLevels.length > 0 ? zLevels[0] : 0
-  const maxZ = zLevels.length > 0 ? zLevels[zLevels.length - 1] : 0
   const hasCurrentFloor = zLevels.includes(currentZLevel)
 
+  // The "+" control (TASK-012): one menu for the two room-creation paths —
+  // building a blank room without a selected parent and connecting two
+  // existing rooms.
+  const [addMenuOpen, setAddMenuOpen] = useState(false)
+  const addMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!addMenuOpen) return
+    function handleDocumentClick(e: MouseEvent) {
+      if (addMenuRef.current && !addMenuRef.current.contains(e.target as Node)) {
+        setAddMenuOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleDocumentClick)
+    return () => document.removeEventListener("mousedown", handleDocumentClick)
+  }, [addMenuOpen])
+
   return (
-    <div className="absolute top-0 left-0 right-0 p-3 bg-surface-muted border-b border-border flex flex-wrap justify-between items-center gap-2 z-10">
+    <div className="p-3 bg-surface-muted border-b border-border flex flex-wrap justify-between items-center gap-2">
       <h1 className="m-0 text-text text-lg">Map Builder — Floor {currentZLevel}</h1>
 
       <div className="flex gap-2 items-center flex-wrap">
@@ -81,12 +105,12 @@ export function MapToolbar({
           >
             +
           </Button>
-          <Tooltip content="Delete all rooms on the current floor">
+          <Tooltip content={floorControlsDisabled ? "Exit the enclosure before deleting floors" : "Delete all rooms on the current floor"}>
             <Button
               variant="ghost"
               size="sm"
               onClick={onDeleteFloor}
-              disabled={zLevels.length <= 1}
+              disabled={floorControlsDisabled || zLevels.length <= 1}
               aria-label="Delete current floor"
             >
               🗑
@@ -134,6 +158,48 @@ export function MapToolbar({
               🧹
             </Button>
           </Tooltip>
+        )}
+        {(onNewRoom || onConnectRooms) && (
+          <div className="relative" ref={addMenuRef}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setAddMenuOpen((v) => !v)}
+              aria-label="Add room or connect rooms"
+              aria-expanded={addMenuOpen}
+              title="New room / connect rooms"
+            >
+              + ▾
+            </Button>
+            {addMenuOpen && (
+              <div className="absolute right-0 top-full mt-1 w-48 bg-surface border border-border rounded shadow-lg z-30 py-1">
+                {onNewRoom && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      onNewRoom();
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-sm text-text hover:bg-surface-hover"
+                  >
+                    🆕 New Room
+                  </button>
+                )}
+                {onConnectRooms && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      onConnectRooms();
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-sm text-text hover:bg-surface-hover"
+                  >
+                    🔗 Connect Rooms
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

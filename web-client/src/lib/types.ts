@@ -70,6 +70,7 @@ export type InventoryItem = {
   readonly quantity?: number;
   readonly type?: string;
   readonly description?: string;
+  readonly equipped?: boolean;
 };
 
 export type CharacterPanelTab = "inventory" | "skills" | "abilities" | "delete";
@@ -109,6 +110,7 @@ export type CombatTarget = {
   readonly hp: number;
   readonly maxHp: number;
   readonly level?: number;
+  readonly stunned?: boolean;
 };
 
 export type CombatLogEntry = {
@@ -118,6 +120,20 @@ export type CombatLogEntry = {
 };
 
 export type VitalsPayload = {
+  readonly hp: number;
+  readonly max_hp: number;
+  readonly stamina: number;
+  readonly max_stamina: number;
+  readonly mana: number;
+  readonly max_mana: number;
+};
+
+// Server-pushed player scalars (TASK-008): header GOLD/XP plus vitals,
+// sent over the WS as a "player_state" message after kills and on connect.
+export type PlayerStatePayload = {
+  readonly gold: number;
+  readonly xp: number;
+  readonly level: number;
   readonly hp: number;
   readonly max_hp: number;
   readonly stamina: number;

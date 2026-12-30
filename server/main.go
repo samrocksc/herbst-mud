@@ -353,8 +353,8 @@ func main() {
 	routes.RegisterNPCInstanceRoutes(router, repos, client)
 	// Register item instance routes (NPC-005)
 	routes.RegisterItemInstanceRoutes(router, repos, client)
-	// Register shop routes (NPC-006 - Vendor NPCs)
-	routes.RegisterShopRoutes(router, repos)
+	// Register shop routes (NPC-006 - Vendor NPCs) — includes player buy endpoint
+	routes.RegisterShopRoutes(router, repos, services)
 	// Public shop endpoint for game client (no admin required)
 	router.GET("/api/shop", routes.GetShopByNPC(repos))
 	// Register equipment template routes
