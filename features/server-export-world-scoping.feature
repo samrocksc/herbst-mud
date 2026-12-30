@@ -9,15 +9,13 @@ Feature: Server — World export scopes abilities to the requested world
     Given I call GET /admin/export with world "1"
     Then the response snapshot should have an "abilities" array
     And every ability in the array should have world_id "1"
-    And the count of abilities in the payload should match
-        `SELECT count(*) FROM abilities WHERE world_id = '1'`
+    And the count of abilities in the payload should match the SQL `SELECT count(*) FROM abilities WHERE world_id = '1'`
 
   Scenario: Exporting world 2 returns only world-2 abilities
     Given I call GET /admin/export with world "2"
     Then the response snapshot should have an "abilities" array
     And every ability in the array should have world_id "2"
-    And the count of abilities in the payload should match
-        `SELECT count(*) FROM abilities WHERE world_id = '2'`
+    And the count of abilities in the payload should match the SQL `SELECT count(*) FROM abilities WHERE world_id = '2'`
 
   Scenario: Reproduce the regression (before fix)
     Given the export does not scope abilities by world

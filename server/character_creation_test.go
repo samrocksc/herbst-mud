@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"net/http"
@@ -54,6 +55,49 @@ func TestCharacterCreationFlow(t *testing.T) {
 	// Unique suffix for all names/emails created by this test run.
 	uniqueSuffix := uniqueNameSuffix(8)
 
+	// Hermetic fixture: character creation requires a ready world (>=1 room
+	// with a root room, >=1 race, >=1 gender in that world). Seed a scratch
+	// world so the test never depends on pre-existing dev data.
+	worldID := "tc" + uniqueSuffix
+	raceName := "Ooze" + uniqueSuffix
+	genderName := "It" + uniqueSuffix
+	ctx := context.Background()
+	fixtureRoom, err := client.Room.Create().
+		SetName("Test Root " + uniqueSuffix).
+		SetDescription("Hermetic fixture root room").
+		SetWorldID(worldID).
+		SetIsRootRoom(true).
+		SetExits(map[string]int{}).
+		Save(ctx)
+	if err != nil {
+		t.Fatalf("Failed to seed fixture root room: %v", err)
+	}
+	fixtureRace, err := client.Race.Create().
+		SetName(raceName).
+		SetDisplayName(raceName).
+		SetDescription("Hermetic fixture race").
+		SetWorldID(worldID).
+		Save(ctx)
+	if err != nil {
+		t.Fatalf("Failed to seed fixture race: %v", err)
+	}
+	fixtureGender, err := client.Gender.Create().
+		SetName(genderName).
+		SetDisplayName(genderName).
+		SetSubjectPronoun("it").
+		SetObjectPronoun("it").
+		SetPossessivePronoun("its").
+		SetWorldID(worldID).
+		Save(ctx)
+	if err != nil {
+		t.Fatalf("Failed to seed fixture gender: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = client.Room.DeleteOneID(fixtureRoom.ID).Exec(ctx)
+		_ = client.Race.DeleteOneID(fixtureRace.ID).Exec(ctx)
+		_ = client.Gender.DeleteOneID(fixtureGender.ID).Exec(ctx)
+	})
+
 	// Create a test user and capture the returned id.
 	userReq := map[string]interface{}{
 		"email":    uniqueTestEmail("test_char_creation"),
@@ -91,10 +135,10 @@ func TestCharacterCreationFlow(t *testing.T) {
 	charReq := map[string]interface{}{
 		"name":        charName,
 		"password":    "heropass123",
-		"race":        "Ooze",
-		"gender":      "It",
+		"race":        raceName,
+		"gender":      genderName,
 		"class":       "survivor",
-		"world":       "2",
+		"world":       worldID,
 		"description": "A test hero",
 	}
 	charJSON, _ := json.Marshal(charReq)
@@ -146,10 +190,10 @@ func TestCharacterCreationFlow(t *testing.T) {
 	dupCharReq := map[string]interface{}{
 		"name":        charName,
 		"password":    "heropass123",
-		"race":        "Ooze",
-		"gender":      "It",
+		"race":        raceName,
+		"gender":      genderName,
 		"class":       "survivor",
-		"world":       "2",
+		"world":       worldID,
 		"description": "A duplicate hero",
 	}
 	charJSON2, _ := json.Marshal(dupCharReq)
