@@ -1,3 +1,2 @@
-- [92042f4](http://github.com/samrocksc/herbst-mud/commit/92042f45d9fbb23dd733976b194fc60e9acbcc2f) - fix(quests): talk objectives credit only from a real NPC conversation (Fixes #444) (#459)
-- [de99ace](http://github.com/samrocksc/herbst-mud/commit/de99ace04c2131b01002e674155b96ed9c77eee3) - chore: auto-update CHANGELOG.md
+- [6a50240](http://github.com/samrocksc/herbst-mud/commit/6a50240bddadc64aefef81c85a1be08872a5f183) - fix(characters): unblock character creation on Ooze Surfers — flat genders array, string world, root-room readiness (Fixes #460, Fixes #461, Fixes #462) (#463)
 
