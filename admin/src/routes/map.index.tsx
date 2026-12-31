@@ -8,6 +8,7 @@ import { useWorlds } from "../hooks/useWorlds";
 import { useWorldStore } from "../contexts/WorldStoreContext";
 import { useZones } from "../hooks/useZones";
 import { useZoneHighlight, useZoneMembers } from "../hooks/useZoneHighlight";
+import { useIsDesktopViewport } from "../hooks/useIsDesktopViewport";
 import {
   useZonePaintController,
 } from "../components/map/ZonePaintTool";
@@ -16,6 +17,7 @@ import { MapSidebar } from "../components/map/MapSidebar";
 import { MapToolbar } from "../components/map/MapToolbar";
 import { MapBreadcrumb } from "../components/map/MapBreadcrumb";
 import { ReactFlowCanvas } from "../components/map/ReactFlowCanvas";
+import { resolveNodeClickAction } from "../components/map/nodeClickDispatch";
 import { RoomDetailPanel } from "../components/map/RoomDetailPanel";
 import { ConnectRoomsModal } from "../components/map/ConnectRoomsModal";
 import { NewRoomModal } from "../components/map/NewRoomModal";
@@ -34,6 +36,9 @@ function MapBuilder() {
   const search = useSearch({ strict: false }) as { zone?: string; hl?: string };
   const { zones } = useZones();
   const paint = useZonePaintController();
+  // TASK-029: the lg breakpoint drives the node-tap dispatch — below it the
+  // detail panel is hidden, so a room tap opens the routed editor directly.
+  const isDesktop = useIsDesktopViewport();
 
   // Z slice: ?zone=<id>&hl=1 dims non-member rooms. Members come from the
   // zone DETAIL endpoint (list payload carries room_count, not room_ids).
@@ -145,10 +150,19 @@ function MapBuilder() {
             onNodeClick={(roomId) => {
               const r = state.rooms.find((x) => x.id === roomId);
               if (!r) return;
-              // Paint mode active: the click toggles zone membership instead
-              // of plain selection (selection still happens for feedback).
-              if (paint.activeZoneId) paint.handleRoom(roomToPaintRoom(r));
-              state.handleSelectRoom(r);
+              // TASK-029: breakpoint-aware tap dispatch. Paint mode still
+              // toggles zone membership (+ selection for feedback) on either
+              // viewport; ≥lg keeps select→detail-panel→Edit Room, while <lg
+              // jumps straight to the routed editor with the current floor
+              // riding along in the search (navigateToEditRoom).
+              resolveNodeClickAction({
+                room: r,
+                paintActive: Boolean(paint.activeZoneId),
+                isDesktop,
+                onPaint: (room) => paint.handleRoom(roomToPaintRoom(room)),
+                onSelect: state.handleSelectRoom,
+                onEdit: navigateToEditRoom,
+              });
             }}
             onNodesChange={state.handleNodesChange}
             onNodeDragStop={state.handleNodeDragStop}

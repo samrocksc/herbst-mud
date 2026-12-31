@@ -84,12 +84,12 @@ export function MapEditPage({ roomIdRaw, returnFloor, onNavigateBack }: MapEditP
   }, [onNavigateBack, roomId]);
 
   return (
-    <div className="p-4 space-y-3 max-w-[920px] mx-auto">
+    <div className="w-full max-w-[920px] mx-auto p-3 lg:p-4 space-y-3">
       {/* Top bar — same posture as the map toolbar. */}
       <div className="flex justify-between items-center flex-wrap gap-2">
         <h1 className="m-0 text-lg font-bold text-text">Edit Room</h1>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[10.5px] bg-surface border border-border rounded px-2 py-0.5 text-text-muted">
+          <span className="hidden sm:inline font-mono text-[10.5px] bg-surface border border-border rounded px-2 py-0.5 text-text-muted">
             /map/rooms/{validId ? roomId : roomIdRaw}/edit · deep-linkable
           </span>
           <Button
@@ -150,7 +150,7 @@ export function MapEditPage({ roomIdRaw, returnFloor, onNavigateBack }: MapEditP
       )}
 
       {room && (
-        <section className="bg-surface border border-border rounded-lg max-w-[720px] mx-auto">
+        <section className="bg-surface border border-border rounded-lg w-full lg:max-w-[720px] lg:mx-auto">
           <div className="px-4 pt-4">
             <h2 className="m-0 text-base font-semibold text-text">
               Edit Room — {room.name} (#{room.id})

@@ -13,6 +13,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { RoomNode } from "./RoomNode";
+import { createDragTapGuard, type DragTapGuard } from "./dragTapGuard";
 
 interface ReactFlowCanvasProps {
   nodes: ReadonlyArray<Node>
@@ -40,6 +41,9 @@ const nodeTypes: NodeTypes = {
 };
 
 export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNodeDragStop, dimRoomIds }: ReactFlowCanvasProps) {
+  // TASK-029: stable drag-vs-tap guard for this canvas — a click that ends a
+  // real node drag must not re-run the selection/navigation click handler.
+  const dragTapGuard = useMemo<DragTapGuard>(() => createDragTapGuard(), []);
   const memoizedNodes = useMemo(() => {
     if (!dimRoomIds || dimRoomIds.size === 0) return [...nodes];
     return nodes.map((n) => {
@@ -54,6 +58,8 @@ export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNo
   const handleNodeClick = useMemo(() => {
     if (!onNodeClick) return undefined;
     return (_event: unknown, node: Node) => {
+      // TASK-029: a click that ends a real node drag is not a tap.
+      if (dragTapGuard.consumeDragClick()) return;
       const data = node.data as { room?: unknown } | undefined;
       const dataRoom = data?.room as { id?: number } | undefined;
       const roomId = dataRoom?.id ?? Number(String(node.id).replace(/^room-/, ""));
@@ -61,7 +67,7 @@ export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNo
         onNodeClick(roomId);
       }
     };
-  }, [onNodeClick]);
+  }, [onNodeClick, dragTapGuard]);
 
   const handleDragStop = useMemo(() => {
     if (!onNodeDragStop) return undefined;
@@ -75,6 +81,20 @@ export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNo
     };
   }, [onNodeDragStop]);
 
+  // TASK-029: the guard rides React Flow's drag lifecycle. onNodeDrag only
+  // fires once the pointer has actually moved (past React Flow's drag
+  // threshold), so a movementless press never raises the flag; the RF-level
+  // drag-stop wrapper stays installed unconditionally so the flag resets even
+  // when the consumer passes no onNodeDragStop.
+  const handleDragStart = useMemo(() => () => dragTapGuard.noteDragStart(), [dragTapGuard]);
+  const handleNodeDragMove = useMemo(() => () => dragTapGuard.noteDragMove(), [dragTapGuard]);
+  const handleRfDragStop = useMemo(() => {
+    return (event: unknown, node: Node) => {
+      dragTapGuard.noteDragEnd();
+      handleDragStop?.(event, node);
+    };
+  }, [handleDragStop, dragTapGuard]);
+
   return (
     <ReactFlow
       nodes={memoizedNodes}
@@ -82,7 +102,9 @@ export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNo
       nodeTypes={nodeTypes}
       onNodesChange={onNodesChange}
       onNodeClick={handleNodeClick}
-      onNodeDragStop={handleDragStop}
+      onNodeDragStart={handleDragStart}
+      onNodeDrag={handleNodeDragMove}
+      onNodeDragStop={handleRfDragStop}
       fitView
       proOptions={{ hideAttribution: true }}
       minZoom={0.5}
