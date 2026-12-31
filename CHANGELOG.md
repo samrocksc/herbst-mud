@@ -1,3 +1,5 @@
+- [275bf29](http://github.com/samrocksc/herbst-mud/commit/275bf292f3e9a13c5136247977ce96e7a1bcdd10) - feat(web): room occupants/items become pressable expanding rows with a pure action resolver (Fixes #474) (#478)
+- [82c267f](http://github.com/samrocksc/herbst-mud/commit/82c267f3fd3ba8909a010b7d3d9bbabaa6454f77) - chore: auto-update CHANGELOG.md
 - [3fc24c9](http://github.com/samrocksc/herbst-mud/commit/3fc24c92f781a3e841e0a23a5d5be34d25c6da78) - feat(web): fixed-size cardinal MovePad replaces the Exits/Functions grid (Fixes #473) (#477)
 - [f9e3931](http://github.com/samrocksc/herbst-mud/commit/f9e3931c01a89e67647f4eb57883a0e53431283b) - chore: auto-update CHANGELOG.md
 - [812875b](http://github.com/samrocksc/herbst-mud/commit/812875b7387a64d51adf94e24f751745f479f9c7) - feat(map): room edit screen shows occupants and can spawn NPCs (Fixes #467) (#472)
