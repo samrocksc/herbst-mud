@@ -1010,7 +1010,7 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 	// talk to <target>
 	if len(cmd) > 5 && strings.HasPrefix(cmd, "talk ") {
 		target := cmd[5:]
-		return tryTalk(target, wsc, repos)
+		return tryTalk(target, wsc, repos, client)
 	}
 
 	// dialog <template_id> <node_id> [<choice_index>]
@@ -1202,7 +1202,7 @@ func tryMove(dir string, wsc *WSConn, repos *repository.Container, client *db.Cl
 
 // ─── talk ────────────────────────────────────────────────────────────────────
 
-func tryTalk(targetName string, wsc *WSConn, repos *repository.Container) string {
+func tryTalk(targetName string, wsc *WSConn, repos *repository.Container, client *db.Client) string {
 	ctx := context.Background()
 	char, err := repos.Character.Get(ctx, wsc.CharacterID)
 	if err != nil {
@@ -1237,6 +1237,13 @@ func tryTalk(targetName string, wsc *WSConn, repos *repository.Container) string
 	if err != nil {
 		dblog.Error("tryTalk: failed to get NPC template", err, slog.String("template_id", targetNPC.NpcTemplateID))
 		return fmt.Sprintf("%s seems unable to speak right now.", targetNPC.Name)
+	}
+
+	// TASK-006: a real NPC conversation credits talk objectives only against
+	// the resolved NPC template; unresolvable refs log + skip inside
+	// advanceQuestObjective (no phantom credit path).
+	for _, m := range advanceQuestObjective(ctx, client, repos, char.ID, "talk", tmpl.ID, 1) {
+		wsc.send(ServerMessage{Type: MsgOutput, Text: m, Timestamp: time.Now().UnixMilli()})
 	}
 
 	// If the NPC template has dialog nodes, open the conversation overlay

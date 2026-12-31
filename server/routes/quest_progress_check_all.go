@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"herbst-server/db"
@@ -35,6 +36,19 @@ func checkAllQuests(repos *repository.Container, client *db.Client) gin.HandlerF
 		if err := c.ShouldBindJSON(&input); err != nil {
 			slog.Warn("bad request", slog.String("service", "quests"), slog.String("reason", "invalid json"), slog.String("client_ip", c.ClientIP()))
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		// TASK-006: talk credit is minted server-side only from a real NPC
+		// conversation. The HTTP bulk-check path is never allowed to credit it.
+		if strings.EqualFold(input.ObjectiveType, "talk") {
+			slog.Warn("quest.client_talk_credit_blocked",
+				slog.String("service", "quests"),
+				slog.Int("character_id", charID),
+				slog.String("objective_type", input.ObjectiveType),
+				slog.String("target", input.TargetID),
+				slog.String("reason", "talk credit may only be minted by an actual NPC conversation"))
+			c.JSON(http.StatusBadRequest, gin.H{"error": "talk objectives may only be credited during NPC conversation"})
 			return
 		}
 
