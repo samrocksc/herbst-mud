@@ -6,6 +6,7 @@ import { Modal } from "../Modal";
 import { FormError } from "../fields/FormError";
 import { showToast } from "../Toast";
 import { RoomEditor } from "./RoomEditor";
+import { RoomOccupants } from "./RoomOccupants";
 
 /**
  * Search params handed back to the caller for the /map return navigation.
@@ -167,6 +168,8 @@ export function MapEditPage({ roomIdRaw, returnFloor, onNavigateBack }: MapEditP
           />
         </section>
       )}
+
+      {room && <RoomOccupants roomId={roomId} />}
 
       <Modal isOpen={discardConfirmOpen} onClose={keepEditing} title="Discard changes?">
         <p className="text-text mb-4">

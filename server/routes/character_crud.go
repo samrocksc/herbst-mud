@@ -90,8 +90,19 @@ func listCharacters(repos *repository.Container) gin.HandlerFunc {
 		var characters []*db.Character
 		var err error
 
-		// Check for owner filter first
-		if ownerStr := c.Query("owner"); ownerStr != "" {
+		// Room filter: accept either ?room= or ?room_id=
+		roomStr := c.Query("room_id")
+		if roomStr == "" {
+			roomStr = c.Query("room")
+		}
+		if roomStr != "" {
+			roomID, parseErr := strconv.Atoi(roomStr)
+			if parseErr != nil {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid room ID"})
+				return
+			}
+			characters, err = repos.Character.ListByRoom(c.Request.Context(), roomID)
+		} else if ownerStr := c.Query("owner"); ownerStr != "" {
 			ownerID, parseErr := strconv.Atoi(ownerStr)
 			if parseErr != nil {
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid owner ID"})

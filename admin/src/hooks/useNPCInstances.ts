@@ -39,6 +39,12 @@ export type NPCInstanceUpdate = Readonly<{
   instance_number?: number
 }>
 
+export type NPCSpawnInput = Readonly<{
+  template_id: string
+  room_id: number
+  world_id: string
+}>
+
 // ─── Query hooks ────────────────────────────────────────────────────────────
 
 export function useNPCInstances(roomId?: number) {
@@ -61,6 +67,24 @@ export function useCreateNPCInstance() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["npc-instances"] });
+    },
+  });
+}
+
+/**
+ * Spawns an NPC instance from a template into a room. Unlike
+ * useCreateNPCInstance this carries the world explicitly and also
+ * invalidates characters so occupant lists refresh.
+ */
+export function useSpawnNPCInstance() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NPCSpawnInput): Promise<NPCInstance> => {
+      return apiPost<NPCInstance>(`${API_BASE}/api/npc-instances`, input);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["npc-instances"] });
+      queryClient.invalidateQueries({ queryKey: ["characters"] });
     },
   });
 }
