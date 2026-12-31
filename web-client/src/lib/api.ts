@@ -168,7 +168,14 @@ export async function listWorlds(): Promise<{ readonly worlds: readonly World[];
     const err = await res.json().catch((): { readonly error: string } => ({ error: "Failed to load worlds" }));
     throw new Error(err.error || "Failed to load worlds");
   }
-  return res.json();
+  // The export endpoint returns numeric ids; World.id is a string everywhere
+  // downstream (world-scoped query params, character creation body). Normalize
+  // at the boundary so the type reflects the wire truth.
+  const body: { readonly worlds: readonly (Omit<World, "id"> & { readonly id: string | number })[]; readonly count: number } = await res.json();
+  return {
+    worlds: body.worlds.map((w): World => ({ ...w, id: String(w.id) })),
+    count: body.count,
+  };
 }
 
 export async function listMyCharacters(): Promise<readonly Character[]> {
@@ -192,7 +199,9 @@ export async function createCharacter(input: {
   const res = await fetch(`${API_BASE}/api/me/characters`, {
     method: "POST",
     headers: headers(),
-    body: JSON.stringify(input),
+    // Server binds world as a Go string; guard against a numeric id arriving
+    // through the (runtime-honest) world picker.
+    body: JSON.stringify({ ...input, world: String(input.world) }),
   });
   if (!res.ok) {
     const err = await res.json().catch((): { readonly error: string } => ({ error: "Failed to create character" }));
