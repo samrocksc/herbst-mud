@@ -5,10 +5,12 @@ import { type RoomExit } from "../lib/types";
 type Props = {
   readonly layout: PadLayout;
   readonly onTapExit: (exit: RoomExit) => void;
+  readonly variant?: "default" | "compact";
 };
 
+type ExitTap = (exit: RoomExit) => void;
 
-function cardinalButton(slot: PadSlot, onTapExit: (exit: RoomExit) => void) {
+function cardinalButton(slot: PadSlot, onTapExit: ExitTap) {
   return (
     <Button
       size="sm"
@@ -25,26 +27,70 @@ function cardinalButton(slot: PadSlot, onTapExit: (exit: RoomExit) => void) {
   );
 }
 
-export function MovePad({ layout, onTapExit }: Props) {
+function overflowRow(layout: PadLayout, compact: boolean, onTapExit: ExitTap) {
+  return (
+    <div className={compact ? "w-full flex gap-1 overflow-x-auto py-0.5" : "col-span-3 flex gap-1 overflow-x-auto py-1"}>
+      {layout.overflow.map((exit) => (
+        <Button
+          key={`${exit.direction}-${exit.target}-${exit.label}`}
+          size="sm"
+          variant="ghost"
+          className="min-h-12 shrink-0 border border-border"
+          aria-label={`Go ${exit.direction}`}
+          onClick={() => onTapExit(exit)}
+        >
+          <span className="font-bold text-accent">{exit.direction.charAt(0).toUpperCase()}</span>
+          <span className="text-muted">{exit.label}</span>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function crossGrid(layout: PadLayout, compact: boolean, onTapExit: ExitTap) {
+  return (
+    <div className={compact ? "grid grid-cols-3 gap-0.5" : "col-span-3 grid grid-cols-3 gap-1 justify-items-center"}>
+      <div />
+      {cardinalButton(layout.north, onTapExit)}
+      <div />
+      {cardinalButton(layout.west, onTapExit)}
+      <div />
+      {cardinalButton(layout.east, onTapExit)}
+      <div />
+      {cardinalButton(layout.south, onTapExit)}
+      <div />
+    </div>
+  );
+}
+
+function shoulderButton(exit: RoomExit, symbol: string, onTapExit: ExitTap) {
+  return (
+    <Button
+      size="sm"
+      variant="secondary"
+      className="min-h-12 px-4 text-[11px]"
+      aria-label={`Go ${exit.direction}`}
+      onClick={() => onTapExit(exit)}
+    >
+      {symbol} {exit.direction}
+    </Button>
+  );
+}
+
+export function MovePad({ layout, onTapExit, variant = "default" }: Props) {
+  if (variant === "compact") {
+    return (
+      <div className="w-[150px] shrink-0 flex flex-col items-center gap-1">
+        {layout.overflow.length > 0 && overflowRow(layout, true, onTapExit)}
+        {layout.up && shoulderButton(layout.up, "↑", onTapExit)}
+        {crossGrid(layout, true, onTapExit)}
+        {layout.down && shoulderButton(layout.down, "↓", onTapExit)}
+      </div>
+    );
+  }
   return (
     <div className="grid gap-1 pt-2 shrink-0" style={{ gridTemplateColumns: "repeat(3, minmax(3rem, 1fr))" }}>
-      {layout.overflow.length > 0 && (
-        <div className="col-span-3 flex gap-1 overflow-x-auto py-1">
-          {layout.overflow.map((exit) => (
-            <Button
-              key={`${exit.direction}-${exit.target}-${exit.label}`}
-              size="sm"
-              variant="ghost"
-              className="min-h-12 shrink-0 border border-border"
-              aria-label={`Go ${exit.direction}`}
-              onClick={() => onTapExit(exit)}
-            >
-              <span className="font-bold text-accent">{exit.direction.charAt(0).toUpperCase()}</span>
-              <span className="text-muted">{exit.label}</span>
-            </Button>
-          ))}
-        </div>
-      )}
+      {layout.overflow.length > 0 && overflowRow(layout, false, onTapExit)}
       <div className="col-span-3 flex flex-wrap gap-1 justify-center">
         {layout.up && (
           <Button
@@ -69,17 +115,7 @@ export function MovePad({ layout, onTapExit }: Props) {
           </Button>
         )}
       </div>
-      <div className="col-span-3 grid grid-cols-3 gap-1 justify-items-center">
-        <div />
-        {cardinalButton(layout.north, onTapExit)}
-        <div />
-        {cardinalButton(layout.west, onTapExit)}
-        <div />
-        {cardinalButton(layout.east, onTapExit)}
-        <div />
-        {cardinalButton(layout.south, onTapExit)}
-        <div />
-      </div>
+      {crossGrid(layout, false, onTapExit)}
     </div>
   );
 }

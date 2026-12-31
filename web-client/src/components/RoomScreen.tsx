@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { type RoomScreenPayload, type RoomCharacter } from "../lib/types";
+import { buildPadLayout } from "../lib/padLayout";
+import { contextActionSlot } from "../lib/contextActions";
 import { MovePad } from "./MovePad";
 import { OccupantList } from "./room/OccupantList";
 import { ItemList } from "./room/ItemList";
-import { buildPadLayout } from "../lib/padLayout";
+import { ContextButtons } from "./room/ContextButtons";
+import { RoomFooter } from "./room/RoomFooter";
 
 type Props = {
   readonly room: RoomScreenPayload;
+  readonly inCombat: boolean;
   readonly onTapExit: (exit: { direction: string; label: string }) => void;
   readonly onCommand: (cmd: string) => void;
   readonly expandedId: string | null;
@@ -19,6 +23,7 @@ type Props = {
 
 export default function RoomScreen({
   room,
+  inCombat,
   onTapExit,
   onCommand,
   expandedId,
@@ -27,11 +32,13 @@ export default function RoomScreen({
   onTogglePending,
   onConfirmAttack,
   selfCharacterId,
-}: Props) {
+}: Readonly<Props>) {
   const [descHidden, setDescHidden] = useState(false);
+  const exits = room.exits ?? [];
+  const contextActions = contextActionSlot(inCombat);
 
   return (
-    <div className="shrink-0 bg-surface border-t border-border">
+    <section className="shrink-0 bg-surface border-t border-border">
       <div className="px-3 py-2 border-b border-border">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-sm text-accent">{room.title}</h2>
@@ -47,8 +54,8 @@ export default function RoomScreen({
         {!descHidden && <p className="text-[11px] text-muted leading-relaxed">{room.description}</p>}
       </div>
 
-      <div className="grid grid-cols-1 grid-rows-2 gap-px bg-border">
-        <div className="bg-surface p-2 overflow-y-auto" style={{ maxHeight: "154px" }}>
+      <RoomFooter
+        leadingSlot={
           <OccupantList
             occupants={room.characters ?? []}
             expandedId={expandedId}
@@ -59,23 +66,24 @@ export default function RoomScreen({
             onCommand={onCommand}
             selfCharacterId={selfCharacterId}
           />
-        </div>
-
-        <div className="bg-surface p-2 overflow-y-auto" style={{ maxHeight: "200px" }}>
+        }
+        padSlot={
+          exits.length ? (
+            <MovePad layout={buildPadLayout(exits)} onTapExit={onTapExit} variant="compact" />
+          ) : (
+            <span className="text-[11px] text-muted italic">No exits</span>
+          )
+        }
+        trailingSlot={
           <ItemList
             items={room.items ?? []}
             expandedId={expandedId}
             onToggleExpand={onToggleExpand}
             onCommand={onCommand}
           />
-        </div>
-      </div>
-
-      {room.exits?.length ? (
-        <MovePad layout={buildPadLayout(room.exits ?? [])} onTapExit={onTapExit} />
-      ) : (
-        <div className="px-3 py-2 text-[11px] text-muted italic">No exits</div>
-      )}
-    </div>
+        }
+        contextSlot={<ContextButtons actions={contextActions} onCommand={onCommand} />}
+      />
+    </section>
   );
 }
