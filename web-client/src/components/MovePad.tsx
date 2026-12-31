@@ -32,10 +32,10 @@ export function MovePad({ layout, onTapExit }: Props) {
         <div className="col-span-3 flex gap-1 overflow-x-auto py-1">
           {layout.overflow.map((exit) => (
             <Button
-              key={exit.direction + exit.target + exit.label}
+              key={`${exit.direction}-${exit.target}-${exit.label}`}
               size="sm"
               variant="ghost"
-              className="min-h-9 shrink-0 border border-border"
+              className="min-h-12 shrink-0 border border-border"
               aria-label={`Go ${exit.direction}`}
               onClick={() => onTapExit(exit)}
             >
@@ -50,7 +50,7 @@ export function MovePad({ layout, onTapExit }: Props) {
           <Button
             size="sm"
             variant="secondary"
-            className="min-h-9 px-3"
+            className="min-h-12 px-3"
             aria-label="Go up"
             onClick={() => onTapExit(layout.up!)}
           >
@@ -61,7 +61,7 @@ export function MovePad({ layout, onTapExit }: Props) {
           <Button
             size="sm"
             variant="secondary"
-            className="min-h-9 px-3"
+            className="min-h-12 px-3"
             aria-label="Go down"
             onClick={() => onTapExit(layout.down!)}
           >
