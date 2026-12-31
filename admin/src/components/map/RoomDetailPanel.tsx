@@ -14,9 +14,9 @@ type RoomDetailPanelProps = {
   zLevels: ReadonlyMap<number, number>;
   onSelectRoom: (room: Room | null) => void;
   onEditRoom: (room: Room) => void;
-  /** TASK-018: drill into the selected room's enclosure ("Edit inside"). */
+  /** Drill into the selected room's enclosure ("Edit inside"). */
   onEnterEnclosure?: (room: Room) => void;
-  /** TASK-018: enclosure context for the panel's add-room modal (interior view). */
+  /** Enclosure context for the panel's add-room modal (interior view). */
   insideEnclosure?: Room | null;
   onRequestDeleteRoom?: (roomId: number) => void;
   onRequestAddRoom: (dir: string) => void;
@@ -53,7 +53,7 @@ export const RoomDetailPanel = memo(function RoomDetailPanel({
   onCancelDeleteRoom,
   isDeletingRoom,
 }: RoomDetailPanelProps) {
-  // TASK-018: the selected room's interior count drives both the "Edit
+  // The selected room's interior count drives both the "Edit
   // inside" drill-in action and the cascade line in the delete confirm.
   const interiorChildCount = rooms.filter(
     (r) => r.parent_room_id != null && r.parent_room_id === selectedRoom.id,
@@ -161,7 +161,6 @@ export const RoomDetailPanel = memo(function RoomDetailPanel({
       </div>
 
       <div className="p-3 border-t border-border flex-shrink-0">
-        {/* TASK-018 scope 1: "Edit inside" replaces the enclosure dead-end. */}
         {interiorChildCount > 0 && onEnterEnclosure && (
           <Button
             variant="outline"

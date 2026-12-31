@@ -1,4 +1,4 @@
-// PortalExitRow — renders portal exits (ADR-0009) as a distinct row in the
+// PortalExitRow — renders portal exits as a distinct row in the
 // room detail panel: "🏠 Enter <Enclosure>" instead of a compass direction.
 // Purely presentational + pure helpers; integration into RoomDetailPanel
 // (existing file) is a merge patch list item for Don's TS sweep — the panel

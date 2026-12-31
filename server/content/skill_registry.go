@@ -184,7 +184,6 @@ func (r *SkillRegistry) Validate() []ValidationError {
 	var errors []ValidationError
 
 	for id, skill := range r.skills {
-		// Check required fields
 		if skill.Name == "" {
 			errors = append(errors, ValidationError{
 				Type:    "skill",
@@ -194,7 +193,6 @@ func (r *SkillRegistry) Validate() []ValidationError {
 			})
 		}
 
-		// Validate effects
 		if len(skill.Effects) == 0 {
 			errors = append(errors, ValidationError{
 				Type:    "skill",
@@ -204,7 +202,6 @@ func (r *SkillRegistry) Validate() []ValidationError {
 			})
 		}
 
-		// Validate prerequisites exist
 		for _, prereq := range skill.Prerequisites {
 			if _, exists := r.skills[strings.ToLower(prereq.SkillID)]; !exists {
 				errors = append(errors, ValidationError{

@@ -1,5 +1,5 @@
 /**
- * TASK-018 — breadcrumb `World ▸ Floor ▸ [Enclosure ▸ interior]` in the map
+ * Breadcrumb `World ▸ Floor ▸ [Enclosure ▸ interior]` in the map
  * header. Segments jump back up the drill stack without a reload; the
  * trailing "⬅ Back" button pops one level (or returns to the floor at the
  * outermost enclosure, per the binding "⬅ Back to floor" label).

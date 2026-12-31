@@ -57,7 +57,6 @@ func (t XPThresholds) ThresholdForLevel(level int) int {
 	if xp, ok := t[level]; ok {
 		return xp
 	}
-	// Fallback: DefaultXPPerLevel * level
 	return DefaultXPPerLevel * level
 }
 
@@ -92,7 +91,6 @@ func (s *xpAwardService) AwardXPWithSource(ctx context.Context, characterID, xpG
 	charXP := char.Xp
 	charLevel := char.Level
 
-	// Apply XP
 	charXP += xpGained
 
 	// Load world config for level curve
@@ -119,7 +117,6 @@ func (s *xpAwardService) AwardXPWithSource(ctx context.Context, characterID, xpG
 		)
 	}
 
-	// Update character XP and level
 	upd := s.client.Character.UpdateOne(char).
 		SetXp(charXP).
 		SetLevel(charLevel)
@@ -367,7 +364,6 @@ func (s *xpAwardService) getClassModifiers(ctx context.Context, char *db.Charact
 		if f == nil {
 			continue
 		}
-		// Use stat_bonuses from this faction
 		sb := f.StatBonuses
 		if sb.Constitution > 0 {
 			hpMod += float64(sb.Constitution) / 20.0
@@ -509,7 +505,6 @@ func (s *xpAwardService) AwardCompetencyXP(ctx context.Context, characterID int,
 		return nil
 	}
 
-	// Update XP
 	cc.Xp += multiplied
 
 	// Recompute level from thresholds
@@ -581,7 +576,6 @@ func (s *xpAwardService) SeedCompetencyCategories(ctx context.Context) error {
 			continue
 		}
 
-		// Create thresholds for levels 1-10
 		for lvl := 1; lvl <= 10; lvl++ {
 			_, err = s.client.CompetencyLevelThreshold.Create().
 				SetID(fmt.Sprintf("%s-%d", cat.id, lvl)).

@@ -20,7 +20,6 @@ func InitRaces(client *db.Client, worldID string) error {
 
 	ctx := context.Background()
 
-	// Check if races exist for this world
 	if n, _ := client.Race.Query().Where(race.WorldID(worldID)).Count(ctx); n > 0 {
 		log.Printf("Races already seeded for world %s, skipping", worldID)
 		return nil
@@ -108,7 +107,6 @@ func InitGenders(client *db.Client, worldID string) error {
 
 	ctx := context.Background()
 
-	// Check if genders exist for this world
 	if n, _ := client.Gender.Query().Where(gender.WorldID(worldID)).Count(ctx); n > 0 {
 		log.Printf("Genders already seeded for world %s, skipping", worldID)
 		return nil
@@ -174,7 +172,6 @@ func GetAllGenders(ctx context.Context, client *db.Client, worldID string) ([]*d
 // It mutates the character in-place and returns the updated character.
 // Race lookup is scoped to the character's world using current_world field.
 func ApplyRaceToCharacter(ctx context.Context, client *db.Client, char *db.Character) (*db.Character, error) {
-	// Get the character's current world
 	charObj, err := client.Character.Query().Where(character.ID(char.ID)).Only(ctx)
 	if err != nil {
 		return char, err
@@ -228,7 +225,6 @@ func ApplyGenderToCharacter(ctx context.Context, client *db.Client, charID int, 
 		return err
 	}
 
-	// Verify the gender exists in this world
 	_, err = client.Gender.Query().Where(gender.Name(genderName), gender.WorldID(worldID)).Only(ctx)
 	if err != nil {
 		return err

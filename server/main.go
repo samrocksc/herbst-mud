@@ -96,7 +96,7 @@ func main() {
 	// Initialize repository and service containers (3-tier architecture)
 	repos := repository.NewContainer(client)
 	services := service.NewContainer(client, repos, slog.Default())
-	_ = services // Will be wired to routes in Phase 2
+	_ = services
 
 	// Initialize async log handler (LOGS-002, LOGS-003)
 	dbLogHandler := dblog.NewDBHandler(client, nil)
@@ -153,7 +153,7 @@ func main() {
 		log.Printf("Warning: failed to seed default resistances: %v", err)
 	}
 
-	// Seed ADR-0007 guild zones (combat policies) for Denrique's Pizzeria
+	// Seed guild zones (combat policies) for Denrique's Pizzeria
 	if err := dbinit.SeedGuildZones(client); err != nil {
 		log.Printf("Warning: failed to seed guild zones: %v", err)
 	}
@@ -305,7 +305,7 @@ func main() {
 	// Register equipment routes (GitHub #89 - Item system)
 	routes.RegisterEquipmentRoutes(router, repos, client)
 
-	// Register equipment equip/unequip routes (TASK-004 / ADR-0005)
+	// Register equipment equip/unequip routes
 	routes.RegisterEquipmentEquipRoutes(router, services)
 
 	// Register backup routes
@@ -375,7 +375,7 @@ func main() {
 	// Register chat/messaging routes (RFC-009)
 	routes.RegisterChatRoutes(router, services)
 
-	// Register reclass/rerace routes (Phase 4)
+	// Register reclass/rerace routes
 	routes.RegisterReclassRoutes(router, services)
 
 	// Register dialog node routes
@@ -463,7 +463,7 @@ func main() {
 		c.String(http.StatusOK, swaggerUI)
 	})
 
-	// Register WebSocket endpoint (Phase 4)
+	// Register WebSocket endpoint
 	routes.RegisterWSRoutes(router, repos, client)
 
 	// Start the server

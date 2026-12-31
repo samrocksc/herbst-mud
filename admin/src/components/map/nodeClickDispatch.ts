@@ -13,12 +13,12 @@ type NodeClickDispatch = Readonly<{
   onPaint: (room: Room) => void
   /** Selects the room into the detail panel. */
   onSelect: (room: Room) => void
-  /** Opens the routed room editor (TASK-020), floor search riding along. */
+  /** Opens the routed room editor, floor search riding along. */
   onEdit: (room: Room) => void
 }>;
 
 /**
- * TASK-029 mobile-first room editing: the node click/tap dispatch by
+ * Mobile-first room editing: the node click/tap dispatch by
  * breakpoint. Paint mode wins over everything (a navigation would kill the
  * paint session, so it still toggles membership + selects for feedback);
  * ≥lg keeps the desktop select→detail-panel→Edit Room flow; below the lg

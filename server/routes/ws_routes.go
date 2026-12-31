@@ -26,8 +26,6 @@ import (
 	"herbst-server/service"
 )
 
-// ─── Message protocol ─────────────────────────────────────────────────────────
-
 // ClientMessage is parsed from the WebSocket client.
 type ClientMessage struct {
 	Type    string          `json:"type"`    // "command" | "heartbeat" | "subscribe"
@@ -56,7 +54,7 @@ const (
 	MsgScreen      = "screen"
 	MsgVitals      = "vitals"
 	MsgNotify      = "notification" // Notification events (quest completed, etc.)
-	MsgPlayerState = "player_state" // Header-synced gold/XP/vitals (TASK-008)
+	MsgPlayerState = "player_state" // Header-synced gold/XP/vitals
 )
 
 // VitalsPayload represents character vitality stats
@@ -71,8 +69,7 @@ type VitalsPayload struct {
 
 // PlayerStatePayload carries the player-facing scalars (gold/XP/level plus
 // vitals) pushed to the client whenever server-side changes affect the
-// header. TASK-008: fixes "kill shows gold but header stays 0" by mirroring
-// the tryShop ws payload pattern.
+// header. Mirrors the tryShop ws payload pattern.
 type PlayerStatePayload struct {
 	Gold       int `json:"gold"`
 	XP         int `json:"xp"`
@@ -84,8 +81,6 @@ type PlayerStatePayload struct {
 	Mana       int `json:"mana"`
 	MaxMana    int `json:"max_mana"`
 }
-
-// ─── Screen payload types ──────────────────────────────────────────────────────
 
 // CharInfo represents a visible character in a room.
 type CharInfo struct {
@@ -144,8 +139,6 @@ type WSConn struct {
 	done        chan struct{}
 }
 
-// ─── Helper functions ─────────────────────────────────────────────────────────
-
 func sendScreen(wsc *WSConn, payload RoomScreenPayload) {
 	wsc.send(ServerMessage{
 		Type:      MsgScreen,
@@ -174,7 +167,6 @@ func sendPlayerState(wsc *WSConn, payload PlayerStatePayload) {
 }
 
 // playerStateFrom builds the player_state payload for a character row.
-// TASK-008.
 func playerStateFrom(ch *db.Character) PlayerStatePayload {
 	return PlayerStatePayload{
 		Gold:       ch.GoldCredits,
@@ -190,7 +182,7 @@ func playerStateFrom(ch *db.Character) PlayerStatePayload {
 }
 
 // SendPlayerStateToCharacter pushes the latest gold/XP/vitals for a character
-// to its active WebSocket connection (TASK-008; same pattern as tryShop).
+// to its active WebSocket connection (same pattern as tryShop).
 // No-op when the character is not connected.
 func SendPlayerStateToCharacter(repos *repository.Container, characterID int) {
 	ch, err := repos.Character.Get(context.Background(), characterID)
@@ -266,8 +258,7 @@ func buildRoomScreen(ctx context.Context, roomID int, worldID string, repos *rep
 	// Characters in room (NPCs + other players).
 	// Only show player characters that are currently connected via WebSocket.
 	// Offline PCs linger in the DB with their last current_room_id — they must
-	// not appear in the room list. This was a regression; the fix was lost
-	// during the ws_routes refactor.
+	// not appear in the room list.
 	connected := connectedCharacterIDs()
 	var chars []CharInfo
 	rmChars, err := repos.Character.ListByRoom(ctx, roomID)
@@ -299,7 +290,6 @@ func buildRoomScreen(ctx context.Context, roomID int, worldID string, repos *rep
 		}
 	}
 
-	// Equipment in room
 	var items []ItemInfo = []ItemInfo{}
 	rmItems, err := repos.Equipment.ListByRoom(ctx, roomID)
 	if err != nil {
@@ -326,11 +316,9 @@ func buildRoomScreen(ctx context.Context, roomID int, worldID string, repos *rep
 	}, nil
 }
 
-// ─── Handler ──────────────────────────────────────────────────────────────────
-
 // RegisterWSRoutes registers the WebSocket upgrade endpoint.
 func RegisterWSRoutes(router *gin.Engine, repos *repository.Container, client *db.Client) {
-	// TASK-008: kill XP is awarded asynchronously by the defeat event
+	// kill XP is awarded asynchronously by the defeat event
 	// subscriber; this hook pushes fresh player state to the connected
 	// player right after that award so the header (GOLD/XP/vitals) syncs.
 	events.XPChangedHook = func(characterID, _, _ int) {
@@ -354,7 +342,6 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 			return
 		}
 
-		// Character selection is required to enter the game world
 		charIDStr := c.Query("character_id")
 		if charIDStr == "" {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "character_id query param required"})
@@ -393,7 +380,6 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 			}
 		}
 
-		// Upgrade to WebSocket
 		ws, err := upgrader.Upgrade(c.Writer, c.Request, nil)
 		if err != nil {
 			dblog.Error("ws upgrade failed", err)
@@ -416,7 +402,6 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 		connections[userID] = wsc
 		connMu.Unlock()
 
-		// Cleanup on exit
 		defer func() {
 			connMu.Lock()
 			if connections[userID] == wsc {
@@ -426,14 +411,12 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 			close(wsc.done)
 		}()
 
-		// Welcome + room info
 		wsc.send(ServerMessage{
 			Type:      MsgSystem,
 			Text:      fmt.Sprintf("Welcome, %s! You are in world \"%s\".", char.Name, char.CurrentWorld),
 			Timestamp: time.Now().UnixMilli(),
 		})
 
-		// Send structured room screen
 		roomScreen, err := buildRoomScreen(c.Request.Context(), char.CurrentRoomId, char.CurrentWorld, repos)
 		if err == nil {
 			sendScreen(wsc, roomScreen)
@@ -446,17 +429,14 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 			})
 		}
 
-		// TASK-008: push current gold/XP/vitals up front so the client
+		// push current gold/XP/vitals up front so the client
 		// header never starts desynced from the DB.
 		SendPlayerStateToCharacter(repos, charID)
 
-		// Start goroutines
 		go wsc.writePump()
 		wsc.readPump(repos, client)
 	}
 }
-
-// ─── Read pump ────────────────────────────────────────────────────────────────
 
 func (wsc *WSConn) readPump(repos *repository.Container, client *db.Client) {
 	wsc.Conn.SetReadDeadline(time.Now().Add(60 * time.Second))
@@ -493,8 +473,6 @@ func (wsc *WSConn) readPump(repos *repository.Container, client *db.Client) {
 		}
 	}
 }
-
-// ─── Write pump ───────────────────────────────────────────────────────────────
 
 func (wsc *WSConn) writePump() {
 	ticker := time.NewTicker(30 * time.Second)
@@ -549,7 +527,6 @@ func SendVitalsToCharacter(characterID int, payload VitalsPayload) {
 	connMu.RLock()
 	defer connMu.RUnlock()
 
-	// Find connection for this character
 	for _, wsc := range connections {
 		if wsc.CharacterID == characterID {
 			sendVitals(wsc, payload)
@@ -558,11 +535,8 @@ func SendVitalsToCharacter(characterID int, payload VitalsPayload) {
 	}
 }
 
-// ─── Examine helpers ─────────────────────────────────────────────────────────
-
 // getExamineLevel calculates the player's examine skill level from the tech skill
 func getExamineLevel(ctx context.Context, client *db.Client, charID int) int {
-	// Query the character's tech skill level from character_skills join table
 	cs, err := client.CharacterSkill.Query().
 		Where(
 			characterskill.HasCharacterWith(character.IDEQ(charID)),
@@ -619,7 +593,6 @@ func examineNPC(ctx context.Context, roomID int, targetName string, repos *repos
 func fireExamineTriggers(ctx context.Context, targetName string, examineLevel int, targetID int, roomID int, repos *repository.Container) (string, error) {
 	var results []string
 
-	// Get examine triggers for the room
 	var triggers []*db.Trigger
 	var err error
 	if roomID > 0 {
@@ -629,7 +602,6 @@ func fireExamineTriggers(ctx context.Context, targetName string, examineLevel in
 		}
 	}
 
-	// Filter and fire triggers where examine_weight <= player level
 	for _, t := range triggers {
 		if t.TriggerType == "examine" && t.Enabled && t.ExamineWeight <= examineLevel {
 			if t.TargetType == "dialog_node" {
@@ -647,8 +619,6 @@ func fireExamineTriggers(ctx context.Context, targetName string, examineLevel in
 	}
 	return "", nil
 }
-
-// ─── take ────────────────────────────────────────────────────────────────────
 
 func tryTake(targetName string, wsc *WSConn, repos *repository.Container) string {
 	ctx := context.Background()
@@ -677,7 +647,6 @@ func tryTake(targetName string, wsc *WSConn, repos *repository.Container) string
 		return fmt.Sprintf("You don't see any %s here.", targetName)
 	}
 
-	// Check if immovable
 	if targetItem.IsImmovable {
 		return fmt.Sprintf("You can't take the %s - it's immovable!", targetItem.Name)
 	}
@@ -688,7 +657,6 @@ func tryTake(targetName string, wsc *WSConn, repos *repository.Container) string
 		return fmt.Sprintf("The %s is too heavy for you to lift (requires %d strength, you have %d).", targetItem.Name, targetItem.Weight, strength)
 	}
 
-	// Move item from room to inventory
 	isEquipped := false
 	_, err = repos.Equipment.Update(ctx, targetItem.ID, repository.EquipmentUpdates{
 		RoomID:     nil, // clears room association
@@ -707,7 +675,6 @@ func tryTake(targetName string, wsc *WSConn, repos *repository.Container) string
 		slog.Int("character_id", char.ID),
 		slog.Int("room_id", char.CurrentRoomId))
 
-	// Refresh room screen
 	roomScreen, err := buildRoomScreen(ctx, char.CurrentRoomId, char.CurrentWorld, repos)
 	if err != nil {
 		dblog.Error("tryTake: failed to build room screen", err, slog.Int("room_id", char.CurrentRoomId))
@@ -717,8 +684,6 @@ func tryTake(targetName string, wsc *WSConn, repos *repository.Container) string
 
 	return fmt.Sprintf("You pick up the %s.", targetItem.Name)
 }
-
-// ─── drop ────────────────────────────────────────────────────────────────────
 
 func tryDrop(targetName string, wsc *WSConn, repos *repository.Container) string {
 	ctx := context.Background()
@@ -747,12 +712,10 @@ func tryDrop(targetName string, wsc *WSConn, repos *repository.Container) string
 		return fmt.Sprintf("You don't have any %s in your inventory.", targetName)
 	}
 
-	// Check if immovable
 	if targetItem.IsImmovable {
 		return fmt.Sprintf("You can't drop the %s - it's magically bound to you!", targetItem.Name)
 	}
 
-	// Move item from inventory to room
 	isEquipped := false
 	_, err = repos.Equipment.Update(ctx, targetItem.ID, repository.EquipmentUpdates{
 		RoomID:     &char.CurrentRoomId,
@@ -764,7 +727,6 @@ func tryDrop(targetName string, wsc *WSConn, repos *repository.Container) string
 		return fmt.Sprintf("Failed to drop the %s.", targetItem.Name)
 	}
 
-	// Refresh room screen
 	roomScreen, err := buildRoomScreen(ctx, char.CurrentRoomId, char.CurrentWorld, repos)
 	if err != nil {
 		dblog.Error("tryDrop: failed to build room screen", err, slog.Int("room_id", char.CurrentRoomId))
@@ -775,14 +737,12 @@ func tryDrop(targetName string, wsc *WSConn, repos *repository.Container) string
 	return fmt.Sprintf("You drop the %s.", targetItem.Name)
 }
 
-// ─── Command handler ──────────────────────────────────────────────────────────
-
 // maxStackedCommands caps how many ';'-separated commands one chat message
-// may contain (TASK-010).
+// may contain.
 const maxStackedCommands = 10
 
 // splitCommandStack splits a raw chat command on ';' into trimmed, non-empty
-// segments (TASK-010). Stray or trailing semicolons ("e;e;n;") yield no
+// segments. Stray or trailing semicolons ("e;e;n;") yield no
 // empty entries — they are skipped.
 func splitCommandStack(raw string) []string {
 	parts := strings.Split(raw, ";")
@@ -796,8 +756,8 @@ func splitCommandStack(raw string) []string {
 	return segments
 }
 
-// handleChatCommand is the entry point for every incoming chat command
-// (TASK-010). A single command is delegated to handleCommand unchanged; a
+// handleChatCommand is the entry point for every incoming chat command.
+// A single command is delegated to handleCommand unchanged; a
 // ';'-separated stack is executed sequentially with per-segment result
 // lines; over the cap, the whole line is rejected before anything runs.
 func handleChatCommand(raw string, wsc *WSConn, repos *repository.Container, client *db.Client) string {
@@ -818,7 +778,7 @@ func handleChatCommand(raw string, wsc *WSConn, repos *repository.Container, cli
 }
 
 // handleStackedCommand runs a ';'-separated command stack in order and
-// returns one aggregated multi-line reply (TASK-010). Each segment logs its
+// returns one aggregated multi-line reply. Each segment logs its
 // result on its own line so the player can trace the path; the chain stops
 // at the first hard failure and names the failing segment. Soft output
 // (look results, flavor lines, dialog screens) never stops the chain.
@@ -887,7 +847,7 @@ var chatFailureContains = []string{
 }
 
 // isHardCommandFailure reports whether a command reply should stop a stacked
-// command chain (TASK-010).
+// command chain.
 func isHardCommandFailure(resp string) bool {
 	for _, prefix := range chatFailurePrefixes {
 		if strings.HasPrefix(resp, prefix) {
@@ -923,7 +883,6 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 		// Try to find the target as an item, NPC, or player character
 		var targetDescription string
 
-		// Check items first
 		if item, err := repos.Equipment.ListByRoom(ctx, roomID); err == nil {
 			for _, it := range item {
 				if strings.Contains(strings.ToLower(it.Name), strings.ToLower(target)) {
@@ -996,7 +955,6 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 			return fmt.Sprintf("You don't see %s here.", target)
 		}
 
-		// Fire examine triggers
 		examineResult, err := fireExamineTriggers(ctx, target, examineLevel, 0, roomID, repos)
 		if err != nil {
 			dblog.Error("examine: failed to fire triggers", err, slog.Int("room_id", roomID))
@@ -1048,7 +1006,6 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 		return "Type a command and press Enter."
 	}
 
-	// Aliases
 	base := strings.ToLower(parts[0])
 
 	// Direction aliases → canonical names (must match room.Exits keys)
@@ -1075,7 +1032,6 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 
 	switch base {
 	case "look":
-		// Refresh room screen
 		ctx := context.Background()
 		char, err := repos.Character.Get(ctx, wsc.CharacterID)
 		if err != nil {
@@ -1143,15 +1099,12 @@ func tryMove(dir string, wsc *WSConn, repos *repository.Container, client *db.Cl
 		return "You can't figure out where you are."
 	}
 
-	// Check if exit exists in room.Exits map
 	targetID, ok := rm.Exits[dir]
 	if !ok {
 		return "You can't go that way."
 	}
 
 	// Resolve zones of the DESTINATION room; block move if they require a faction not held.
-	// (T-014 defect fix: code originally checked the CURRENT room's zones — that gates
-	// LEAVING, never entering. The gate must evaluate the room being moved INTO.)
 	if dest, derr := repos.Room.Get(ctx, targetID); derr == nil && len(dest.ZoneIds) > 0 && !char.IsAdmin {
 		for _, zid := range dest.ZoneIds {
 			z, err := repos.Zone.Get(ctx, zid)
@@ -1195,13 +1148,11 @@ func tryMove(dir string, wsc *WSConn, repos *repository.Container, client *db.Cl
 		return "Something prevents you from moving."
 	}
 
-	// Check explore quests and notify player
 	questMsgs := advanceQuestObjective(ctx, client, repos, char.ID, "explore", fmt.Sprintf("%d", targetID), 1)
 	for _, msg := range questMsgs {
 		sendNotification(wsc, msg)
 	}
 
-	// Send new room screen
 	roomScreen, err := buildRoomScreen(ctx, targetID, char.CurrentWorld, repos)
 	if err != nil {
 		dblog.Error("tryMove: failed to build new room screen", err, slog.Int("room_id", targetID))
@@ -1211,8 +1162,6 @@ func tryMove(dir string, wsc *WSConn, repos *repository.Container, client *db.Cl
 	sendScreen(wsc, roomScreen)
 	return fmt.Sprintf("You move %s to %s.", dir, roomScreen.Title)
 }
-
-// ─── talk ────────────────────────────────────────────────────────────────────
 
 func tryTalk(targetName string, wsc *WSConn, repos *repository.Container, client *db.Client) string {
 	ctx := context.Background()
@@ -1251,7 +1200,7 @@ func tryTalk(targetName string, wsc *WSConn, repos *repository.Container, client
 		return fmt.Sprintf("%s seems unable to speak right now.", targetNPC.Name)
 	}
 
-	// TASK-006: a real NPC conversation credits talk objectives only against
+	// a real NPC conversation credits talk objectives only against
 	// the resolved NPC template; unresolvable refs log + skip inside
 	// advanceQuestObjective (no phantom credit path).
 	for _, m := range advanceQuestObjective(ctx, client, repos, char.ID, "talk", tmpl.ID, 1) {
@@ -1285,8 +1234,6 @@ func tryTalk(targetName string, wsc *WSConn, repos *repository.Container, client
 	return fmt.Sprintf("%s greets you with a nod.", targetNPC.Name)
 }
 
-// ─── attack ────────────────────────────────────────────────────────────────────
-
 func tryAttack(targetName string, wsc *WSConn, repos *repository.Container, client *db.Client) string {
 	ctx := context.Background()
 	char, err := repos.Character.Get(ctx, wsc.CharacterID)
@@ -1295,7 +1242,7 @@ func tryAttack(targetName string, wsc *WSConn, repos *repository.Container, clie
 		return "You try to attack, but something is wrong with your character."
 	}
 
-	// ADR-0007 §2: no_combat zones refuse hostile actions at every combat
+	// no_combat zones refuse hostile actions at every combat
 	// entry point — the ws attack/fight chat path included. The client only
 	// renders what the server sends.
 	if policy, zoneName, gateErr := service.CombatAllowedHere(ctx, repos.Room, repos.Zone, char); gateErr == nil && policy == service.CombatPolicyNoCombat {
@@ -1374,7 +1321,6 @@ func tryAttack(targetName string, wsc *WSConn, repos *repository.Container, clie
 		}(targetNPC.ID, targetNPC.MaxHitpoints)
 	}
 
-	// Build result message
 	var msg string
 	if newHP == 0 && !targetNPC.IsImmortal {
 		msg = fmt.Sprintf("You strike %s with a mighty blow for %d damage! They crumple to the ground.", targetNPC.Name, damage)

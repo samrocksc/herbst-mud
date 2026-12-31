@@ -1,4 +1,4 @@
-// PortalExitRow tests — ADR-0009 presentation contract: portal exits render
+// PortalExitRow tests — presentation contract: portal exits render
 // as "🏠 Enter …" and are separated from compass exits; unlinked portals
 // surface a pending row instead of silently vanishing (delete-refusal UX).
 

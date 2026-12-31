@@ -111,7 +111,6 @@ export default function ShopScreen({
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
-      {/* Header */}
       <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border bg-surface">
         <div className="flex items-center gap-2">
           <span className="font-bold text-accent text-sm">🏪 {shop.name}</span>
@@ -127,9 +126,7 @@ export default function ShopScreen({
         </button>
       </header>
 
-      {/* Body */}
       <div className="flex-1 min-h-0 flex flex-col">
-        {/* Top bar: Gold, Currency */}
         <div className="shrink-0 px-4 py-3 border-b border-border/50 bg-surface flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted uppercase tracking-wider">Gold:</span>
@@ -141,9 +138,7 @@ export default function ShopScreen({
           </div>
         </div>
 
-        {/* Shop content area */}
         <div className="flex-1 min-h-0 flex overflow-hidden">
-          {/* Items Grid */}
           <div className="flex-1 min-w-0 p-4 overflow-y-auto bg-surface/50">
             <div className="text-xs text-muted mb-2 uppercase tracking-wider">Items</div>
             <div className="grid grid-cols-2 gap-2">
@@ -193,7 +188,6 @@ export default function ShopScreen({
             </div>
           </div>
 
-          {/* Sidebar - Selected Item Details */}
           <div className="w-64 bg-surface border-l border-border p-4 overflow-y-auto">
             <div className="text-xs text-muted mb-2 uppercase tracking-wider">
               Selected Item
@@ -224,7 +218,6 @@ export default function ShopScreen({
                   <span className="font-mono">{selectedItem.quantity}</span>
                 </div>
 
-                {/* Quantity Input */}
                 <div>
                   <label className="text-[10px] text-muted block mb-1">
                     Quantity
@@ -257,7 +250,6 @@ export default function ShopScreen({
                   </div>
                 </div>
 
-                {/* Buy/Sell Actions */}
                 <div className="space-y-2">
                   <button
                     type="button"
@@ -283,7 +275,6 @@ export default function ShopScreen({
               </div>
             )}
 
-            {/* Message display */}
             {message && (
               <div
                 className={`mt-4 p-3 rounded text-[10px] font-mono ${

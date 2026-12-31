@@ -1,12 +1,12 @@
 import type { Room } from "./types";
 
-/** ADR-0008: a room is an enclosure when the rooms list carries children that name it as parent. */
+/** A room is an enclosure when the rooms list carries children that name it as parent. */
 export function isEnclosure(room: Room, childCountById: ReadonlyMap<number, number>): boolean {
   return (childCountById.get(room.id) ?? 0) > 0;
 }
 
 /**
- * TASK-018 (Sam's binding decision): the light-pink enclosure visual applies
+ * The light-pink enclosure visual applies
  * ONLY to the Chef's Guild enclosure — identified by name so the rule stays
  * content-agnostic (no hardcoded world/room id from the pilot). The pink is
  * an enclosure visual, not a faction-gate visual; the room must actually own
@@ -49,7 +49,7 @@ export function drillStackFor(
 }
 
 /**
- * Connect tool scope (ADR-0008 + TASK-018 scope 4): inside an enclosure,
+ * Connect tool scope: inside an enclosure,
  * link targets are limited to the enclosure's interior rooms plus the
  * entry room itself (the door-room convention: interior→outside links are
  * legal only toward the entry).

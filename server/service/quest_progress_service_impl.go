@@ -153,7 +153,7 @@ func (s *questProgressService) validateCooldown(ctx context.Context, charID int,
 	if q.RepeatMode == quest.RepeatModeNone {
 		return nil
 	}
-	// Cooldown logic will be expanded in Phase 2+; for now, non-none modes pass
+	// Cooldown logic is not yet implemented; non-none repeat modes pass for now.
 	return nil
 }
 

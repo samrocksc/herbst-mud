@@ -511,9 +511,7 @@ func (s *ServerTest) iSetImportData(importData string) error {
 	return nil
 }
 
-// ──────────────────────────────────────────────
 // Test world import/destroy step definitions
-// ──────────────────────────────────────────────
 
 func (s *ServerTest) iHaveTheTestWorldFile() error {
 	data, err := os.ReadFile("../testing/test-world.json")

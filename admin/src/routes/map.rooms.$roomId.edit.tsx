@@ -13,7 +13,7 @@ export const Route = createFileRoute("/map/rooms/$roomId/edit")({
   component: MapEditRoute,
 });
 
-// TASK-020: Edit Room is a routed page, not an in-panel form. The interaction
+// Edit Room is a routed page, not an in-panel form. The interaction
 // contract is "the URL always carries the room id" (/map/rooms/$roomId/edit),
 // so a fresh tab deep-links straight to the editor for that room; the current
 // map floor rides along in the search for state restoration on return.

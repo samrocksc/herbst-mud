@@ -4,8 +4,6 @@ import { apiGet, apiPost, apiPut, apiDelete } from "../utils/apiFetch";
 
 const API_BASE = `${window.location.origin}`;
 
-// ─── Types ──────────────────────────────────────────────────────────────────
-
 export type NPCInstance = Readonly<{
   id: number
   name: string
@@ -45,8 +43,6 @@ export type NPCSpawnInput = Readonly<{
   world_id: string
 }>
 
-// ─── Query hooks ────────────────────────────────────────────────────────────
-
 export function useNPCInstances(roomId?: number) {
   const params = roomId ? `?roomId=${roomId}` : "";
   return useQuery({
@@ -56,8 +52,6 @@ export function useNPCInstances(roomId?: number) {
     },
   });
 }
-
-// ─── Mutation hooks ─────────────────────────────────────────────────────────
 
 export function useCreateNPCInstance() {
   const queryClient = useQueryClient();

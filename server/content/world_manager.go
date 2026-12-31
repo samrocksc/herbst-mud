@@ -52,7 +52,6 @@ func NewWorldManager(basePath string) (*WorldManager, error) {
 		managers: make(map[string]*Manager),
 	}
 
-	// Load world registry
 	registryPath := basePath + "/worlds.yaml"
 	data, err := os.ReadFile(registryPath)
 	if err != nil {
@@ -66,13 +65,11 @@ func NewWorldManager(basePath string) (*WorldManager, error) {
 
 	wm.defaultWorld = registry.DefaultWorld
 
-	// Load each world
 	for _, world := range registry.Worlds {
 		if world.Status == "active" || world.Status == "development" {
 			worldCopy := world
 			wm.worlds[world.ID] = &worldCopy
 
-			// Create content manager for this world
 			// If ContentPath is absolute, use it directly; otherwise join with basePath
 			var contentPath string
 			if strings.HasPrefix(world.ContentPath, "/") {
@@ -174,7 +171,6 @@ func (wm *WorldManager) ReloadWorld(worldID string) error {
 		return fmt.Errorf("world %s not found", worldID)
 	}
 
-	// Clear and reload
 	if mgr, ok := wm.managers[worldID]; ok {
 		mgr.Clear()
 	}

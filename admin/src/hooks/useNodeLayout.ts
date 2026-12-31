@@ -457,8 +457,8 @@ export function computeBfsLayout(
 /**
  * Pure z-level derivation: BFS from the root/starting room rides up/down
  * exits, every room's own `posZ` overwrites its level last. Exported so
- * callers building multiple layouts (outside plane + enclosure interiors,
- * TASK-018) share ONE complete zLevels map — floor deletion, the Z toolbar
+ * callers building multiple layouts (outside plane + enclosure interiors)
+ * share ONE complete zLevels map — floor deletion, the Z toolbar
  * and the interior views all need levels of every room, even rooms excluded
  * from a specific layout.
  */

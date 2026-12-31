@@ -19,7 +19,6 @@ func importFactionCategories(ctx context.Context, client *db.Client, cats []map[
 	for _, c := range cats {
 		oldID := intVal(c["id"])
 		name := strVal(c["name"])
-		// Check if a category with this name already exists in the new world
 		existing, err := client.FactionCategory.Query().
 			Where(factioncategory.NameEQ(name), factioncategory.WorldIDEQ(newWorldID)).
 			Only(ctx)
@@ -59,15 +58,12 @@ func importFactions(ctx context.Context, client *db.Client, factions []map[strin
 			SetWorldID(newWorldID).
 			SetDisplayName(strVal(f["display_name"])).
 			SetNillableDescription(strPtr(f["description"]))
-		// Set member_tags if present
 		if mt := strSlicePtrVal(f["member_tags"]); mt != nil {
 			builder = builder.SetMemberTags(*mt)
 		}
-		// Set stat_bonuses if present
 		if sb := parseStatBonuses(f["stat_bonuses"]); sb != nil {
 			builder = builder.SetStatBonuses(*sb)
 		}
-		// Set specialties if present
 		if sp := parseSpecialties(f["specialties"]); sp != nil {
 			builder = builder.SetSpecialties(*sp)
 		}
@@ -108,7 +104,6 @@ func importAbilities(ctx context.Context, client *db.Client, abilities []map[str
 			SetSlug(strValOr(a["slug"], "")).
 			SetAbilityClass(strValOr(a["ability_class"], "active")).
 			SetWorldID(newWorldID)
-		// Optional fields
 		if rt := strVal(a["required_tag"]); rt != "" {
 			builder = builder.SetRequiredTag(rt)
 		}
@@ -156,7 +151,6 @@ func importEffects(ctx context.Context, client *db.Client, effects []map[string]
 			SetTarget(strValOr(e["target"], "enemy")).
 			SetValue(intVal(e["value"])).
 			SetAbilityID(newAbilityID)
-		// Optional fields
 		if ds := strVal(e["damage_subtype"]); ds != "" {
 			builder = builder.SetDamageSubtype(ds)
 		}
@@ -222,22 +216,18 @@ func importEquipment(ctx context.Context, client *db.Client, items []map[string]
 			SetDescription(strVal(eq["description"])).
 			SetSlot(strVal(eq["slot"])).
 			SetItemType(strValOr(eq["item_type"], "weapon"))
-		// Optional numeric fields
 		if v := intVal(eq["level"]); v != 0 {
 			builder = builder.SetLevel(v)
 		}
 		if v := intVal(eq["weight"]); v != 0 {
 			builder = builder.SetWeight(v)
 		}
-		// Stats JSON (map[string]int)
 		if s := mapValInt(eq["stats"], nil); s != nil {
 			builder = builder.SetStats(s)
 		}
-		// Color
 		if c := strVal(eq["color"]); c != "" {
 			builder = builder.SetColor(c)
 		}
-		// Visibility / container / locked
 		builder = builder.SetIsVisible(boolValOr(eq["is_visible"], true))
 		if v := boolVal(eq["is_immovable"]); v {
 			builder = builder.SetIsImmovable(v)
@@ -251,7 +241,6 @@ func importEquipment(ctx context.Context, client *db.Client, items []map[string]
 		if v := boolVal(eq["is_locked"]); v {
 			builder = builder.SetIsLocked(v)
 		}
-		// Combat fields
 		if v := strVal(eq["effect_type"]); v != "" {
 			builder = builder.SetEffectType(v)
 		}
@@ -322,7 +311,6 @@ func importNPCTemplates(ctx context.Context, client *db.Client, templates []map[
 		} else {
 			builder = builder.SetSlug(newSlug)
 		}
-		// Remap race_id
 		if oldRaceID := intVal(t["race_id"]); oldRaceID > 0 {
 			if newRaceID, ok := maps.Races[oldRaceID]; ok {
 				builder = builder.SetRaceID(newRaceID)
@@ -396,29 +384,24 @@ func importDialogNodes(ctx context.Context, client *db.Client, nodes []map[strin
 			SetID(newID).
 			SetWorldID(newWorldID).
 			SetNpcText(strVal(n["npc_text"]))
-		// Responses JSON → []schema.DialogResponse
 		if rBytes, err := json.Marshal(n["responses"]); err == nil {
 			var responses []schema.DialogResponse
 			if json.Unmarshal(rBytes, &responses) == nil && len(responses) > 0 {
 				builder = builder.SetResponses(responses)
 			}
 		}
-		// Entry node
 		if v := boolVal(n["is_entry"]); v {
 			builder = builder.SetIsEntry(v)
 		}
-		// Entry condition
 		if v := strVal(n["entry_condition"]); v != "" {
 			builder = builder.SetEntryCondition(v)
 		}
-		// On enter effects JSON → []int
 		if effBytes, err := json.Marshal(n["on_enter_effects"]); err == nil {
 			var effs []int
 			if json.Unmarshal(effBytes, &effs) == nil && len(effs) > 0 {
 				builder = builder.SetOnEnterEffects(effs)
 			}
 		}
-		// Remap npc_template edge
 		tmplSlug := edgeStrID(n["edges"], "npc_template")
 		if tmplSlug == "" {
 			tmplSlug = strVal(n["npc_template_id"])
@@ -451,7 +434,6 @@ func importQuests(ctx context.Context, client *db.Client, quests []map[string]in
 			SetName(importedName).
 			SetWorldID(newWorldID).
 			SetDescription(strVal(q["description"]))
-		// Prerequisite quest IDs (optional)
 		if s := strSliceVal(q["prerequisite_quest_ids"], nil); s != nil {
 			builder = builder.SetPrerequisiteQuestIds(s)
 		}
@@ -487,11 +469,9 @@ func importQuests(ctx context.Context, client *db.Client, quests []map[string]in
 				builder = builder.SetMainType(quest.MainTypeGeneral)
 			}
 		}
-		// Cooldown hours
 		if v := intVal(q["cooldown_hours"]); v != 0 {
 			builder = builder.SetCooldownHours(v)
 		}
-		// Is active
 		builder = builder.SetIsActive(boolValOr(q["is_active"], true))
 		created, err := builder.Save(ctx)
 		if err != nil {
@@ -530,14 +510,12 @@ func importRecipes(ctx context.Context, client *db.Client, recipes []map[string]
 		if v := intVal(r["craft_time_secs"]); v != 0 {
 			builder = builder.SetCraftTimeSecs(v)
 		}
-		// Inputs JSON → schema.CraftingInput
 		if inBytes, err := json.Marshal(r["inputs"]); err == nil {
 			var inputs []schema.CraftingInput
 			if json.Unmarshal(inBytes, &inputs) == nil && len(inputs) > 0 {
 				builder = builder.SetInputs(inputs)
 			}
 		}
-		// Outputs JSON → schema.CraftingOutput
 		if outBytes, err := json.Marshal(r["outputs"]); err == nil {
 			var outputs []schema.CraftingOutput
 			if json.Unmarshal(outBytes, &outputs) == nil && len(outputs) > 0 {
@@ -567,17 +545,14 @@ func importTriggers(ctx context.Context, client *db.Client, triggers []map[strin
 			SetTargetType(strValOr(t["target_type"], "")).
 			SetCondition(strValOr(t["condition"], "")).
 			SetEnabled(boolValOr(t["enabled"], true))
-		// Target ID
 		if v := intVal(t["target_id"]); v != 0 {
 			builder = builder.SetTargetID(v)
 		}
-		// Remap room_id
 		if oldRoomID := intVal(t["room_id"]); oldRoomID > 0 {
 			if newRoomID, ok := maps.Rooms[oldRoomID]; ok {
 				builder = builder.SetRoomID(newRoomID)
 			}
 		}
-		// Remap equipment_id
 		if oldEqID := intVal(t["equipment_id"]); oldEqID > 0 {
 			if newEqID, ok := maps.Equipment[oldEqID]; ok {
 				builder = builder.SetEquipmentID(newEqID)
@@ -593,7 +568,6 @@ func importTriggers(ctx context.Context, client *db.Client, triggers []map[strin
 				builder = builder.SetRecipeID(newRecipeID)
 			}
 		}
-		// Dialog node edge
 		if dnID := edgeStrID(t["edges"], "dialog_node"); dnID != "" {
 			if newID, ok := maps.DialogNodes[dnID]; ok {
 				builder = builder.SetDialogNodeID(newID)
@@ -645,7 +619,6 @@ func importShopTemplates(ctx context.Context, client *db.Client, shops []map[str
 		builder := client.ShopTemplate.Create().
 			SetName(strVal(s["name"])).
 			SetWorldID(newWorldID)
-		// Remap npc_template_id
 		tmplSlug := strVal(s["npc_template_id"])
 		if tmplSlug != "" {
 			if newSlug, ok := maps.NPCTemplates[tmplSlug]; ok {
@@ -694,7 +667,6 @@ func importEffectHooks(ctx context.Context, client *db.Client, hooks []map[strin
 		if effID := edgeID(h["edges"], "effect"); effID > 0 {
 			builder = builder.SetEffectID(effID)
 		}
-		// Remap npc_template edge
 		tmplSlug := edgeStrID(h["edges"], "npc_template")
 		if tmplSlug == "" {
 			tmplSlug = strVal(h["npc_template_id"])
@@ -715,8 +687,6 @@ func importEffectHooks(ctx context.Context, client *db.Client, hooks []map[strin
 	}
 	return count, nil
 }
-
-// --- Helpers ---
 
 func boolValOr(v interface{}, def bool) bool {
 	if v == nil {

@@ -33,7 +33,6 @@ const InputBar = forwardRef<InputBarHandle, Props>(function InputBar({ onSubmit,
       return;
     }
 
-    // Movement when input is empty
     if (value === "" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       const dirMap: Record<string, string> = {

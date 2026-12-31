@@ -111,7 +111,6 @@ export default function EquipmentScreen({ character, worldId, onClose }: Readonl
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
-      {/* Header */}
       <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border bg-surface">
         <div className="flex items-center gap-2 text-xs font-mono">
           <span className="font-bold text-accent">{character.name}</span>
@@ -124,14 +123,12 @@ export default function EquipmentScreen({ character, worldId, onClose }: Readonl
         </Button>
       </header>
 
-      {/* Error Banner */}
       {error && (
         <div className="shrink-0 bg-danger/20 text-danger text-xs px-4 py-2 font-mono">
           {error}
         </div>
       )}
 
-      {/* Body */}
       <div className="flex-1 min-h-0 overflow-y-auto p-4">
         {loading ? (
           <p className="text-xs text-muted text-center py-8 font-mono">Loading equipment...</p>
@@ -193,7 +190,6 @@ export default function EquipmentScreen({ character, worldId, onClose }: Readonl
               })}
             </div>
 
-            {/* Expanded item list */}
             {selectedSlot != null && (
               <div className="border border-border rounded bg-surface p-3 space-y-2">
                 <p className="text-[10px] text-muted uppercase tracking-wider font-mono">

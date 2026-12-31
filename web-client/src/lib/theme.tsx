@@ -17,7 +17,7 @@ export function ThemeProvider({ children }: { readonly children: ReactNode }) {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "light") return "light";
     if (stored === "dark") return "dark";
-    return "dark"; // default
+    return "dark";
   });
 
   useEffect(() => {

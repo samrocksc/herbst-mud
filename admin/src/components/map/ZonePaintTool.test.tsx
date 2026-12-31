@@ -1,5 +1,5 @@
 // ZonePaintTool tests — idempotent membership toggle + picker UI states.
-// QA DoD (Raphael): re-paint and toggle-off/on must never leave duplicate
+// re-paint and toggle-off/on must never leave duplicate
 // zone_ids entries on a room.
 
 import { describe, it, expect } from "vitest";

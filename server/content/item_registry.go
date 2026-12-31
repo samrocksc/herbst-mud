@@ -206,7 +206,6 @@ func (r *ItemRegistry) Validate() []ValidationError {
 			})
 		}
 
-		// Validate item-specific constraints
 		if item.Type == "weapon" && item.Damage == nil {
 			errors = append(errors, ValidationError{
 				Type:    "item",
@@ -269,7 +268,6 @@ func (r *ItemRegistry) CanEquip(item *ItemDef, level int, class string, stats St
 		}
 	}
 
-	// Check stat requirements
 	req := []struct {
 		name  string
 		req   int

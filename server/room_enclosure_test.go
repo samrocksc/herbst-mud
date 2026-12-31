@@ -105,7 +105,7 @@ func roomParentOf(t *testing.T, client *db.Client, roomID int) int {
 	return *room.ParentRoomID
 }
 
-// TestRoomEnclosures exercises the ADR-0008 enclosure API: create
+// TestRoomEnclosures exercises the enclosure API: create
 // inside/outside, move-in/out/idempotent PUTs, depth/cycle/cross-world
 // refusals (400 naming the rule), interior listing, cascade delete, the
 // connect-tool boundary (409 naming the entry-room convention) and the
@@ -363,7 +363,7 @@ func TestRoomEnclosures(t *testing.T) {
 		require.Error(t, err, "interior room must be cascade-deleted with its enclosure")
 	})
 
-	// Connect-tool door-room convention (ADR-0008).
+	// Connect-tool door-room convention.
 	connectSuffix := suffix + "conn"
 	t.Run("409 linking an interior room to a foreign outside room", func(t *testing.T) {
 		s := connectSuffix + "by"

@@ -102,7 +102,7 @@ describe("world-2 fixture layout invariants", () => {
 });
 
 /**
- * TASK-016: connecting two EXISTING rooms (POST /api/exits/connect) must
+ * Connecting two EXISTING rooms (POST /api/exits/connect) must
  * yield a cardinal lane — owner + k·offset with k = 1 — straight out of the
  * BFS, before any slot-advance or overlap-relax has anything to do.
  */
@@ -152,7 +152,7 @@ describe("connect rooms → cardinal lane", () => {
 });
 
 /**
- * TASK-018 (ADR-0008): the drill-in interior sub-graphs run the exact same
+ * The drill-in interior sub-graphs run the exact same
  * pipeline (computeBfsLayout with a synthetic z-level map at level 0), so the
  * layout invariants must hold there too. Exits that cross the enclosure
  * boundary (a child's link back to its entry room) stay out of the interior

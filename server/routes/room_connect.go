@@ -51,8 +51,8 @@ func connectExits(svc *service.Container, client *db.Client) gin.HandlerFunc {
 				c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 			case errors.Is(err, service.ErrConnectSlotOccupied),
 				errors.Is(err, service.ErrEnclosureBoundary):
-				// Slot conflicts and ADR-0008 enclosure-boundary refusals are
-				// both 409; the error text names the rule.
+				// Slot conflicts and enclosure-boundary refusals are both 409;
+				// the error text names the rule.
 				c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 			case errors.Is(err, service.ErrConnectInvalidDirection),
 				errors.Is(err, service.ErrConnectSelfRoom),

@@ -8,7 +8,7 @@ import (
 	"herbst-server/db"
 )
 
-// guildZoneSpec describes one seeded guild zone (ADR-0007) and its room
+// guildZoneSpec describes one seeded guild zone and its room
 // membership.
 type guildZoneSpec struct {
 	ID     string
@@ -19,8 +19,7 @@ type guildZoneSpec struct {
 	Rooms  []int
 }
 
-// guildZoneSpecs are the Denrique's Pizzeria zones in world "2" (ADR-0007).
-// 2026-12-06 regroup (Mikey, Sam's "these are rooms, not zones" finding):
+// guildZoneSpecs are the Denrique's Pizzeria zones in world "2".
 // denriques_pizzeria covers the whole pizzeria floor area (1418–1421) so the
 // map highlight reads as an area, while pizzeria_kitchen/freezer stay as
 // single-room no_combat sub-zones — zones intersect and the engine's

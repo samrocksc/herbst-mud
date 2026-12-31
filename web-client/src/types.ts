@@ -38,7 +38,6 @@ export type RoomScreenPayload = {
   readonly items: readonly RoomItem[] | null;
 };
 
-// --- WebSocket protocol types ---
 
 export type ClientMessage = {
   readonly type: "command";

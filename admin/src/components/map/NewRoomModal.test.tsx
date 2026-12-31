@@ -1,5 +1,5 @@
 /**
- * TASK-018 — the toolbar "+" blank-room modal inside an enclosure drill-in:
+ * The toolbar "+" blank-room modal inside an enclosure drill-in:
  * the title names the enclosure and the hint explains the pre-selected
  * parent_room_id (the actual parent set lives in confirmNewBlankRoom).
  */

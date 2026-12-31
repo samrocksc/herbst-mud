@@ -37,8 +37,6 @@ const INITIAL_SKILLS: readonly CharacterSkill[] = [
 const INITIAL_INVENTORY: readonly InventoryItem[] = [];
 
 // Map live equipment rows to the CharacterPanel's InventoryItem shape
-// (TASK-004: owned items — equipped ones marked — replace the empty
-// placeholder so purchased items appear in the panel).
 function toInventoryItems(items: readonly EquipmentItem[]): readonly InventoryItem[] {
   return items.map((item) => ({
     id: item.id,
@@ -78,7 +76,7 @@ export default function GameScreen({
   const [conversationOpen, setConversationOpen] = useState(false);
   const [playerGold, setPlayerGold] = useState<number>(character.gold_credits ?? 0);
   const [inventory, setInventory] = useState<readonly InventoryItem[]>(INITIAL_INVENTORY);
-  // TASK-008: engine-consumable ability data (equipped slots), header XP,
+  // Engine-consumable ability data (equipped slots), header XP,
   // and a mid-combat vitals override so the header tracks combat.
   const [equippedAbilities, setEquippedAbilities] = useState<readonly AbilityData[]>([]);
   const [playerXP, setPlayerXP] = useState<number | null>(character.xp ?? null);
@@ -92,7 +90,7 @@ export default function GameScreen({
     readonly maxMana: number;
   } | null>(null);
 
-  // TASK-008: the engine resolves queued abilities from the character's
+  // The engine resolves queued abilities from the character's
   // equipped slot abilities (with their own effects), not the classless list.
   const abilities = equippedAbilities;
 
@@ -121,29 +119,27 @@ export default function GameScreen({
     initialStamina: character.stamina,
     initialMaxStamina: character.max_stamina,
     skills,
-    // TASK-009: every combat-engine line is tagged kind "combat", so
+    // Every combat-engine line is tagged kind "combat", so
     // Scrollback hides them precisely (they render in CombatScreen's log).
     onLog: (text) => {
       pushLocal(text, "combat");
     },
     onFleeResult: (text) => {
-      // TASK-008 DoD: escape rolls must survive combat exit — routed to
+      // Escape rolls must survive combat exit — routed to
       // scrollback as system lines, not into the hidden combat log.
       pushLocal(text, "system");
     },
     onCombatEnd: () => {
       pushLocal("Combat ended.", "system");
-      // TASK-008 (item 5): drop the engine vitals override; the header
+      // Drop the engine vitals override; the header
       // falls back to server-pushed vitals once combat is over.
       setCombatVitals(null);
       handleSubmit("look");
     },
     onPlayerHPChange: (hp) => {
-      // With server-side regen, we don't need to manually update HP
-      // The vitals updates from WebSocket will handle this
       void hp;
     },
-    // TASK-008 (item 5): engine HP/STA/MANA changes feed the header live.
+    // Engine HP/STA/MANA changes feed the header live.
     onVitals: setCombatVitals,
     abilities,
   });
@@ -155,7 +151,7 @@ export default function GameScreen({
         listClasslessAbilities(),
       ]);
       setAvailableAbilities(classless);
-      // TASK-008: engine-consumable ability data straight from the equipped
+      // Engine-consumable ability data straight from the equipped
       // slots (the server returns costs + per-ability effects there).
       // Classless rows (id/name match) enrich the cast templates.
       const classlessById = new Map(classless.map((a) => [a.id, a]));
@@ -263,7 +259,7 @@ export default function GameScreen({
     [startCombat, character.id, pushLocal]
   );
 
-  // TASK-008 (item 3): chat "attack/fight [name]" drives the same
+  // Chat "attack/fight [name]" drives the same
   // startCombat path as the NPC chip click.
   const handleCombatCommand = useCallback(
     (raw: string) => {
@@ -302,7 +298,6 @@ export default function GameScreen({
 
   void worldName;
 
-  // Trigger initial connection when GameScreen mounts
   // The connection is shared via the provider, so this won't create a new connection
   // if one already exists. It just ensures the connection is established.
   useEffect(() => {
@@ -314,7 +309,7 @@ export default function GameScreen({
     const url = `${protocol}//${wsHost}/ws?token=${encodeURIComponent(token)}&character_id=${character.id}`;
     connect(url);
     // Note: no disconnect cleanup here - the provider manages connection lifecycle
-  }, [connect, token, character.id]); // Removed state from deps to prevent reconnect storm
+  }, [connect, token, character.id]); // state omitted: avoids a reconnect storm
 
   const loadInventory = useCallback(async () => {
     try {
@@ -325,7 +320,6 @@ export default function GameScreen({
     }
   }, [character.id, pushLocal]);
 
-  // Load abilities when connected and once after mount
   useEffect(() => {
     if (state === "connected") {
       loadAbilities();
@@ -333,7 +327,7 @@ export default function GameScreen({
     }
   }, [state, loadAbilities, loadInventory]);
 
-  // TASK-008 (item 2): server pushes gold/XP/vitals after kills (and on
+  // Server pushes gold/XP/vitals after kills (and on
   // connect) — sync header state and announce XP gains. XP is kept
   // monotonic so a stale push can never walk the header backwards.
   useEffect(() => {
@@ -360,32 +354,28 @@ export default function GameScreen({
       pushLocal(`> ${text}`, "input");
       setCommandHistory((prev) => [text, ...prev].slice(0, 50));
       setHistoryIndex(-1);
-      // TASK-008 (item 3): chat attack/fight starts combat client-side,
+      // Chat attack/fight starts combat client-side,
       // same path as the NPC chip click, instead of the server stub.
       const base = text.trim().split(/\s+/)[0].toLowerCase();
       if (base === "attack" || base === "fight") {
         handleCombatCommand(text);
         return;
       }
-      // "shop" command is sent to server — server responds with shop payload
       send("command", text.trim());
     },
     [send, pushLocal, handleCombatCommand],
   );
 
-  // Handle shop data from WebSocket — open shop screen when server sends shop payload
   useEffect(() => {
     if (shopData) {
       setShopOpen(true);
     }
   }, [shopData]);
 
-  // Handle conversation screen from WebSocket
   useEffect(() => {
     if (conversation && conversation.npc_name) {
       setConversationOpen(true);
     } else if (roomScreen) {
-      // Close conversation when we get a room screen
       setConversationOpen(false);
     }
   }, [conversation, roomScreen]);
@@ -506,8 +496,8 @@ export default function GameScreen({
       if (key === "tab") { e.preventDefault(); setCombatMode((v) => !v); return; }
       if (key === "l") { e.preventDefault(); handleSubmit("look"); return; }
       if (key === "e") { e.preventDefault(); handleSubmit("examine"); return; }
-      // TASK-008 (item 3): F outside combat starts a fight — same path as
-      // the NPC chip click and the chat command.
+      // F outside combat starts a fight — same path as the NPC chip click
+      // and the chat command.
       if (key === "f") { e.preventDefault(); handleCombatCommand("fight"); return; }
       if (HOTKEY_BINDINGS[key]) { e.preventDefault(); handleSubmit(HOTKEY_BINDINGS[key]); }
     };
@@ -620,9 +610,7 @@ export default function GameScreen({
         </div>
       </header>
 
-      {/* Main area: mobile gets panel overlay, desktop gets side-by-side */}
       <div className="flex-1 min-h-0 flex relative">
-        {/* Scrollback + Room panel column */}
         <div className="flex-1 min-w-0 flex flex-col">
           <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-3 pt-2">
             <Scrollback lines={lines} />
@@ -698,7 +686,6 @@ export default function GameScreen({
           )}
         </div>
 
-        {/* Desktop sidebar panel - sizes to content up to 320px wide; height stays viewport-bounded with internal scroll */}
         {panelOpen && (
           <div
             className="hidden md:flex shrink-0 max-h-full border-l border-border"
@@ -722,7 +709,6 @@ export default function GameScreen({
         )}
       </div>
 
-      {/* Mobile overlay panel - user-resizable, capped at 320px and the viewport */}
       {panelOpen && (
         <div className="flex md:hidden fixed inset-0 z-50">
           <div className="absolute inset-0 bg-black/50" onClick={closePanel} />
@@ -732,7 +718,6 @@ export default function GameScreen({
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
-            {/* Resize handle */}
             <div
               className="absolute left-0 top-0 bottom-0 w-4 -ml-2 z-10 flex items-center justify-center cursor-ew-resize touch-none"
               onTouchStart={handleResizeTouchStart}

@@ -76,13 +76,10 @@ func applyQuestRewards(rewards interface{}) map[string]interface{} {
 	}
 }
 
-// formatQuestRewards renders quest-completion rewards as human-readable text
-// (TASK-010), e.g. "Rewards: 500 XP · old boots ×1". It replaces the former
-// fmt.Sprintf("Rewards: XP=%d, Items=%v", ...) that formatted the whole
-// schema.QuestRewards struct with %d and leaked "%!d(string=8)" garbage into
-// the completion notification. Numeric item IDs resolve against equipment
-// templates; unresolvable IDs fall back to a neutral label. Reward kinds the
-// quest didn't grant are omitted; an empty set renders as "(none)".
+// formatQuestRewards renders quest-completion rewards as human-readable text,
+// e.g. "Rewards: 500 XP · old boots ×1". Numeric item IDs resolve against
+// equipment templates; unresolvable IDs fall back to a neutral label. Reward
+// kinds the quest didn't grant are omitted; an empty set renders as "(none)".
 func formatQuestRewards(ctx context.Context, rewards schema.QuestRewards, repos *repository.Container) string {
 	parts := make([]string, 0, 5)
 	if rewards.XP > 0 {

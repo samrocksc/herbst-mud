@@ -83,8 +83,8 @@ export function useZoneHighlight(
 
 /**
  * Member room ids for one zone — fetches the DETAIL endpoint, because the
- * zones LIST payload carries room_count but not room_ids (API contract,
- * verified live 2026-12-06). Active only when a highlight zone is set.
+ * zones LIST payload carries room_count but not room_ids (API contract).
+ * Active only when a highlight zone is set.
  */
 export function useZoneMembers(zoneId: string | null): ReadonlySet<number> {
   const membersQuery = useQuery<number[]>({

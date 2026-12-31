@@ -179,7 +179,7 @@ type CreateZoneInput struct {
 	ParentZoneID string
 	Color        string
 	RoomIDs      []int
-	// CombatPolicy (ADR-0007): free | no_combat | practice. Empty keeps the
+	// CombatPolicy: free | no_combat | practice. Empty keeps the
 	// schema default ("free").
 	CombatPolicy string
 	// RequiredFaction is the faction id required to enter (nil = no gate).
@@ -194,7 +194,7 @@ type ZoneUpdates struct {
 	ParentZoneID *string
 	Color        *string
 	RoomIDs      *[]int
-	// CombatPolicy (ADR-0007): nil leaves the value unchanged.
+	// CombatPolicy: nil leaves the value unchanged.
 	CombatPolicy *string
 	// RequiredFaction: nil leaves the value unchanged; 0 clears the gate.
 	RequiredFaction *int

@@ -10,7 +10,7 @@ type NewRoomModalProps = Readonly<{
   open: boolean;
   parentRoom: Room | null;
   direction: string | null;
-  /** TASK-018: set when the toolbar "+" runs inside an enclosure drill-in. */
+  /** Set when the toolbar "+" runs inside an enclosure drill-in. */
   insideEnclosure?: Room | null;
   onConfirm: (input: { name: string; description: string }) => void;
   onCancel: () => void;

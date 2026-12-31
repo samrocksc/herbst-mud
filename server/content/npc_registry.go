@@ -207,7 +207,6 @@ func (r *NPCRegistry) Validate(skills *SkillRegistry, items *ItemRegistry, quest
 	var errors []ValidationError
 
 	for id, npc := range r.npcs {
-		// Validate skill references
 		for slot, skillID := range npc.Skills.Classless {
 			if _, exists := skills.Get(skillID); !exists {
 				errors = append(errors, ValidationError{
@@ -230,7 +229,6 @@ func (r *NPCRegistry) Validate(skills *SkillRegistry, items *ItemRegistry, quest
 			}
 		}
 
-		// Validate equipment references
 		if npc.Equipment.Weapon != "" {
 			if _, exists := items.Get(npc.Equipment.Weapon); !exists {
 				errors = append(errors, ValidationError{
@@ -242,7 +240,6 @@ func (r *NPCRegistry) Validate(skills *SkillRegistry, items *ItemRegistry, quest
 			}
 		}
 
-		// Validate loot references
 		for _, loot := range npc.Loot {
 			if _, exists := items.Get(loot.ItemID); !exists {
 				errors = append(errors, ValidationError{
@@ -254,7 +251,6 @@ func (r *NPCRegistry) Validate(skills *SkillRegistry, items *ItemRegistry, quest
 			}
 		}
 
-		// Validate quest references in quests_offered
 		for _, questID := range npc.QuestsOffered {
 			if _, exists := quests.Get(questID); !exists {
 				errors = append(errors, ValidationError{

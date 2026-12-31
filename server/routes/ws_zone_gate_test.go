@@ -25,7 +25,7 @@ func openZoneGateTestDB(t *testing.T) *db.Client {
 }
 
 // TestTryAttackZoneGate proves the ws chat attack/fight path refuses hostiles
-// inside no_combat zones with the zone-named refusal line (ADR-0007 §2), and
+// inside no_combat zones with the zone-named refusal line, and
 // still resolves targets normally in free rooms (regression).
 func TestTryAttackZoneGate(t *testing.T) {
 	client := openZoneGateTestDB(t)

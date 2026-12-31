@@ -72,17 +72,14 @@ func createSkill(ctx context.Context, client *db.Client, s map[string]interface{
 		SetMaxLevel(intValOr(s["max_level"], 100)).
 		SetXpCurveMode(strValOr(s["xp_curve_mode"], "percentage"))
 
-	// Optional description
 	if d := strVal(s["description"]); d != "" {
 		builder = builder.SetDescription(d)
 	}
 
-	// Optional xp_curve_data (JSON map)
 	if xcd := mapVal(s["xp_curve_data"]); xcd != nil {
 		builder = builder.SetXpCurveData(xcd)
 	}
 
-	// Parent skill ID
 	if parentID > 0 {
 		builder = builder.SetParentSkillID(parentID)
 	}

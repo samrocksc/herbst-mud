@@ -206,7 +206,7 @@ func setupEquipmentFixture(t *testing.T, client *db.Client) *equipmentFixture {
 	}
 }
 
-// buildEquipRequest constructs an equip/unequip request (ADR-0005: the
+// buildEquipRequest constructs an equip/unequip request (the
 // player is addressed by the character_id query param; no body) so it can be
 // replayed from concurrent goroutines (one request per attempt).
 func buildEquipRequest(t *testing.T, token, method, path string) *http.Request {
@@ -307,7 +307,7 @@ func TestEquipRejectsForeignCharacter(t *testing.T) {
 	fix := setupEquipmentFixture(t, client)
 
 	// The player's token claiming the stranger's character is a 404 so
-	// character IDs cannot be probed (TASK-002 convention).
+	// character IDs cannot be probed.
 	resp := doEquip(t, router, fix.playerToken, http.MethodPut, equipPath(fix.bootsBID, fix.strangerID))
 	assert.Equal(t, http.StatusNotFound, resp.Code)
 
@@ -347,7 +347,7 @@ func TestEquipSlotFromTemplate(t *testing.T) {
 	fix := setupEquipmentFixture(t, client)
 
 	// The instance carries slot "legs" but its template says "feet";
-	// ADR-0005 makes the template the source of truth for the slot.
+	// The template is the source of truth for the slot.
 	resp := doEquip(t, router, fix.playerToken, http.MethodPut, equipPath(fix.misSlotID, fix.playerID))
 	require.Equal(t, http.StatusOK, resp.Code, resp.Body.String())
 	var parsed equipResponse

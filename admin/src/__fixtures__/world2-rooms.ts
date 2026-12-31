@@ -2,7 +2,7 @@ import type { Room } from "../components/map/types";
 
 /**
  * Live Ooze Surfers (world_id 2) topology snapshot, fetched from
- * GET /api/rooms?world_id=2 on 2026-12-04 (53 rooms across floors -1, 0, 1).
+ * GET /api/rooms?world_id=2 (53 rooms across floors -1, 0, 1).
  * Source of truth for the map-layout world-2 invariant tests.
  */
 export const world2Rooms: Room[] = [
@@ -62,7 +62,7 @@ export const world2Rooms: Room[] = [
 ];
 
 /**
- * TASK-018 (ADR-0008): the enclosure fixtures — the pizzeria block (1418–1422)
+ * The enclosure fixtures — the pizzeria block (1418–1422)
  * as it sits once its rooms are re-parented via parent_room_id. world2Rooms
  * above stays the untouched live snapshot for the flat-plane invariant tests;
  * these arrays carry the enclosure links.

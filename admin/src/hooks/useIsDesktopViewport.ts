@@ -7,7 +7,7 @@ const getDesktopMediaQuery = (): MediaQueryList | undefined =>
   typeof window.matchMedia === "function" ? window.matchMedia(DESKTOP_QUERY) : undefined;
 
 /**
- * TASK-029 mobile-first room editing: tracks the Tailwind `lg` breakpoint
+ * Mobile-first room editing: tracks the Tailwind `lg` breakpoint
  * (1024px). Without a DOM media-query implementation (SSR, bare jsdom) the
  * desktop flow is the safe default — the detail panel keeps working.
  */

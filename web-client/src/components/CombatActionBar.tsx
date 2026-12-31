@@ -1,7 +1,6 @@
 import type { CharacterSkill } from "../lib/types";
 
 // SkillMeta carries per-ability chip data (costs, cooldown) keyed by name.
-// TASK-008 (item 4).
 export type SkillMeta = {
   readonly name: string;
   readonly manaCost?: number;
@@ -108,7 +107,7 @@ export default function CombatActionBar({
           const cd = name ? cooldowns[name] ?? 0 : 0;
           const manaCost = meta?.manaCost ?? 0;
           const staminaCost = meta?.staminaCost ?? 0;
-          // TASK-008 (item 4): chips are disabled while cooling down,
+          // Chips are disabled while cooling down,
           // unaffordable, or when the slot is empty; the cooldown badge
           // counts down each round.
           const disabled =

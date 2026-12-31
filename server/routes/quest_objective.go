@@ -25,12 +25,11 @@ func advanceQuestObjective(ctx context.Context, client *db.Client, repos *reposi
 	if count <= 0 {
 		count = 1
 	}
-	// ADR-0006: resolve credit targets per world — unresolvable objective
+	// resolve credit targets per world — unresolvable objective
 	// targets are loud and non-creditable, and matched credits land under the
 	// quest's canonical objective key.
 	resolver := buildQuestTargetResolver(repos)
 
-	// First, try to find an active quest progress
 	progresses, err := client.QuestProgress.Query().
 		Where(
 			questprogress.HasCharacterWith(character.IDEQ(charID)),
@@ -57,16 +56,13 @@ func advanceQuestObjective(ctx context.Context, client *db.Client, repos *reposi
 				if q == nil {
 					continue
 				}
-				// Check if this quest matches the objective and is repeatable
 				for i, obj := range q.Objectives {
 					if questObjectiveMatches(ctx, resolver, client, q, charID, i, obj, objectiveType, targetID, "repeatable_reset") && q.RepeatMode == quest.RepeatModeAlways {
-						// Reset completed quest to active
 						mut := client.QuestProgress.UpdateOneID(p.ID).
 							SetStatus(questprogress.StatusActive).
 							SetStartedAt(time.Now()).
 							SetObjectiveCounts(map[string]int{})
 						if _, err := mut.Save(ctx); err == nil {
-							// Refresh from DB for the reset progress
 							refreshed, refreshErr := client.QuestProgress.Query().Where(questprogress.IDEQ(p.ID)).WithQuest().Only(ctx)
 							if refreshErr == nil && refreshed.Edges.Quest != nil {
 								progresses = append(progresses, refreshed)
@@ -159,7 +155,7 @@ func activeQuestsMatchingObjective(ctx context.Context, client *db.Client, charI
 	return matched, nil
 }
 
-// buildQuestTargetResolver constructs the ADR-0006 quest target resolver from
+// buildQuestTargetResolver constructs the quest target resolver from
 // the container's repositories. A nil container yields a nil resolver so
 // DB-free call paths fall back to literal objective matching.
 func buildQuestTargetResolver(repos *repository.Container) *service.QuestTargetResolver {
@@ -183,13 +179,12 @@ func questCreditableObjectiveType(objectiveType string) bool {
 }
 
 // questObjectiveMatches reports whether a quest objective is creditable for an
-// incoming progress event of the given type and target reference. Per
-// ADR-0006, kill/talk/collect/explore objectives with a target resolve that
+// incoming progress event of the given type and target reference. kill/talk/collect/explore objectives with a target resolve that
 // target in the quest's world and credit only when the incoming reference
 // resolves to the same entity; an unresolvable objective target logs a loud
 // quest.target_unresolvable event and is non-creditable. Trigger-style
 // objectives and tag-filter-only objectives (empty target) match their target
-// literally, as before.
+// literally.
 func questObjectiveMatches(ctx context.Context, resolver *service.QuestTargetResolver, client *db.Client, q *db.Quest, charID int, objectiveIndex int, obj schema.QuestObjective, objectiveType, targetID, source string) bool {
 	if obj.Type != objectiveType {
 		return false
@@ -212,7 +207,7 @@ func questObjectiveMatches(ctx context.Context, resolver *service.QuestTargetRes
 // objectiveCreditKeyFor maps an incoming objective key ("type:target") to the
 // quest's own canonical objective key it credits. ok is false when the quest
 // carries no matching creditable objective — which includes unresolvable
-// ADR-0006 targets (a loud quest.target_unresolvable event is recorded).
+// targets (a loud quest.target_unresolvable event is recorded).
 func objectiveCreditKeyFor(ctx context.Context, client *db.Client, resolver *service.QuestTargetResolver, q *db.Quest, charID int, objectiveKey, source string) (string, bool) {
 	parts := strings.SplitN(objectiveKey, ":", 2)
 	if len(parts) != 2 || q == nil {

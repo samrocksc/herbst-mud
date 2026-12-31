@@ -6,8 +6,8 @@ export type ConnectionState = "idle" | "connecting" | "connected" | "error" | "c
 export type WSLine = {
   id: number;
   text: string;
-  // "combat" lines come from the combat engine (TASK-009): Scrollback hides
-  // them by kind — they render in CombatScreen's log instead.
+  // "combat" lines come from the combat engine: Scrollback hides them by
+  // kind — they render in CombatScreen's log instead.
   kind: "system" | "output" | "error" | "input" | "ping" | "notification" | "combat";
   tone?: "negative" | "positive" | string;
   timestamp: number;
@@ -80,7 +80,6 @@ export function useMUDSocket() {
   const [playerState, setPlayerState] = useState<PlayerStatePayload | null>(null);
   const [debugLog, setDebugLog] = useState<DebugEntry[]>([]);
 
-  // Create a unique identity for this hook instance - always first
   const instanceIdentityRef = useRef({});
 
   // Get or create refs for this component instance - always run first
@@ -105,7 +104,6 @@ export function useMUDSocket() {
   }
 
   // Always run hooks in consistent order, regardless of cache status
-  // These refs are used by the functions below
   const stateRef = refs.stateRef;
   const linesRef = refs.linesRef;
   const roomScreenRef = refs.roomScreenRef;
@@ -120,7 +118,6 @@ export function useMUDSocket() {
   const shouldReconnectRef = refs.shouldReconnectRef;
   const reconnectAttemptRef = refs.reconnectAttemptRef;
 
-  // logDebug - wrapped in useCallback with empty deps
   const logDebug = useCallback((direction: DebugEntry["direction"], label: string, payload?: string) => {
     const entry: DebugEntry = {
       id: ++globalDebugId,
@@ -134,7 +131,6 @@ export function useMUDSocket() {
     setDebugLog(debugLogRef.current);
   }, []);
 
-  // disconnect - wrapped in useCallback with empty deps
   const disconnect = useCallback(() => {
     logDebug("state", "disconnect called");
     shouldReconnectRef.current = false;
@@ -148,15 +144,12 @@ export function useMUDSocket() {
     setState("idle");
   }, [logDebug]);
 
-  // connect - wrapped in useCallback with empty deps
   const connect = useCallback((url: string) => {
-    // Guard: if URL hasn't changed and we're already connecting/connected, skip
     if (urlRef.current === url && (stateRef.current === "connecting" || stateRef.current === "connected")) {
       logDebug("state", "connect skipped - already in flight or connected", url);
       return;
     }
 
-    // Guard: close any existing socket BEFORE creating a new one
     if (wsRef.current) {
       const old = wsRef.current;
       wsRef.current = null;
@@ -216,7 +209,7 @@ export function useMUDSocket() {
           return;
         }
 
-        // TASK-008: player_state pushes carry gold/XP/level plus vitals so
+        // player_state pushes carry gold/XP/level plus vitals so
         // the header stays synced with the DB after kills and on connect.
         // The payload is a superset of VitalsPayload, so it drives both states.
         if (msg.type === "player_state" && msg.data) {
@@ -237,8 +230,8 @@ export function useMUDSocket() {
           return;
         }
 
-        // TASK-008: heartbeat replies ("pong") are debug-only — they no
-        // longer produce orphan scrollback lines.
+        // heartbeat replies ("pong") are debug-only — they produce no
+        // scrollback lines.
         if (msg.type === "ping") {
           return;
         }
@@ -290,7 +283,6 @@ export function useMUDSocket() {
     };
   }, [logDebug]);
 
-  // send - wrapped in useCallback with empty deps
   const send = useCallback((type: "command" | "heartbeat", payload: string) => {
     const ws = wsRef.current;
     if (ws?.readyState === WebSocket.OPEN) {
@@ -302,14 +294,12 @@ export function useMUDSocket() {
     }
   }, [logDebug]);
 
-  // pushLocal - wrapped in useCallback with empty deps
   const pushLocal = useCallback((text: string, kind: WSLine["kind"] = "output") => {
     logDebug("local", `kind=${kind}`, text);
     linesRef.current = [...linesRef.current, { id: ++globalLineId, text, kind, timestamp: Date.now() }];
     setLines(linesRef.current);
   }, [logDebug]);
 
-  // Get cached functions or create them (only happens once per instance)
   let cached = hookFunctionsCache.get(instanceIdentityRef.current);
   if (!cached) {
     cached = { logDebug, connect, send, pushLocal, disconnect };
@@ -335,14 +325,13 @@ export function useMUDSocket() {
     setDebugLogRef.current = setDebugLog;
   }, [setState, setLines, setRoomScreen, setConversation, setVitals, setPlayerState, setDebugLog]);
 
-  // Heartbeat every 25s to keep connection alive
+  // Heartbeat keeps the connection alive.
   useEffect(() => {
     if (state !== "connected") return;
     const id = setInterval(() => cached.send("heartbeat", ""), 25000);
     return () => clearInterval(id);
   }, [state, cached.send]);
 
-  // Sync internal state refs to React state for rendering
   useEffect(() => {
     setDebugLogRef.current(refs.debugLogRef.current);
     setLinesRef.current(refs.linesRef.current);

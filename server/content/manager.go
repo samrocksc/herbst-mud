@@ -20,7 +20,6 @@ type Manager struct {
 
 	mu sync.RWMutex
 
-	// Content registries
 	Skills *SkillRegistry
 	NPCs   *NPCRegistry
 	Items  *ItemRegistry
@@ -82,7 +81,6 @@ func (m *Manager) Reload() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	// Clear all registries
 	m.Skills.Clear()
 	m.NPCs.Clear()
 	m.Items.Clear()
@@ -465,7 +463,6 @@ func (m *Manager) ValidateContentChange(contentType string, data json.RawMessage
 		if err := yaml.Unmarshal(data, &npc); err != nil {
 			return false, []string{fmt.Sprintf("Invalid NPC YAML: %v", err)}
 		}
-		// Validate loot table items exist
 		for _, loot := range npc.Loot {
 			if _, exists := m.Items.Get(loot.ItemID); !exists {
 				errors = append(errors, fmt.Sprintf("Loot item '%s' does not exist", loot.ItemID))
@@ -489,7 +486,6 @@ func (m *Manager) ValidateContentChange(contentType string, data json.RawMessage
 		if room.ID == "" {
 			errors = append(errors, "Room missing ID")
 		}
-		// Validate exit targets exist
 		for direction, targetID := range room.Exits {
 			if _, exists := m.Rooms.Get(targetID); !exists {
 				errors = append(errors, fmt.Sprintf("Exit '%s' points to non-existent room '%s'", direction, targetID))
@@ -504,7 +500,6 @@ func (m *Manager) ValidateContentChange(contentType string, data json.RawMessage
 		if quest.ID == "" {
 			errors = append(errors, "Quest missing ID")
 		}
-		// Validate quest targets exist
 		for _, step := range quest.Steps {
 			if step.Type == "kill" || step.Type == "talk" {
 				if _, exists := m.NPCs.Get(step.Target); !exists {

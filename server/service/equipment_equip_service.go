@@ -27,7 +27,7 @@ var (
 
 // EquipInput describes an equip/unequip request from an authenticated player.
 // The item is addressed by ID and the character by ID; the character must be
-// a player character owned by the authenticated user (ADR-0005).
+// a player character owned by the authenticated user.
 type EquipInput struct {
 	ItemID      int
 	CharacterID int
@@ -43,8 +43,7 @@ type EquipResult struct {
 	AutoUnequipped []int
 }
 
-// EquipmentEquipService handles slot-aware equip/unequip flows
-// (TASK-004 / ADR-0005).
+// EquipmentEquipService handles slot-aware equip/unequip flows.
 type EquipmentEquipService interface {
 	Equip(ctx context.Context, input EquipInput) (*EquipResult, error)
 	Unequip(ctx context.Context, input EquipInput) (*EquipResult, error)
@@ -63,7 +62,7 @@ func NewEquipmentEquipService(tx repository.TransactionRunner) EquipmentEquipSer
 // Equip sets is_equipped=true in an atomic slot swap: the current occupant of
 // the target slot is auto-unequipped in the same transaction that equips the
 // new item, so a failure rolls both back. The slot comes from the equipment
-// template when the instance carries one (ADR-0005), falling back to the
+// template when the instance carries one, falling back to the
 // instance's own slot otherwise.
 func (s *equipmentEquipService) Equip(ctx context.Context, input EquipInput) (*EquipResult, error) {
 	var result *EquipResult
@@ -103,7 +102,7 @@ func equipInTx(ctx context.Context, tx *db.Tx, input EquipInput) (*EquipResult, 
 		return nil, ErrEquipCharNotFound
 	}
 
-	// ADR-0005: slot is derived from the template's slot field; instances
+	// slot is derived from the template's slot field; instances
 	// minted from templates already carry it, but the template is the
 	// source of truth. Fall back to the instance slot for untemplated gear.
 	slot := item.Slot
@@ -119,7 +118,7 @@ func equipInTx(ctx context.Context, tx *db.Tx, input EquipInput) (*EquipResult, 
 	messages := []string{}
 
 	// Two-handed rule: equipping off-hand is blocked while a two-handed
-	// weapon occupies main_hand (pre-existing behaviour, kept in v1).
+	// weapon occupies main_hand.
 	if slot == "off_hand" {
 		handled, err := twoHanderInMainHand(ctx, tx, pc.ID)
 		if err != nil {
@@ -174,7 +173,7 @@ func equipInTx(ctx context.Context, tx *db.Tx, input EquipInput) (*EquipResult, 
 	}
 
 	// Equip the new item, persisting the template-derived slot so the
-	// instance row stays consistent with its template (ADR-0005). The
+	// instance row stays consistent with its template. The
 	// predicate re-checks ownership so a concurrent giveaway/delete aborts
 	// the whole swap.
 	affected, err = tx.Equipment.Update().
@@ -200,7 +199,7 @@ func equipInTx(ctx context.Context, tx *db.Tx, input EquipInput) (*EquipResult, 
 }
 
 // Unequip removes an item from its slot. Always allowed: any owned, equipped
-// item can be unequipped, with no slot or gating restrictions (ADR-0005).
+// item can be unequipped, with no slot or gating restrictions.
 // "Unequip always allowed" refers to slot semantics; ownership and
 // authentication are still enforced.
 func (s *equipmentEquipService) Unequip(ctx context.Context, input EquipInput) (*EquipResult, error) {

@@ -213,7 +213,7 @@ func postBuyWithoutCharacterID(t *testing.T, router http.Handler, token string, 
 	return resp
 }
 
-// buildBuyRequest constructs the purchase request (ADR-0004: body
+// buildBuyRequest constructs the purchase request (body
 // {item_id, quantity}, buyer addressed by the character_id query param) so
 // it can be replayed from concurrent goroutines (one request per attempt).
 func buildBuyRequest(t *testing.T, token string, shopID, itemID, quantity, charID int) *http.Request {

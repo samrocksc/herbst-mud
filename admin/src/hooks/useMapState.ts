@@ -88,8 +88,6 @@ function buildRoomEdges(
       .filter(({ targetId }) => {
         const [lo, hi] = room.id < targetId ? [room.id, targetId] : [targetId, room.id];
         const canon = `${lo}-${hi}`;
-        // Closure-local dedup Set, see declaration above. `has` is read-only;
-        // the `add` below is the actual mutation.
         if (drawn.has(canon)) return false;
         // eslint-disable-next-line functional/immutable-data -- dedup Set populated mid-filter
         drawn.add(canon);
@@ -126,9 +124,9 @@ function buildRoomEdges(
 type MapSearch = {
   room?: number
   floor?: number
-  /** TASK-018: innermost enclosure drill target (ADR-0008 interior view). */
+  /** Innermost enclosure drill target (interior view). */
   enclosure?: number
-  /** Deep-link zone selection (ADR-0009): zone id string. */
+  /** Deep-link zone selection: zone id string. */
   zone?: string
   /** Deep-link zone highlight toggle. */
   hl?: boolean
@@ -163,7 +161,7 @@ export function useMapState() {
     dir: string | null;
   }>({ open: false, fromRoom: null, dir: null });
   const [isAddingRoom, setIsAddingRoom] = useState(false);
-  // Blank-room creation from the toolbar "+" menu (TASK-012): needs no
+  // Blank-room creation from the toolbar "+" menu: needs no
   // selected room; the new room lands on the current floor with no exits.
   const [newRoomModalOpen, setNewRoomModalOpen] = useState(false);
 
@@ -181,7 +179,7 @@ export function useMapState() {
   // layout passes instead of being silently teleported back.
   const [dragPositions, setDragPositions] = useState<ReadonlyMap<number, Position>>(new Map());
 
-  // TASK-018 (ADR-0008): the enclosure drill-in. `enclosure` (the innermost
+  // The enclosure drill-in. `enclosure` (the innermost
   // drill target) rides the URL; the breadcrumb stack is the parent_room_id
   // walk upward. Interior rooms come from GET /api/rooms/:id/interior, with
   // the rooms cache as the fallback until the endpoint answers (and while
@@ -204,7 +202,7 @@ export function useMapState() {
   const drillStack = useMemo(() => drillStackFor(rooms, currentEnclosureId), [rooms, currentEnclosureId]);
   const childCounts = useMemo(() => countChildrenById(rooms), [rooms]);
 
-  // Zone deep-link highlight (task t_11631a0f)
+  // Zone deep-link highlight
   const selectedZoneId = search.zone ?? null;
   const highlightEnabled = search.hl === true;
   const { zones } = useZones();
@@ -212,7 +210,7 @@ export function useMapState() {
   const selectedZoneRoomIds = useMemo(() => new Set(selectedZone?.room_ids ?? []), [selectedZone]);
 
   // Restricted-target map: room ids whose zone has a non-free combat policy
-  // or a required faction (ADR-0010). Drives edge accent colour.
+  // or a required faction. Drives edge accent colour.
   const restrictedRoomIds = useMemo(() => {
     const restrictedZones = zones.filter(
       (zone) => zone.combat_policy !== "free" || zone.required_faction != null,
@@ -220,8 +218,8 @@ export function useMapState() {
     return new Set(restrictedZones.flatMap((zone) => zone.room_ids ?? []));
   }, [zones]);
 
-  // Zone color-coding payload (T-014); TASK-018 scope 5 applies it to
-  // interior cards too. First zone with a color wins; the tooltip lists all.
+  // Zone color-coding payload: first zone with a color wins; the tooltip
+  // lists all.
   const zoneTintById = useMemo(() => {
     const zoneById = new Map(zones.map((zone) => [zone.id, zone]));
     const map = new Map<number, { color: string; label: string }>();
@@ -238,7 +236,7 @@ export function useMapState() {
   }, [rooms, zones]);
 
   // Layout for the outside plane only: rooms with a parent live inside their
-  // enclosure's interior view (ADR-0008) and must not reserve floor slots or
+  // enclosure's interior view and must not reserve floor slots or
   // anchor the floor BFS. zLevels stays complete (every room) so floor
   // management and the toolbar keep working.
   // useZLevels returns the zLevels map directly — destructuring it here would
@@ -254,7 +252,7 @@ export function useMapState() {
     [outsideRooms, zLevels, currentZLevel, outsideDragPositions],
   );
 
-  // Interior layer: the same T-011 BFS engine on the enclosure's sub-graph
+  // Interior layer: the same BFS engine on the enclosure's sub-graph
   // (cardinal lanes, single bend, no overlap hold there too). Synthetic
   // z-levels put every interior room on one plane; drag pins are filtered
   // to the subset — a pin from the floor plane must never seed this layout.
@@ -268,7 +266,6 @@ export function useMapState() {
     [interiorRooms, interiorLayoutZLevels, interiorDragPositions],
   );
 
-  // Update search params
   const updateSearchParams = useCallback((updates: { room?: number | null; floor?: number; enclosure?: number | null }) => {
     const roomUpdate = updates.room !== undefined
       ? (updates.room !== null ? { room: updates.room } : {})
@@ -276,7 +273,7 @@ export function useMapState() {
     const floorUpdate = updates.floor != null
       ? { floor: updates.floor }
       : (currentZLevel !== 0 ? { floor: currentZLevel } : {});
-    // TASK-018: the enclosure drill target follows the room param's
+    // The enclosure drill target follows the room param's
     // pattern — explicit id drills in, explicit null clears, absent keeps.
     const enclosureUpdate = updates.enclosure !== undefined
       ? (updates.enclosure !== null ? { enclosure: updates.enclosure } : {})
@@ -299,7 +296,7 @@ export function useMapState() {
     }
   }, [currentEnclosureId, rooms, roomsLoading, updateSearchParams]);
 
-  // TASK-018: drill into an enclosure (badge / "Edit inside" / breadcrumb).
+  // Drill into an enclosure (badge / "Edit inside" / breadcrumb).
   const enterEnclosure = useCallback((room: Room) => {
     updateSearchParams({ enclosure: room.id });
   }, [updateSearchParams]);
@@ -378,7 +375,7 @@ export function useMapState() {
           isRootRoom: false,
           exits: {},
           posZ,
-          // TASK-018: inside an enclosure, direction-adds create interior
+          // Inside an enclosure, direction-adds create interior
           // siblings — the new room nests under the entry room too.
           ...(isInteriorView && currentEnclosureId != null ? { parentRoomId: currentEnclosureId } : {}),
         });
@@ -398,7 +395,7 @@ export function useMapState() {
     [addRoomModal, createRoomAsync, createBidirectionalExit, zLevels, handleSelectRoom, showToast, isInteriorView, currentEnclosureId],
   );
 
-  // Toolbar "+" blank-room flow (TASK-012): create without a parent room and
+  // Toolbar "+" blank-room flow: create without a parent room and
   // select the result. Shares isAddingRoom with the direction-based flow so
   // both modals surface the same busy state.
   const requestNewBlankRoom = useCallback(() => {
@@ -417,7 +414,7 @@ export function useMapState() {
           isStartingRoom: false,
           isRootRoom: false,
           exits: {},
-          // TASK-018: inside an enclosure the new room sits on the entry
+          // Inside an enclosure the new room sits on the entry
           // room's floor and nests inside it (parent_room_id pre-selected).
           posZ: isInteriorView ? (enclosureRoom?.posZ ?? currentZLevel) : currentZLevel,
           ...(isInteriorView && currentEnclosureId != null ? { parentRoomId: currentEnclosureId } : {}),
@@ -432,14 +429,6 @@ export function useMapState() {
     },
     [createRoomAsync, currentZLevel, handleSelectRoom, showToast, isInteriorView, enclosureRoom, currentEnclosureId],
   );
-
-  // Realign handler — DELETED. Dragging is live: handleNodesChange streams
-  // positions, handleNodeDragStop pins them via fixedPositions, and
-  // resolveOverlaps relaxes residual overlaps perpendicular to parent edges.
-
-  // Re-align rooms on the current floor to a grid based on exit graph
-  // DELETED: handleRealign callback — BFS layout is now computed automatically
-  // by useNodeLayout. No manual realign needed.
 
   const handleSetZLevel = useCallback((z: number) => {
     updateSearchParams({ floor: z, enclosure: null });
@@ -601,7 +590,7 @@ export function useMapState() {
     setCleanupConfirmOpen(false);
   }, []);
 
-  // Connect Rooms (TASK-016): open the tool; a successful connect invalidates
+  // Connect Rooms: open the tool; a successful connect invalidates
   // the rooms cache in useRooms, which regenerates nodes/edges from exits.
   const [connectModalOpen, setConnectModalOpen] = useState(false);
   const requestConnectRooms = useCallback(() => {
@@ -618,7 +607,7 @@ export function useMapState() {
     [connectRoomsAsync, showToast],
   );
 
-  // TASK-018: inside an enclosure the connect tool scopes both endpoints to
+  // Inside an enclosure the connect tool scopes both endpoints to
   // the enclosure's interior rooms plus the entry room (door-room
   // convention; the server 409s every other crossing regardless).
   const connectScope = useMemo(
@@ -651,7 +640,7 @@ export function useMapState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rooms, search.room]);
 
-  // Build React Flow nodes for the outside plane (TASK-018: rooms with a
+  // Build React Flow nodes for the outside plane (rooms with a
   // parent render only inside their enclosure's interior view).
   const reactFlowNodes = useMemo(() => {
     if (!rooms.length) return [] as ReadonlyArray<{ id: string; position: { x: number; y: number }; type: string; selected?: boolean; data: Record<string, unknown> }>;
@@ -662,7 +651,7 @@ export function useMapState() {
       id: `room-${room.id}`,
       position: { x: pos.x, y: pos.y },
       type: "room",
-      // TASK-019: controlled React Flow selection — selectedRoom is the
+      // Controlled React Flow selection — selectedRoom is the
       // source of truth, so the RF `.selected` wrapper class (and
       // RoomNode's isSelected) follow every selection path: card click,
       // sidebar, URL sync, and post-creation selects.
@@ -674,13 +663,13 @@ export function useMapState() {
         rooms,
         onSelect: handleSelectRoom,
         onAddExit: handleAddExitFromNode,
-        // TASK-018: enclosure visuals + zone color-coding (both views).
+        // Enclosure visuals + zone color-coding (both views).
         childCount: childCounts.get(room.id) ?? 0,
         isChefGuild: isChefGuildEnclosure(room, childCounts),
         onDrillIn: enterEnclosure,
         zoneColor: zoneTintById.get(room.id)?.color,
         zoneLabel: zoneTintById.get(room.id)?.label,
-        // Zone deep-link highlight (task t_11631a0f)
+        // Zone deep-link highlight
         zoneHighlight: selectedZoneRoomIds.has(room.id) ? (highlightEnabled ? 'member' : undefined) : (highlightEnabled ? 'nonmember' : undefined),
       } as Record<string, unknown>,
     });
@@ -697,8 +686,8 @@ export function useMapState() {
       });
   }, [rooms, outsideRooms, nodePositions, dragPositions, zLevels, currentZLevel, npcsQuery.data, equipmentQuery.data, handleSelectRoom, handleAddExitFromNode, selectedRoom?.id, childCounts, enterEnclosure, zoneTintById]);
 
-  // Interior canvas layer (TASK-018): same node contract, restricted to the
-  // enclosure's children and laid out with the same T-011 engine on the
+  // Interior canvas layer: same node contract, restricted to the
+  // enclosure's children and laid out with the same BFS engine on the
   // interior sub-graph.
   const interiorNodes = useMemo(() => {
     if (currentEnclosureId == null) return [] as ReadonlyArray<{ id: string; position: { x: number; y: number }; type: string; selected?: boolean; data: Record<string, unknown> }>;
@@ -737,7 +726,6 @@ export function useMapState() {
   // View-aware node set: the drill-in canvas swaps in the interior layer.
   const canvasNodes = isInteriorView ? interiorNodes : reactFlowNodes;
 
-  // Build React Flow edges for the current view (see buildRoomEdges).
   const reactFlowEdges = useMemo(
     () => buildRoomEdges(outsideRooms, nodePositions, restrictedRoomIds),
     [outsideRooms, nodePositions, restrictedRoomIds],
@@ -759,7 +747,7 @@ export function useMapState() {
     isAddingRoom, deleteFloorModalOpen, deleteRoomModalOpen, connectModalOpen,
     newRoomModalOpen,
     deletingRoomId, isDeletingRoom, deletingRoomDetails,
-    // TASK-018: enclosure drill-in state.
+    // Enclosure drill-in state.
     currentEnclosureId, isInteriorView, enclosureRoom, drillStack,
     interiorRooms, childCounts,
 
@@ -785,7 +773,7 @@ export function useMapState() {
     requestConnectRooms, cancelConnectRooms, confirmConnectRooms,
     requestNewBlankRoom, cancelNewBlankRoom, confirmNewBlankRoom,
 
-    // Zone highlight deep-link state (task t_11631a0f)
+    // Zone highlight deep-link state
     selectedZoneId, highlightEnabled,
     // Data
     npcs: npcsQuery.data ?? [],

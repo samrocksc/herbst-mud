@@ -9,7 +9,7 @@ import (
 )
 
 // classDefinitions holds the seed data for each class.
-// Classes are now dynamic - stored as factions in the "class" category.
+// Classes are dynamic - stored as factions in the "class" category.
 // Only Survivor is seeded as default; other classes are created via admin panel.
 var classDefinitions = []struct {
 	name        string
@@ -37,7 +37,6 @@ func InitClasses(client *db.Client) error {
 }
 
 func seedClassesForWorld(ctx context.Context, client *db.Client, worldID string) error {
-	// Check if class category already exists for this world.
 	existing, err := client.FactionCategory.Query().
 		Where(
 			factioncategory.Name("class"),
@@ -52,7 +51,6 @@ func seedClassesForWorld(ctx context.Context, client *db.Client, worldID string)
 		return nil
 	}
 
-	// Create the "class" faction category.
 	cat, err := client.FactionCategory.Create().
 		SetName("class").
 		SetDisplayName("Class").
@@ -65,7 +63,6 @@ func seedClassesForWorld(ctx context.Context, client *db.Client, worldID string)
 		return err
 	}
 
-	// Create one faction per class.
 	for _, def := range classDefinitions {
 		_, err := client.Faction.Create().
 			SetName(def.name).

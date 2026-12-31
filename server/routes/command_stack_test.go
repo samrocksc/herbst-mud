@@ -8,7 +8,7 @@ import (
 	"herbst-server/db/schema"
 )
 
-// TASK-010 command stacking + quest reward formatting tests.
+// Command stacking + quest reward formatting tests.
 // All executed segments here are DB-free ("help", "quit", unknown commands),
 // so wsc/repos/client can stay nil.
 
@@ -104,7 +104,7 @@ func TestStackedCommandRunsSoftSegmentsFully(t *testing.T) {
 	}
 }
 
-// Single commands must keep their exact pre-TASK-010 behavior (no chain framing).
+// Single commands must keep their exact previous behavior (no chain framing).
 func TestHandleChatCommandSingleCommandUnchanged(t *testing.T) {
 	got := handleChatCommand("help", nil, nil, nil)
 	if strings.HasPrefix(got, "[1/1]") {

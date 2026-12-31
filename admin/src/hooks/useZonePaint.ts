@@ -1,8 +1,7 @@
-// useZonePaint — zone-membership painting state + persistence (Z polish
-// slice, path 1). Persists membership via the existing PUT /api/rooms/:id
-// zoneIds path (Donatello validated); no new API surface. Idempotent by
-// contract: toggling a room into the same zone twice must never leave
-// duplicate zoneIds entries (QA DoD).
+// useZonePaint — zone-membership painting state + persistence. Persists
+// membership via the existing PUT /api/rooms/:id zoneIds path; no new API
+// surface. Idempotent by contract: toggling a room into the same zone twice
+// must never leave duplicate zoneIds entries.
 
 import { useCallback } from "react";
 import { API_BASE, apiPut } from "../utils/apiFetch";

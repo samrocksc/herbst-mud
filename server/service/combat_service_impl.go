@@ -64,7 +64,7 @@ func (s *combatService) ApplyDamage(ctx context.Context, attackerID, targetID in
 	if attackerID > 0 && attackerID == targetID {
 		return nil, ErrSelfAttack
 	}
-	// ADR-0007 §2: hostile actions are refused inside no_combat zones. The
+	// hostile actions are refused inside no_combat zones. The
 	// gate reads the attacker's room and only runs for identifiable
 	// characters — system damage (attackerID == 0) is not a player action.
 	if attackerID > 0 {

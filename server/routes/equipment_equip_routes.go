@@ -13,7 +13,7 @@ import (
 )
 
 // RegisterEquipmentEquipRoutes registers the protected equip/unequip action
-// routes (TASK-004 / ADR-0005). Both live under the /api group with
+// routes. Both live under the /api group with
 // AuthMiddleware: the item must belong to the character addressed by the
 // character_id query param, and that character must belong to the
 // authenticated user.

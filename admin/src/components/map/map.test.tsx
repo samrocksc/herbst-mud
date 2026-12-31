@@ -1,16 +1,11 @@
 /**
  * Unit tests for the map layout system.
  *
- * After dropping posx/posy, room positions are derived from the exits graph
+ * Room positions are derived from the exits graph
  * via `computeBfsLayout` in `useNodeLayout`. The BFS layout itself is
- * covered in `map-layout.test.ts`. This file now covers the remaining
+ * covered in `map-layout.test.ts`. This file covers the remaining
  * invariant: the cardinal/ordinal direction math (DIRECTION_OFFSETS,
  * OPPOSITE_DIR, DirectionShortLabels, ALL_DIRECTIONS).
- *
- * The previous version of this file validated that stored positions fell
- * within canvas bounds and that stored dx/dy matched labeled directions.
- * Those tests assumed positions were persisted on the Room model, which
- * is no longer true. They have been deleted.
  */
 import { describe, it, expect } from "vitest";
 import {

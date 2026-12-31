@@ -48,7 +48,7 @@ func (s *roomService) CreateRoom(ctx context.Context, input CreateRoomInput) (*d
 			}
 		}
 	}
-	// Enclosure placement (ADR-0008): a parent room must exist in the same
+	// Enclosure placement: a parent room must exist in the same
 	// world and keep the nesting within 2 levels. An unspecified world
 	// inherits the parent's world — enclosures are world-scoped.
 	childWorld := input.WorldID
@@ -120,7 +120,7 @@ func (s *roomService) UpdateRoom(ctx context.Context, id int, input UpdateRoomIn
 	if input.Version != nil && *input.Version > 0 && *input.Version != existing.Version {
 		return nil, fmt.Errorf("version conflict: expected %d, got %d", existing.Version, *input.Version)
 	}
-	// Enclosure validation (ADR-0008) runs before any write: a rule refusal
+	// Enclosure validation runs before any write: a rule refusal
 	// must not leave a half-edited room behind. Re-sending the current
 	// enclosure entry is a no-op — idempotent editor PUTs re-validate and
 	// pass unchanged.
@@ -139,7 +139,7 @@ func (s *roomService) UpdateRoom(ctx context.Context, id int, input UpdateRoomIn
 			return nil, fmt.Errorf("%w: room %d is moving to world %q but its enclosure entry room %d (%s) is in world %q", ErrEnclosureCrossWorld, id, *input.WorldID, parent.ID, parent.Name, parent.WorldID)
 		}
 	}
-	// Enclosure placement (ADR-0008): moving INTO an enclosure validates the
+	// Enclosure placement: moving INTO an enclosure validates the
 	// parent (same world, no cycles, within 2 levels); moving OUT (0) just
 	// clears — the repo owns the clear-on-0 semantics.
 	if input.ParentRoomID != nil && *input.ParentRoomID > 0 {
@@ -188,7 +188,6 @@ func (s *roomService) UpdateRoom(ctx context.Context, id int, input UpdateRoomIn
 		for _, zid := range *input.ZoneIDs {
 			newZoneSet[zid] = true
 		}
-		// For each zone in old or new set, sync.
 		allZones := make(map[string]bool, len(oldZoneSet)+len(newZoneSet))
 		for z := range oldZoneSet {
 			allZones[z] = true
@@ -222,7 +221,7 @@ func (s *roomService) UpdateRoom(ctx context.Context, id int, input UpdateRoomIn
 	return updated, nil
 }
 
-// validateEnclosurePlacement enforces the ADR-0008 enclosure rules when a
+// validateEnclosurePlacement enforces the enclosure rules when a
 // room (selfID; 0 when creating a new room) would sit inside parent: same
 // world, no self/ancestor cycles, and the whole affected chain stays within
 // 2 levels (outside → enclosure → interior).
@@ -299,7 +298,7 @@ func (s *roomService) subtreeHeight(ctx context.Context, roomID int) (int, error
 }
 
 func (s *roomService) DeleteRoom(ctx context.Context, id int) error {
-	// Collect the enclosure sub-tree dying with this room (ADR-0008 FK ON
+	// Collect the enclosure sub-tree dying with this room (FK ON
 	// DELETE CASCADE) so characters are relocated and foreign exits cleaned
 	// for EVERY removed room, not just the enclosure room itself.
 	doomedSet := map[int]bool{id: true}
@@ -577,7 +576,7 @@ func (s *roomService) ConnectRooms(ctx context.Context, input ConnectRoomsInput)
 	if source.WorldID != target.WorldID {
 		return nil, fmt.Errorf("%w: room %d is in world %q, room %d is in world %q", ErrConnectCrossWorld, target.ID, target.WorldID, source.ID, source.WorldID)
 	}
-	// ADR-0008 door-room convention: an exit may only cross an enclosure
+	// door-room convention: an exit may only cross an enclosure
 	// boundary through the enclosure's entry room.
 	if err := s.checkEnclosureBoundary(ctx, source, target); err != nil {
 		return nil, err
@@ -617,7 +616,7 @@ func (s *roomService) ListInteriorRooms(ctx context.Context, parentID int) ([]*d
 	return s.roomRepo.ListByParent(ctx, parentID)
 }
 
-// checkEnclosureBoundary enforces the ADR-0008 door-room convention: an
+// checkEnclosureBoundary enforces the door-room convention: an
 // exit may only cross an enclosure boundary through the enclosure's entry
 // room — the outside-plane room that owns the interior. Interior rooms
 // connect freely to their entry room and to siblings inside the same

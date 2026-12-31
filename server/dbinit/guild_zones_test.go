@@ -39,7 +39,7 @@ func createGuildTestRoom(t *testing.T, client *db.Client, name string) *db.Room 
 }
 
 // TestSeedGuildZonesCreatesPolicies verifies the three Denrique's Pizzeria
-// zones are seeded with the ADR-0007 combat policies, and that absent rooms
+// zones are seeded with the combat policies, and that absent rooms
 // are tolerated: the seeder creates no rooms and leaves ghost membership
 // empty (rooms 1418/1419/1420 link on the next run in a populated world).
 func TestSeedGuildZonesCreatesPolicies(t *testing.T) {
