@@ -42,6 +42,8 @@ type ServerMessage struct {
 	Tone      string      `json:"tone,omitempty"`
 	Room      int         `json:"room,omitempty"`
 	Text      string      `json:"text"`
+	Channel   string      `json:"channel,omitempty"`
+	From      string      `json:"from,omitempty"`
 	Data      interface{} `json:"data,omitempty"`
 	Timestamp int64       `json:"timestamp"`
 }
@@ -57,6 +59,7 @@ const (
 	MsgVitals      = "vitals"
 	MsgNotify      = "notification" // Notification events (quest completed, etc.)
 	MsgPlayerState = "player_state" // Header-synced gold/XP/vitals (TASK-008)
+	MsgChat        = "chat"        // Player comms frame (ADR-0012)
 )
 
 // VitalsPayload represents character vitality stats
@@ -134,12 +137,15 @@ var (
 	connections = make(map[uint]*WSConn)
 )
 
-// WSConn wraps an active WebSocket with metadata.
+// WSConn wraps an active WebSocket with metadata. CurrentRoom mirrors the
+// character's room for the chat topic registry (ADR-0012) and is maintained
+// by chatRoomMove.
 type WSConn struct {
 	Conn        *websocket.Conn
 	UserID      uint
 	CharacterID int
 	World       string
+	CurrentRoom int
 	Send        chan ServerMessage
 	done        chan struct{}
 }
@@ -336,6 +342,9 @@ func RegisterWSRoutes(router *gin.Engine, repos *repository.Container, client *d
 	events.XPChangedHook = func(characterID, _, _ int) {
 		SendPlayerStateToCharacter(repos, characterID)
 	}
+	// ADR-0012: the chat delivery subscriber resolves chat topics into
+	// live connections via the listener registry below.
+	registerChatDeliverySubscribers(events.Default(), repos)
 	router.GET("/ws", wsHandler(repos, client))
 }
 
@@ -406,6 +415,7 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 			UserID:      userID,
 			CharacterID: charID,
 			World:       char.CurrentWorld,
+			CurrentRoom: char.CurrentRoomId,
 			Send:        make(chan ServerMessage, 64),
 			done:        make(chan struct{}),
 		}
@@ -416,8 +426,13 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 		connections[userID] = wsc
 		connMu.Unlock()
 
+		// ADR-0012: subscribe the character to its DM and room chat topics
+		// next to the connections entry; both clean up together below.
+		chatRegister(wsc)
+
 		// Cleanup on exit
 		defer func() {
+			chatUnregister(wsc)
 			connMu.Lock()
 			if connections[userID] == wsc {
 				delete(connections, userID)
@@ -449,6 +464,9 @@ func wsHandler(repos *repository.Container, client *db.Client) gin.HandlerFunc {
 		// TASK-008: push current gold/XP/vitals up front so the client
 		// header never starts desynced from the DB.
 		SendPlayerStateToCharacter(repos, charID)
+
+		// ADR-0012: flush the offline tell queue on login.
+		deliverQueuedTellsOnConnect(c.Request.Context(), wsc, newWSChatService(repos))
 
 		// Start goroutines
 		go wsc.writePump()
@@ -486,7 +504,11 @@ func (wsc *WSConn) readPump(repos *repository.Container, client *db.Client) {
 
 		case "command":
 			response := handleChatCommand(msg.Payload, wsc, repos, client)
-			wsc.send(ServerMessage{Type: MsgOutput, Text: response, Timestamp: time.Now().UnixMilli()})
+			// Empty responses (dialog opener, chat verbs whose only echo
+			// arrives as a type:"chat" frame) produce no output frame.
+			if response != "" {
+				wsc.send(ServerMessage{Type: MsgOutput, Text: response, Timestamp: time.Now().UnixMilli()})
+			}
 
 		default:
 			wsc.send(ServerMessage{Type: MsgError, Text: fmt.Sprintf("Unknown message type: %s", msg.Type), Timestamp: time.Now().UnixMilli()})
@@ -860,6 +882,7 @@ var chatFailurePrefixes = []string{
 	"Attack whom?",
 	"Examine what?",
 	"Shop with whom?",
+	"Usage: ",
 	// per-handler character-load errors
 	"You try to ",
 	// inventory items
@@ -1114,7 +1137,7 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 		return "You are alone in the void. (Player list coming soon.)"
 
 	case "help":
-		return "Available commands: look, who, help, quit, examine <target>, directions (n/s/e/w/u/d), take <item>, drop <item>, shop <npc>. (More coming in Phase 6.)"
+		return "Available commands: look, who, help, quit, examine <target>, directions (n/s/e/w/u/d), take <item>, drop <item>, shop <npc>, say <msg>, yell <msg>, emote <action>, tell <name|id> <msg>, whisper <name|id> <msg>."
 
 	case "shop":
 		target := strings.TrimPrefix(cmd, "shop ")
@@ -1122,6 +1145,9 @@ func handleCommand(cmd string, wsc *WSConn, repos *repository.Container, client 
 			return "Shop with whom? (shop <npc_name>)"
 		}
 		return tryShop(target, wsc, repos)
+
+	case "say", "yell", "emote", "tell", "whisper":
+		return tryChatVerb(base, strings.TrimPrefix(strings.TrimSpace(cmd), parts[0]), wsc, repos)
 
 	default:
 		return fmt.Sprintf("You typed: \"%s\". (Command not yet implemented.)", cmd)
@@ -1194,6 +1220,9 @@ func tryMove(dir string, wsc *WSConn, repos *repository.Container, client *db.Cl
 		dblog.Error("tryMove: failed to update character room", err, slog.Int("character_id", char.ID), slog.Int("target_room", targetID))
 		return "Something prevents you from moving."
 	}
+
+	// Chat room-topic registration follows the character (ADR-0012).
+	chatRoomMove(wsc, targetID)
 
 	// Check explore quests and notify player
 	questMsgs := advanceQuestObjective(ctx, client, repos, char.ID, "explore", fmt.Sprintf("%d", targetID), 1)

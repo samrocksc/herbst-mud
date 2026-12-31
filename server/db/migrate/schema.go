@@ -491,6 +491,24 @@ var (
 			},
 		},
 	}
+	// ChatMessagesColumns holds the columns for the "chat_messages" table.
+	ChatMessagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "world_id", Type: field.TypeString},
+		{Name: "room_id", Type: field.TypeInt, Nullable: true},
+		{Name: "from_character_id", Type: field.TypeInt},
+		{Name: "from_name", Type: field.TypeString},
+		{Name: "channel", Type: field.TypeString},
+		{Name: "message", Type: field.TypeString},
+		{Name: "to_character_id", Type: field.TypeInt, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// ChatMessagesTable holds the schema information for the "chat_messages" table.
+	ChatMessagesTable = &schema.Table{
+		Name:       "chat_messages",
+		Columns:    ChatMessagesColumns,
+		PrimaryKey: []*schema.Column{ChatMessagesColumns[0]},
+	}
 	// CompetencyCategoriesColumns holds the columns for the "competency_categories" table.
 	CompetencyCategoriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true, SchemaType: map[string]string{"postgres": "varchar(64)"}},
@@ -1600,6 +1618,7 @@ var (
 		CharacterRaceHistoriesTable,
 		CharacterSkillsTable,
 		CharacterTagsTable,
+		ChatMessagesTable,
 		CompetencyCategoriesTable,
 		CompetencyLevelThresholdsTable,
 		CraftingRecipesTable,

@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlayerStatePayload, RoomScreenPayload, VitalsPayload, ShopSession } from "../lib/types";
+import { chatLine } from "../lib/chatLines";
 
 export type ConnectionState = "idle" | "connecting" | "connected" | "error" | "closed";
 
 export type WSLine = {
   id: number;
   text: string;
-  // "combat" lines come from the combat engine (TASK-009): Scrollback hides
-  // them by kind — they render in CombatScreen's log instead.
-  kind: "system" | "output" | "error" | "input" | "ping" | "notification" | "combat";
+  // "combat" lines come from the combat engine: Scrollback hides them by
+  // kind — they render in CombatScreen's log instead. "chat" lines carry
+  // player-comms frames (ADR-0012) tagged with their channel.
+  kind: "system" | "output" | "error" | "input" | "ping" | "notification" | "combat" | "chat";
   tone?: "negative" | "positive" | string;
+  channel?: string;
   timestamp: number;
 };
 
@@ -192,7 +195,7 @@ export function useMUDSocket() {
     ws.onmessage = (e) => {
       logDebug("recv", "raw", String(e.data));
       try {
-        const msg = JSON.parse(e.data) as { type: string; kind?: string; tone?: string; room?: number; text?: string; data?: unknown; timestamp?: number };
+        const msg = JSON.parse(e.data) as { type: string; kind?: string; tone?: string; room?: number; text?: string; channel?: string; from?: string; data?: unknown; timestamp?: number };
         logDebug("recv", `type=${msg.type}`, JSON.stringify(msg).slice(0, 500));
 
         if (msg.type === "screen" && msg.data) {
@@ -240,6 +243,16 @@ export function useMUDSocket() {
         // TASK-008: heartbeat replies ("pong") are debug-only — they no
         // longer produce orphan scrollback lines.
         if (msg.type === "ping") {
+          return;
+        }
+
+        // ADR-0012: server frames are the single chat echo — clients add no
+        // optimistic line for chat verbs, so delivery renders exactly once.
+        if (msg.type === "chat") {
+          const chat = chatLine(msg);
+          const newLine: WSLine = { id: ++globalLineId, kind: chat.kind, text: chat.text, tone: chat.tone, channel: chat.channel, timestamp: msg.timestamp ?? Date.now() };
+          linesRef.current = [...linesRef.current, newLine];
+          setLines(linesRef.current);
           return;
         }
 

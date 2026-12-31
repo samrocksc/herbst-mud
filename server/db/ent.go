@@ -22,6 +22,7 @@ import (
 	"herbst-server/db/characterracehistory"
 	"herbst-server/db/characterskill"
 	"herbst-server/db/charactertag"
+	"herbst-server/db/chatmessage"
 	"herbst-server/db/competencycategory"
 	"herbst-server/db/competencylevelthreshold"
 	"herbst-server/db/craftingrecipe"
@@ -135,6 +136,7 @@ func checkColumn(t, c string) error {
 			characterracehistory.Table:     characterracehistory.ValidColumn,
 			characterskill.Table:           characterskill.ValidColumn,
 			charactertag.Table:             charactertag.ValidColumn,
+			chatmessage.Table:              chatmessage.ValidColumn,
 			competencycategory.Table:       competencycategory.ValidColumn,
 			competencylevelthreshold.Table: competencylevelthreshold.ValidColumn,
 			craftingrecipe.Table:           craftingrecipe.ValidColumn,

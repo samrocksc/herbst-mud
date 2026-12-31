@@ -1,12 +1,14 @@
 import type { WSLine } from "../hooks/useMUDSocket";
+import { chatLineClass } from "../lib/chatLines";
 
-function styleClass(kind: WSLine["kind"]): string {
-  switch (kind) {
+function styleClass(line: WSLine): string {
+  switch (line.kind) {
     case "system":    return "text-accent font-bold";
     case "error":     return "text-danger font-bold";
     case "input":     return "text-accent";
     case "ping":      return "text-warning";
-    case "notification": return "text-warning font-bold";  // Highlight quest/completion notifications
+    case "notification": return "text-warning font-bold";
+    case "chat":      return chatLineClass(line.channel ?? "");
     default:          return "";
   }
 }
@@ -18,6 +20,7 @@ type Props = {
 // Combat lines are filtered out by their explicit kind (set by the combat
 // engine in GameScreen) — they render in the CombatScreen log instead.
 // No keyword sniffing: server text that merely says "damage" stays visible.
+// Chat lines keep their channel prefix and per-channel colour.
 
 export default function Scrollback({ lines }: Props) {
   return (
@@ -26,7 +29,7 @@ export default function Scrollback({ lines }: Props) {
         line.text === "" ? (
           <div key={line.id} className="h-1" />
         ) : (
-          <div key={line.id} className={`whitespace-pre-wrap break-words text-xs leading-relaxed ${styleClass(line.kind)}`}>
+          <div key={line.id} className={`whitespace-pre-wrap break-words text-xs leading-relaxed ${styleClass(line)}`}>
             {line.text}
           </div>
         )

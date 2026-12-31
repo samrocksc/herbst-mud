@@ -27,6 +27,7 @@ import (
 	"herbst-server/db/characterracehistory"
 	"herbst-server/db/characterskill"
 	"herbst-server/db/charactertag"
+	"herbst-server/db/chatmessage"
 	"herbst-server/db/competencycategory"
 	"herbst-server/db/competencylevelthreshold"
 	"herbst-server/db/craftingrecipe"
@@ -102,6 +103,8 @@ type Client struct {
 	CharacterSkill *CharacterSkillClient
 	// CharacterTag is the client for interacting with the CharacterTag builders.
 	CharacterTag *CharacterTagClient
+	// ChatMessage is the client for interacting with the ChatMessage builders.
+	ChatMessage *ChatMessageClient
 	// CompetencyCategory is the client for interacting with the CompetencyCategory builders.
 	CompetencyCategory *CompetencyCategoryClient
 	// CompetencyLevelThreshold is the client for interacting with the CompetencyLevelThreshold builders.
@@ -191,6 +194,7 @@ func (c *Client) init() {
 	c.CharacterRaceHistory = NewCharacterRaceHistoryClient(c.config)
 	c.CharacterSkill = NewCharacterSkillClient(c.config)
 	c.CharacterTag = NewCharacterTagClient(c.config)
+	c.ChatMessage = NewChatMessageClient(c.config)
 	c.CompetencyCategory = NewCompetencyCategoryClient(c.config)
 	c.CompetencyLevelThreshold = NewCompetencyLevelThresholdClient(c.config)
 	c.CraftingRecipe = NewCraftingRecipeClient(c.config)
@@ -330,6 +334,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		CharacterRaceHistory:     NewCharacterRaceHistoryClient(cfg),
 		CharacterSkill:           NewCharacterSkillClient(cfg),
 		CharacterTag:             NewCharacterTagClient(cfg),
+		ChatMessage:              NewChatMessageClient(cfg),
 		CompetencyCategory:       NewCompetencyCategoryClient(cfg),
 		CompetencyLevelThreshold: NewCompetencyLevelThresholdClient(cfg),
 		CraftingRecipe:           NewCraftingRecipeClient(cfg),
@@ -396,6 +401,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		CharacterRaceHistory:     NewCharacterRaceHistoryClient(cfg),
 		CharacterSkill:           NewCharacterSkillClient(cfg),
 		CharacterTag:             NewCharacterTagClient(cfg),
+		ChatMessage:              NewChatMessageClient(cfg),
 		CompetencyCategory:       NewCompetencyCategoryClient(cfg),
 		CompetencyLevelThreshold: NewCompetencyLevelThresholdClient(cfg),
 		CraftingRecipe:           NewCraftingRecipeClient(cfg),
@@ -460,12 +466,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ChannelConfig, c.Character, c.CharacterAbility, c.CharacterChannel,
 		c.CharacterClassHistory, c.CharacterCompetency, c.CharacterFaction,
 		c.CharacterIgnore, c.CharacterRaceHistory, c.CharacterSkill, c.CharacterTag,
-		c.CompetencyCategory, c.CompetencyLevelThreshold, c.CraftingRecipe,
-		c.DamageLog, c.DialogNode, c.Effect, c.EffectHook, c.Equipment,
-		c.EquipmentTemplate, c.Faction, c.FactionCategory, c.FactionRequiredTag,
-		c.GameConfig, c.Gender, c.NPCAbility, c.NPCTemplate, c.Quest, c.QuestProgress,
-		c.Race, c.Room, c.ShopItem, c.ShopTemplate, c.Skill, c.SocialCommand,
-		c.SystemLog, c.Tag, c.TellQueue, c.Trigger, c.User, c.World, c.Zone,
+		c.ChatMessage, c.CompetencyCategory, c.CompetencyLevelThreshold,
+		c.CraftingRecipe, c.DamageLog, c.DialogNode, c.Effect, c.EffectHook,
+		c.Equipment, c.EquipmentTemplate, c.Faction, c.FactionCategory,
+		c.FactionRequiredTag, c.GameConfig, c.Gender, c.NPCAbility, c.NPCTemplate,
+		c.Quest, c.QuestProgress, c.Race, c.Room, c.ShopItem, c.ShopTemplate, c.Skill,
+		c.SocialCommand, c.SystemLog, c.Tag, c.TellQueue, c.Trigger, c.User, c.World,
+		c.Zone,
 	} {
 		n.Use(hooks...)
 	}
@@ -479,12 +486,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ChannelConfig, c.Character, c.CharacterAbility, c.CharacterChannel,
 		c.CharacterClassHistory, c.CharacterCompetency, c.CharacterFaction,
 		c.CharacterIgnore, c.CharacterRaceHistory, c.CharacterSkill, c.CharacterTag,
-		c.CompetencyCategory, c.CompetencyLevelThreshold, c.CraftingRecipe,
-		c.DamageLog, c.DialogNode, c.Effect, c.EffectHook, c.Equipment,
-		c.EquipmentTemplate, c.Faction, c.FactionCategory, c.FactionRequiredTag,
-		c.GameConfig, c.Gender, c.NPCAbility, c.NPCTemplate, c.Quest, c.QuestProgress,
-		c.Race, c.Room, c.ShopItem, c.ShopTemplate, c.Skill, c.SocialCommand,
-		c.SystemLog, c.Tag, c.TellQueue, c.Trigger, c.User, c.World, c.Zone,
+		c.ChatMessage, c.CompetencyCategory, c.CompetencyLevelThreshold,
+		c.CraftingRecipe, c.DamageLog, c.DialogNode, c.Effect, c.EffectHook,
+		c.Equipment, c.EquipmentTemplate, c.Faction, c.FactionCategory,
+		c.FactionRequiredTag, c.GameConfig, c.Gender, c.NPCAbility, c.NPCTemplate,
+		c.Quest, c.QuestProgress, c.Race, c.Room, c.ShopItem, c.ShopTemplate, c.Skill,
+		c.SocialCommand, c.SystemLog, c.Tag, c.TellQueue, c.Trigger, c.User, c.World,
+		c.Zone,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -525,6 +533,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CharacterSkill.mutate(ctx, m)
 	case *CharacterTagMutation:
 		return c.CharacterTag.mutate(ctx, m)
+	case *ChatMessageMutation:
+		return c.ChatMessage.mutate(ctx, m)
 	case *CompetencyCategoryMutation:
 		return c.CompetencyCategory.mutate(ctx, m)
 	case *CompetencyLevelThresholdMutation:
@@ -3325,6 +3335,139 @@ func (c *CharacterTagClient) mutate(ctx context.Context, m *CharacterTagMutation
 		return (&CharacterTagDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("db: unknown CharacterTag mutation op: %q", m.Op())
+	}
+}
+
+// ChatMessageClient is a client for the ChatMessage schema.
+type ChatMessageClient struct {
+	config
+}
+
+// NewChatMessageClient returns a client for the ChatMessage from the given config.
+func NewChatMessageClient(c config) *ChatMessageClient {
+	return &ChatMessageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `chatmessage.Hooks(f(g(h())))`.
+func (c *ChatMessageClient) Use(hooks ...Hook) {
+	c.hooks.ChatMessage = append(c.hooks.ChatMessage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `chatmessage.Intercept(f(g(h())))`.
+func (c *ChatMessageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ChatMessage = append(c.inters.ChatMessage, interceptors...)
+}
+
+// Create returns a builder for creating a ChatMessage entity.
+func (c *ChatMessageClient) Create() *ChatMessageCreate {
+	mutation := newChatMessageMutation(c.config, OpCreate)
+	return &ChatMessageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ChatMessage entities.
+func (c *ChatMessageClient) CreateBulk(builders ...*ChatMessageCreate) *ChatMessageCreateBulk {
+	return &ChatMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ChatMessageClient) MapCreateBulk(slice any, setFunc func(*ChatMessageCreate, int)) *ChatMessageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ChatMessageCreateBulk{err: fmt.Errorf("calling to ChatMessageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ChatMessageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ChatMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ChatMessage.
+func (c *ChatMessageClient) Update() *ChatMessageUpdate {
+	mutation := newChatMessageMutation(c.config, OpUpdate)
+	return &ChatMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ChatMessageClient) UpdateOne(_m *ChatMessage) *ChatMessageUpdateOne {
+	mutation := newChatMessageMutation(c.config, OpUpdateOne, withChatMessage(_m))
+	return &ChatMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ChatMessageClient) UpdateOneID(id int) *ChatMessageUpdateOne {
+	mutation := newChatMessageMutation(c.config, OpUpdateOne, withChatMessageID(id))
+	return &ChatMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ChatMessage.
+func (c *ChatMessageClient) Delete() *ChatMessageDelete {
+	mutation := newChatMessageMutation(c.config, OpDelete)
+	return &ChatMessageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ChatMessageClient) DeleteOne(_m *ChatMessage) *ChatMessageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ChatMessageClient) DeleteOneID(id int) *ChatMessageDeleteOne {
+	builder := c.Delete().Where(chatmessage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ChatMessageDeleteOne{builder}
+}
+
+// Query returns a query builder for ChatMessage.
+func (c *ChatMessageClient) Query() *ChatMessageQuery {
+	return &ChatMessageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeChatMessage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ChatMessage entity by its id.
+func (c *ChatMessageClient) Get(ctx context.Context, id int) (*ChatMessage, error) {
+	return c.Query().Where(chatmessage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ChatMessageClient) GetX(ctx context.Context, id int) *ChatMessage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ChatMessageClient) Hooks() []Hook {
+	return c.hooks.ChatMessage
+}
+
+// Interceptors returns the client interceptors.
+func (c *ChatMessageClient) Interceptors() []Interceptor {
+	return c.inters.ChatMessage
+}
+
+func (c *ChatMessageClient) mutate(ctx context.Context, m *ChatMessageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ChatMessageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ChatMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ChatMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ChatMessageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("db: unknown ChatMessage mutation op: %q", m.Op())
 	}
 }
 
@@ -8481,22 +8624,22 @@ type (
 		Ability, AbilityEffect, Achievement, ActiveEffect, AppLog, ChannelConfig,
 		Character, CharacterAbility, CharacterChannel, CharacterClassHistory,
 		CharacterCompetency, CharacterFaction, CharacterIgnore, CharacterRaceHistory,
-		CharacterSkill, CharacterTag, CompetencyCategory, CompetencyLevelThreshold,
-		CraftingRecipe, DamageLog, DialogNode, Effect, EffectHook, Equipment,
-		EquipmentTemplate, Faction, FactionCategory, FactionRequiredTag, GameConfig,
-		Gender, NPCAbility, NPCTemplate, Quest, QuestProgress, Race, Room, ShopItem,
-		ShopTemplate, Skill, SocialCommand, SystemLog, Tag, TellQueue, Trigger, User,
-		World, Zone []ent.Hook
+		CharacterSkill, CharacterTag, ChatMessage, CompetencyCategory,
+		CompetencyLevelThreshold, CraftingRecipe, DamageLog, DialogNode, Effect,
+		EffectHook, Equipment, EquipmentTemplate, Faction, FactionCategory,
+		FactionRequiredTag, GameConfig, Gender, NPCAbility, NPCTemplate, Quest,
+		QuestProgress, Race, Room, ShopItem, ShopTemplate, Skill, SocialCommand,
+		SystemLog, Tag, TellQueue, Trigger, User, World, Zone []ent.Hook
 	}
 	inters struct {
 		Ability, AbilityEffect, Achievement, ActiveEffect, AppLog, ChannelConfig,
 		Character, CharacterAbility, CharacterChannel, CharacterClassHistory,
 		CharacterCompetency, CharacterFaction, CharacterIgnore, CharacterRaceHistory,
-		CharacterSkill, CharacterTag, CompetencyCategory, CompetencyLevelThreshold,
-		CraftingRecipe, DamageLog, DialogNode, Effect, EffectHook, Equipment,
-		EquipmentTemplate, Faction, FactionCategory, FactionRequiredTag, GameConfig,
-		Gender, NPCAbility, NPCTemplate, Quest, QuestProgress, Race, Room, ShopItem,
-		ShopTemplate, Skill, SocialCommand, SystemLog, Tag, TellQueue, Trigger, User,
-		World, Zone []ent.Interceptor
+		CharacterSkill, CharacterTag, ChatMessage, CompetencyCategory,
+		CompetencyLevelThreshold, CraftingRecipe, DamageLog, DialogNode, Effect,
+		EffectHook, Equipment, EquipmentTemplate, Faction, FactionCategory,
+		FactionRequiredTag, GameConfig, Gender, NPCAbility, NPCTemplate, Quest,
+		QuestProgress, Race, Room, ShopItem, ShopTemplate, Skill, SocialCommand,
+		SystemLog, Tag, TellQueue, Trigger, User, World, Zone []ent.Interceptor
 	}
 )

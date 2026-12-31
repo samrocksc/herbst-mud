@@ -1123,6 +1123,34 @@ Structured events from `/ws`. Refusal contract (TASK-014):
 
 `tone: "negative"` means client renders red; server mutates no state and blocks the move.
 
+### Player chat frames (ADR-0012)
+
+WS command verbs and the `/api/chat/*` HTTP surface funnel through one chat
+service: each accepted message is persisted to `chat_messages`, published to
+the bus as `chat.<verb>`, and fanned out by the delivery subscriber as a
+single `type:"chat"` frame per live recipient connection.
+
+```json
+{
+  "type": "chat",
+  "kind": "chat",
+  "tone": "urgent",
+  "channel": "say",
+  "from": "Alice",
+  "room": 5,
+  "text": "Alice says, \"hi\"",
+  "data": { "kind": "chat", "channel": "say", "from_id": 101, "from_name": "Alice", "room_id": 5 },
+  "timestamp": "<unix ms>"
+}
+```
+
+- Channels: `say`, `yell`, `shout`, `emote`, `tell`, `whisper`; `tone: "urgent"` marks yell/shout; `room` is omitted for DM frames (`data.to_id` is set instead).
+- The server frame is the single echo: chat verb commands answer with no extra output frame and clients add no optimistic line, so the sender sees the formatted text exactly once.
+- A recipient who ignores the sender receives no frame; the sender's echo is unaffected.
+- Tell/whisper targets resolve by numeric id or case-insensitive name. Offline targets are queued and flushed to the connecting socket on login.
+
+Client→server chat commands (`{type:"command", payload}`): `say <message>`, `yell <message>`, `emote <action>`, `tell <name|id> <message>`, `whisper <name|id> <message>`. The HTTP surface (`POST /api/chat/say|yell|shout|emote|tell|whisper`) drives the identical publish path.
+
 ---
 
 🔵 Document version: 2026-04-04

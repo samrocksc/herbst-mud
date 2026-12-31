@@ -294,3 +294,44 @@ func (r *entIgnoreRepo) DeleteByCharacterAndIgnored(ctx context.Context, charID,
 	}
 	return nil
 }
+
+// entChatMessageRepo implements ChatMessageRepo using ent.
+type entChatMessageRepo struct {
+	client *db.Client
+}
+
+// NewEntChatMessageRepo returns an ent-backed implementation of the ChatMessageRepo
+// interface for persisted chat message rows.
+func NewEntChatMessageRepo(client *db.Client) ChatMessageRepo {
+	return &entChatMessageRepo{client: client}
+}
+
+func (r *entChatMessageRepo) Create(ctx context.Context, rec ChatMessageRecord) (*ChatMessageRecord, error) {
+	if rec.CreatedAt.IsZero() {
+		rec.CreatedAt = time.Now()
+	}
+	row, err := r.client.ChatMessage.Create().
+		SetWorldID(rec.WorldID).
+		SetNillableRoomID(rec.RoomID).
+		SetFromCharacterID(rec.FromCharacterID).
+		SetFromName(rec.FromName).
+		SetChannel(rec.Channel).
+		SetMessage(rec.Message).
+		SetNillableToCharacterID(rec.ToCharacterID).
+		SetCreatedAt(rec.CreatedAt).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &ChatMessageRecord{
+		ID:              row.ID,
+		WorldID:         row.WorldID,
+		RoomID:          row.RoomID,
+		FromCharacterID: row.FromCharacterID,
+		FromName:        row.FromName,
+		Channel:         row.Channel,
+		Message:         row.Message,
+		ToCharacterID:   row.ToCharacterID,
+		CreatedAt:       row.CreatedAt,
+	}, nil
+}
