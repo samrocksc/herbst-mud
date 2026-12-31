@@ -59,7 +59,10 @@ func listGenders(repos *repository.Container) gin.HandlerFunc {
 		for _, g := range genders {
 			views = append(views, genderToView(g))
 		}
-		c.JSON(http.StatusOK, gin.H{"genders": views})
+		// Flat array, consistent with /races and /classes: every consumer
+		// (web-client listGenders, admin useGenders, herbst fetchGenders)
+		// decodes the response as []Gender and ignores a wrapper object.
+		c.JSON(http.StatusOK, views)
 	}
 }
 

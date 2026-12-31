@@ -202,12 +202,22 @@ func (s *characterService) CheckWorldReady(ctx context.Context, worldID string) 
 	if err != nil || roomCount < 1 {
 		return ErrWorldNotReady
 	}
-	// Require at least one root room — players need a known entry point.
+	// Require a known entry point: a room flagged as root, or — when no room
+	// carries the flag — the world's starting room. Worlds created before the
+	// root-room flag existed (or imported without it) only have is_starting_room.
 	rootRoomCount, err := s.client.Room.Query().
 		Where(room.IsRootRoom(true), room.WorldID(worldID)).
 		Count(ctx)
-	if err != nil || rootRoomCount < 1 {
+	if err != nil {
 		return ErrWorldNotReady
+	}
+	if rootRoomCount < 1 {
+		startingRoomCount, serr := s.client.Room.Query().
+			Where(room.IsStartingRoom(true), room.WorldID(worldID)).
+			Count(ctx)
+		if serr != nil || startingRoomCount < 1 {
+			return ErrWorldNotReady
+		}
 	}
 	raceCount, err := s.repos.Race.CountByWorld(ctx, worldID)
 	if err != nil || raceCount < 1 {
