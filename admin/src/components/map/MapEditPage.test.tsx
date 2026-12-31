@@ -12,6 +12,7 @@ const { useRoomsMock, showToastMock, updateRoomAsyncMock } = vi.hoisted(() => ({
 vi.mock("../../hooks/useRooms", () => ({ useRooms: useRoomsMock }));
 vi.mock("../Toast", () => ({ showToast: showToastMock }));
 vi.mock("../../hooks/useZones", () => ({ useZones: () => ({ zones: [], isLoading: false }) }));
+vi.mock("./RoomOccupants", () => ({ RoomOccupants: () => <div data-testid="room-occupants-mock" /> }));
 
 const room1419: Room = {
   id: 1419,
@@ -86,6 +87,11 @@ describe("MapEditPage — routed room edit (TASK-020)", () => {
       expect(screen.getByText(/Loading room #1419/)).toBeInTheDocument();
       expect(onNavigateBack).not.toHaveBeenCalled();
     });
+
+    it("renders the occupants section under the editor (ticket #467)", () => {
+      renderPage();
+      expect(screen.getByTestId("room-occupants-mock")).toBeInTheDocument();
+    });
   });
 
   describe("invalid / unknown ids", () => {
@@ -99,6 +105,11 @@ describe("MapEditPage — routed room edit (TASK-020)", () => {
       renderPage({ roomIdRaw: "9999" });
       expect(screen.getByText(/Room #9999 was not found/)).toBeInTheDocument();
       expect(screen.queryByText(/Edit Room — /)).not.toBeInTheDocument();
+    });
+
+    it("does not render the occupants section for an unknown room", () => {
+      renderPage({ roomIdRaw: "9999" });
+      expect(screen.queryByTestId("room-occupants-mock")).not.toBeInTheDocument();
     });
   });
 
