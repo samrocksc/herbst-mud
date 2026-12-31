@@ -1,3 +1,5 @@
+- [fc55e7c](http://github.com/samrocksc/herbst-mud/commit/fc55e7cb936aa6677fdaafa89fd3872a8fe1cd69) - feat(web): 3-column pinned room footer shell with compact pad and context slot (Fixes #475) (#479)
+- [4b250d7](http://github.com/samrocksc/herbst-mud/commit/4b250d71a5cd8cef1bdd22695026f7b928a69c24) - chore: auto-update CHANGELOG.md
 - [275bf29](http://github.com/samrocksc/herbst-mud/commit/275bf292f3e9a13c5136247977ce96e7a1bcdd10) - feat(web): room occupants/items become pressable expanding rows with a pure action resolver (Fixes #474) (#478)
 - [82c267f](http://github.com/samrocksc/herbst-mud/commit/82c267f3fd3ba8909a010b7d3d9bbabaa6454f77) - chore: auto-update CHANGELOG.md
 - [3fc24c9](http://github.com/samrocksc/herbst-mud/commit/3fc24c92f781a3e841e0a23a5d5be34d25c6da78) - feat(web): fixed-size cardinal MovePad replaces the Exits/Functions grid (Fixes #473) (#477)
