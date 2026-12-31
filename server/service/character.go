@@ -194,6 +194,15 @@ func (s *characterService) CreateCharacter(ctx context.Context, input CreateChar
 			}
 		}
 	}
+	// Class-to-faction binding: when a character's class resolves to a class
+	// faction in this world (e.g. class "pizza_chef" -> faction "pizza_chef"),
+	// the character joins it. Class-gated zones (required_faction) read this
+	// membership, so a fresh chef must hold it to enter the guild.
+	if classFaction, ferr := s.getClassFactionByName(ctx, class, input.WorldID); ferr == nil && classFaction != nil {
+		if _, cfErr := s.repos.CharacterFaction.Create(ctx, char.ID, classFaction.ID, 0); cfErr != nil {
+			slog.Warn("failed to add class faction to character", slog.Int("character_id", char.ID), slog.Int("faction_id", classFaction.ID), slog.String("error", cfErr.Error()))
+		}
+	}
 	return char, nil
 }
 

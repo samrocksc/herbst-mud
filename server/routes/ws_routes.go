@@ -17,6 +17,7 @@ import (
 	"herbst-server/db/character"
 	"herbst-server/db/characterfaction"
 	"herbst-server/db/characterskill"
+	"herbst-server/db/faction"
 	"herbst-server/db/skill"
 	"herbst-server/dblog"
 	"herbst-server/events"
@@ -1166,6 +1167,17 @@ func tryMove(dir string, wsc *WSConn, repos *repository.Container, client *db.Cl
 					if m.Edges.Faction != nil && m.Edges.Faction.ID == *z.RequiredFaction {
 						allowed = true
 					}
+				}
+			}
+			// Defense in depth: a character whose class matches the required
+			// faction's name in their world also passes (class-gated zones
+			// like pizza_chef -> chefs_guild), even if the membership row is
+			// missing.
+			if !allowed && char.Class != "" {
+				if fac, ferr := client.Faction.Query().
+					Where(faction.ID(*z.RequiredFaction), faction.NameEQ(char.Class)).
+					First(ctx); ferr == nil && fac != nil && fac.WorldID == char.CurrentWorld {
+					allowed = true
 				}
 			}
 			if !allowed {
