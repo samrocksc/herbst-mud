@@ -1,3 +1,6 @@
+- [c2ffcab](http://github.com/samrocksc/herbst-mud/commit/c2ffcab05d537eaee4acc2e30f8a1d5c0ef33b02) - fix(guild gate): bind class to same-named faction on character creation (Fixes #470) (#471)
+- [fbae4ac](http://github.com/samrocksc/herbst-mud/commit/fbae4ac3d89043ecdc06f41a926dd932698d39e6) - chore: auto-update CHANGELOG.md
+- [093a49f](http://github.com/samrocksc/herbst-mud/commit/093a49feb63d76fcaa1198fa12ceb7a6d17667ec) - chore: auto-update CHANGELOG.md
 - [c274bb7](http://github.com/samrocksc/herbst-mud/commit/c274bb7734967f4f887c8dd4364d8658d5b7081a) - fix(combat): block self-attack at service, route and room panel (Fixes #468) (#469)
 - [0f0b7d7](http://github.com/samrocksc/herbst-mud/commit/0f0b7d7e39c36a70b1e73477281aa38f25440bb3) - fix(map): hide the minimap overlay on mobile (Fixes #465) (#466)
 - [deb5b4a](http://github.com/samrocksc/herbst-mud/commit/deb5b4ad4b1d2655c4f6c3c74ceb681f0586bebe) - chore: auto-update CHANGELOG.md
