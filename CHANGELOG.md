@@ -1,2 +1,2 @@
-- [6a50240](http://github.com/samrocksc/herbst-mud/commit/6a50240bddadc64aefef81c85a1be08872a5f183) - fix(characters): unblock character creation on Ooze Surfers — flat genders array, string world, root-room readiness (Fixes #460, Fixes #461, Fixes #462) (#463)
+- [eac996e](http://github.com/samrocksc/herbst-mud/commit/eac996e6f2d0529209410ef5474583f58d2a7e9e) - feat(map): mobile tap on a room opens the routed edit screen (Fixes #458) (#464)
 
