@@ -1,3 +1,5 @@
+- [3fc24c9](http://github.com/samrocksc/herbst-mud/commit/3fc24c92f781a3e841e0a23a5d5be34d25c6da78) - feat(web): fixed-size cardinal MovePad replaces the Exits/Functions grid (Fixes #473) (#477)
+- [f9e3931](http://github.com/samrocksc/herbst-mud/commit/f9e3931c01a89e67647f4eb57883a0e53431283b) - chore: auto-update CHANGELOG.md
 - [812875b](http://github.com/samrocksc/herbst-mud/commit/812875b7387a64d51adf94e24f751745f479f9c7) - feat(map): room edit screen shows occupants and can spawn NPCs (Fixes #467) (#472)
 - [d6323eb](http://github.com/samrocksc/herbst-mud/commit/d6323eb8a807157aec5a320258f819e49d59b925) - chore: auto-update CHANGELOG.md
 - [c2ffcab](http://github.com/samrocksc/herbst-mud/commit/c2ffcab05d537eaee4acc2e30f8a1d5c0ef33b02) - fix(guild gate): bind class to same-named faction on character creation (Fixes #470) (#471)
