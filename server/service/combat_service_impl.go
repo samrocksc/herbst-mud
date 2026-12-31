@@ -53,9 +53,16 @@ func NewCombatService(
 // lookup fails.
 var ErrCharNotFound = errors.New("character not found")
 
+// ErrSelfAttack is returned when a character tries to damage themselves.
+// A player may never attack their own character — no damage, no defeat events.
+var ErrSelfAttack = errors.New("you cannot attack yourself")
+
 func (s *combatService) ApplyDamage(ctx context.Context, attackerID, targetID int, damage int) (*CombatResult, error) {
 	if damage < 0 {
 		return nil, errors.New("damage must be non-negative")
+	}
+	if attackerID > 0 && attackerID == targetID {
+		return nil, ErrSelfAttack
 	}
 	// ADR-0007 §2: hostile actions are refused inside no_combat zones. The
 	// gate reads the attacker's room and only runs for identifiable

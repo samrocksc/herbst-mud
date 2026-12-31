@@ -254,9 +254,13 @@ export default function GameScreen({
         next.delete(char.id);
         return next;
       });
+      if (char.id === character.id) {
+        pushLocal("You cannot attack yourself.", "error");
+        return;
+      }
       await startCombat([{ id: char.id, name: char.name, hp: 0, maxHp: 0 }]);
     },
-    [startCombat]
+    [startCombat, character.id, pushLocal]
   );
 
   // TASK-008 (item 3): chat "attack/fight [name]" drives the same
@@ -680,6 +684,7 @@ export default function GameScreen({
               pendingTargets={pendingTargets}
               onTogglePending={handleTogglePending}
               onConfirmAttack={handleConfirmAttack}
+              selfCharacterId={character.id}
             />
           ) : (
             <div className="shrink-0 bg-surface border-t border-border px-3 py-4 text-center text-xs text-muted">

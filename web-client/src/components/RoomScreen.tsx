@@ -11,6 +11,8 @@ type Props = {
   pendingTargets: Set<number>;
   onTogglePending: (id: number) => void;
   onConfirmAttack: (char: RoomCharacter) => void;
+  /** The player's own character id — excluded from attack/trade actions. */
+  selfCharacterId?: number;
 };
 
 export default function RoomScreen({
@@ -22,11 +24,17 @@ export default function RoomScreen({
   pendingTargets,
   onTogglePending,
   onConfirmAttack,
+  selfCharacterId,
 }: Props) {
   const [descHidden, setDescHidden] = useState(false);
 
   const characterActions = (char: RoomCharacter): EntityAction[] => {
     const actions: EntityAction[] = [];
+    // A player can never target their own character: only Examine is offered.
+    if (selfCharacterId != null && char.id === selfCharacterId) {
+      actions.push({ label: "Examine", variant: "secondary", onClick: () => onCommand(`examine ${char.name}`) });
+      return actions;
+    }
     if (char.hostile) {
       if (pendingTargets.has(char.id)) {
         actions.push({ label: "Confirm", variant: "danger", onClick: () => onConfirmAttack(char), keepOpen: true });
