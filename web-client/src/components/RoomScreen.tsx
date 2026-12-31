@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { type RoomScreenPayload, type RoomCharacter, type RoomItem } from "../lib/types";
 import { ActionExpand, type EntityAction } from "../ui";
+import { MovePad } from "./MovePad";
+import { buildPadLayout } from "../lib/padLayout";
 
 type Props = {
   room: RoomScreenPayload;
@@ -83,7 +85,7 @@ export default function RoomScreen({
       </div>
 
       {/* 2x2 Quadrant Grid */}
-      <div className="grid grid-cols-2 grid-rows-2 gap-px bg-border">
+      <div className="grid grid-cols-1 grid-rows-2 gap-px bg-border">
         {/* Top Left: Characters */}
         <div className="bg-surface p-2 overflow-y-auto" style={{ maxHeight: "154px" }}>
           <div className="text-[10px] text-muted mb-1 uppercase tracking-wider">Characters</div>
@@ -105,26 +107,6 @@ export default function RoomScreen({
           )}
         </div>
 
-        {/* Top Right: Exits */}
-        <div className="bg-surface p-2 overflow-y-auto" style={{ maxHeight: "154px" }}>
-          <div className="text-[10px] text-muted mb-1 uppercase tracking-wider">Exits</div>
-          {room.exits?.length ? (
-            <div className="flex gap-2 flex-wrap">
-              {room.exits.map((exit) => (
-                <button
-                  key={exit.direction}
-                  onClick={() => onTapExit(exit)}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border text-[11px] font-mono hover:bg-surface-alt active:bg-accent active:text-background transition-colors"
-                >
-                  <span className="font-bold text-accent">{exit.direction.charAt(0).toUpperCase()}</span>
-                  <span className="text-muted">{exit.label}</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <span className="text-[11px] text-muted italic">None</span>
-          )}
-        </div>
 
         {/* Bottom Left: Items */}
         <div className="bg-surface p-2 overflow-y-auto" style={{ maxHeight: "200px" }}>
@@ -147,34 +129,13 @@ export default function RoomScreen({
           )}
         </div>
 
-        {/* Bottom Right: Functions */}
-        <div className="bg-surface p-2 overflow-y-auto" style={{ maxHeight: "200px" }}>
-          <div className="text-[10px] text-muted mb-1 uppercase tracking-wider">Functions</div>
-          <div className="flex gap-2 flex-wrap">
-            <button
-              onClick={() => onCommand("look")}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border text-[11px] font-mono hover:bg-surface-alt active:bg-accent active:text-background transition-colors"
-            >
-              <span className="font-bold text-accent">L</span>
-              <span className="text-muted">look</span>
-            </button>
-            <button
-              onClick={() => onCommand("examine")}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border text-[11px] font-mono hover:bg-surface-alt active:bg-accent active:text-background transition-colors"
-            >
-              <span className="font-bold text-accent">E</span>
-              <span className="text-muted">examine</span>
-            </button>
-            <button
-              onClick={() => onCommand("fight")}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border text-[11px] font-mono hover:bg-surface-alt active:bg-accent active:text-background transition-colors"
-            >
-              <span className="font-bold text-accent">F</span>
-              <span className="text-muted">fight</span>
-            </button>
-          </div>
-        </div>
       </div>
+
+      {room.exits?.length ? (
+        <MovePad layout={buildPadLayout(room.exits ?? [])} onTapExit={onTapExit} />
+      ) : (
+        <div className="px-3 py-2 text-[11px] text-muted italic">No exits</div>
+      )}
     </div>
   );
 }
