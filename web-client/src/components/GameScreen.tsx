@@ -677,6 +677,7 @@ export default function GameScreen({
           ) : roomScreen ? (
             <RoomScreen
               room={roomScreen}
+              inCombat={inCombat}
               onTapExit={handleTapExit}
               onCommand={handleSubmit}
               expandedId={expandedRoomId}
