@@ -25,7 +25,6 @@ func FixTestCharacterNPCStatus(client *db.Client) error {
 		}
 
 		if !char.IsNPC {
-			// Fix the character to be an NPC
 			_, err = client.Character.UpdateOneID(char.ID).
 				SetIsNPC(true).
 				Save(ctx)
@@ -48,7 +47,6 @@ func FixTestCharacterNPCStatus(client *db.Client) error {
 func EnsureCombatDummyExists(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if Combat Dummy already exists
 	existing, err := client.Character.Query().
 		Where(character.NameEQ("Combat Dummy")).
 		Count(ctx)
@@ -56,7 +54,6 @@ func EnsureCombatDummyExists(client *db.Client) error {
 		return nil // Already exists or error
 	}
 
-	// Find "The Hole" room
 	_, err = client.Character.Query().Select().
 		Where(character.NameEQ("Gandalf")).
 		Only(ctx)

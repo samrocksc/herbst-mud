@@ -37,7 +37,6 @@ export function Select({ label, error, options, placeholder, className = "", ...
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
         </select>
-        {/* chevron */}
         <svg
           className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none"
           fill="none"

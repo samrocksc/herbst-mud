@@ -27,7 +27,7 @@ function genZoneId(): string {
   return "z_" + Math.random().toString(36).slice(2, 10);
 }
 
-// ADR-0007 zone combat policies — literals mirror server/service/combat_zones.go.
+// Zone combat policies — literals mirror server/service/combat_zones.go.
 const COMBAT_POLICIES = [
   { value: "free", label: "Free — combat allowed" },
   { value: "no_combat", label: "No combat — peaceful zone" },
@@ -327,7 +327,7 @@ function ZoneRow({
   );
 }
 
-// ZoneSettingsEditor — combat policy + required_faction gate (ADR-0007) for
+// ZoneSettingsEditor — combat policy + required_faction gate for
 // one zone. Edits save on change via updateZoneAsync; failures surface
 // inline and the react-query refetch reverts the optimistic view.
 function ZoneSettingsEditor({

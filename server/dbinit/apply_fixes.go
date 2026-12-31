@@ -13,7 +13,6 @@ import (
 func ApplyDatabaseFixes(client *db.Client) error {
 	ctx := context.Background()
 
-	// Fix 1: Convert test characters (Aragorn, Legolas, etc.) to NPCs
 	testNames := []string{"Aragorn", "Legolas", "Gimli", "Frodo", "Sam"}
 	for _, name := range testNames {
 		char, err := client.Character.Query().
@@ -43,7 +42,6 @@ func ApplyDatabaseFixes(client *db.Client) error {
 func EnsureCombatDummyImmortal(client *db.Client) error {
 	ctx := context.Background()
 
-	// Find Combat Dummy
 	dummy, err := client.Character.Query().
 		Where(character.NameEQ("Combat Dummy")).
 		Only(ctx)
@@ -67,7 +65,6 @@ func EnsureCombatDummyImmortal(client *db.Client) error {
 		return nil
 	}
 
-	// Ensure is_immortal flag is set
 	if !dummy.IsImmortal {
 		_, err = client.Character.UpdateOneID(dummy.ID).
 			SetIsImmortal(true).

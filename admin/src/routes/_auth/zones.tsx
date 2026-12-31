@@ -42,7 +42,7 @@ export function ZonesIndex() {
           ))}
         </div>
       )}
-      {/* BUG-008: /zones is the parent of /$zoneId/edit (+ /zones/new) in the
+      {/* /zones is the parent of /$zoneId/edit (+ /zones/new) in the
           generated route tree; without an Outlet, child edit/new pages never
           mounted and Edit clicks looked dead. Child routes render here. */}
       <Outlet />

@@ -21,13 +21,11 @@ export default function CharacterScreen({ worldId, worldName, onSelectCharacter,
   const [deleting, setDeleting] = useState(false);
   const { theme, toggle } = useTheme();
 
-  // Ref to store the handler functions - only set once
   const onSelectRef = useRef(onSelectCharacter);
   const onCreateRef = useRef(onCreateNew);
   const onBackRef = useRef(onBack);
   const onLogoutRef = useRef(onLogout);
 
-  // Only update refs when first created, never again
   useEffect(() => {
     if (onSelectRef.current === onSelectCharacter && onCreateRef.current === onCreateNew) {
       return;

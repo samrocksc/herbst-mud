@@ -8,7 +8,7 @@ type RoomDeleteModalProps = Readonly<{
   room: Room | null;
   affectedCharacterCount?: number;
   orphanExitCount?: number;
-  /** TASK-018/ADR-0008: children cascade with the enclosure (FK ON DELETE CASCADE). */
+  /** Children cascade with the enclosure (FK ON DELETE CASCADE). */
   interiorChildCount?: number;
   onConfirm: () => void;
   onCancel: () => void;

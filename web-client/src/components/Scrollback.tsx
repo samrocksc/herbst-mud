@@ -6,7 +6,7 @@ function styleClass(kind: WSLine["kind"]): string {
     case "error":     return "text-danger font-bold";
     case "input":     return "text-accent";
     case "ping":      return "text-warning";
-    case "notification": return "text-warning font-bold";  // Highlight quest/completion notifications
+    case "notification": return "text-warning font-bold";
     default:          return "";
   }
 }

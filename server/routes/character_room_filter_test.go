@@ -31,7 +31,7 @@ func (s *stubCharacterRepo) ListAll(_ context.Context) ([]*db.Character, error) 
 	return s.all, nil
 }
 
-// TestListCharactersRoomFilter covers ticket #467: GET /characters accepts
+// TestListCharactersRoomFilter covers: GET /characters accepts
 // ?room_id= (or ?room=) to list only characters whose current_room_id matches,
 // guards non-numeric ids with a 400, and composes with the world_id filter.
 func TestListCharactersRoomFilter(t *testing.T) {

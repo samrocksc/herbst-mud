@@ -26,7 +26,7 @@ describe("childCountById", () => {
   });
 });
 
-// TASK-018 (Sam's binding decision): the light-pink visual applies ONLY to
+// The light-pink visual applies ONLY to
 // the Chef's Guild enclosure — detected by name so no world/room id is
 // hardcoded, and only when it actually owns interior rooms.
 describe("isChefGuildEnclosure", () => {

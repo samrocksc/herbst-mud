@@ -35,7 +35,6 @@ func InitDefaultSkills(client *db.Client) error {
 	}
 
 	for _, w := range worlds {
-		// Check if skills already exist for this world
 		existing, err := client.Skill.Query().
 			Where(skill.WorldIDEQ(w.ID)).
 			Limit(1).
@@ -48,7 +47,6 @@ func InitDefaultSkills(client *db.Client) error {
 			continue
 		}
 
-		// Create default skills for this world
 		for _, ds := range defaultSkills {
 			_, err := client.Skill.Create().
 				SetWorldID(w.ID).

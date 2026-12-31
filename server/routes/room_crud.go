@@ -47,7 +47,6 @@ func validateExits(ctx context.Context, client *db.Client, exits map[string]int,
 	return errors
 }
 
-// createRoom creates a new room.
 func createRoom(svc *service.Container, client *db.Client) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var input struct {
@@ -66,7 +65,7 @@ func createRoom(svc *service.Container, client *db.Client) gin.HandlerFunc {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		// Enclosure rules (ADR-0008) are enforced in RoomService so the same
+		// Enclosure rules are enforced in RoomService so the same
 		// guard rails apply to every caller; the route only maps the refusal
 		// sentinels to 400.
 		if len(input.Exits) > 0 {
@@ -100,7 +99,7 @@ func createRoom(svc *service.Container, client *db.Client) gin.HandlerFunc {
 				errors.Is(err, service.ErrEnclosureDepthExceeded) ||
 				errors.Is(err, service.ErrEnclosureSelfParent) ||
 				errors.Is(err, service.ErrEnclosureCycle) {
-				// ADR-0008 enclosure refusals: 400 with a message naming the rule.
+				// enclosure refusals: 400 with a message naming the rule.
 				slog.Warn("bad request", slog.String("service", "rooms"), slog.String("reason", err.Error()), slog.String("client_ip", c.ClientIP()))
 				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 				return
@@ -109,7 +108,7 @@ func createRoom(svc *service.Container, client *db.Client) gin.HandlerFunc {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
-		// ADR-0008: creating a room inside an enclosure is a parent set — audit it.
+		// creating a room inside an enclosure is a parent set — audit it.
 		if input.ParentRoomID != nil && *input.ParentRoomID > 0 {
 			auditRoomEnclosure(c, client, room, "set", 0)
 		}
@@ -196,12 +195,11 @@ func updateRoom(svc *service.Container, client *db.Client) gin.HandlerFunc {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		// Reject blank/whitespace-only names for any REST/UI caller (BUG-001/002).
+		// Reject blank/whitespace-only names for any REST/UI caller.
 		if input.Name != nil && strings.TrimSpace(*input.Name) == "" {
 			c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "name is required"})
 			return
 		}
-		// Validate exits point to existing rooms (if exits are being updated)
 		if input.Exits != nil {
 			if errors := validateExits(c.Request.Context(), client, *input.Exits, c.Query("world_id")); len(errors) > 0 {
 				slog.Warn("invalid exits", slog.String("service", "rooms"), slog.Any("errors", errors), slog.String("client_ip", c.ClientIP()))
@@ -210,7 +208,7 @@ func updateRoom(svc *service.Container, client *db.Client) gin.HandlerFunc {
 			}
 		}
 		// Capture the pre-update enclosure parent for the room.enclosure audit
-		// (ADR-0008) when this update touches parent_room_id.
+		// when this update touches parent_room_id.
 		var before *db.Room
 		if input.ParentRoomID != nil {
 			if b, err := svc.Room.GetRoom(c.Request.Context(), id); err == nil {
@@ -256,7 +254,7 @@ func updateRoom(svc *service.Container, client *db.Client) gin.HandlerFunc {
 	}
 }
 
-// getRoomInterior returns children rooms for enclosure (ADR-0008).
+// getRoomInterior returns children rooms for enclosure.
 func getRoomInterior(svc *service.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, err := strconv.Atoi(c.Param("id"))
@@ -316,7 +314,7 @@ func roomLabel(client *db.Client, ctx context.Context, roomID int) string {
 	return fmt.Sprintf("%s (#%d)", r.Name, r.ID)
 }
 
-// auditRoomEnclosure writes the room.enclosure audit row (ADR-0008) for a
+// auditRoomEnclosure writes the room.enclosure audit row for a
 // parent set/unset/moved or a create-with-parent, mirroring the auditRoomLink
 // row shape so the admin log viewer picks it up through /api/event-logs.
 func auditRoomEnclosure(c *gin.Context, client *db.Client, room *db.Room, operation string, oldParentID int) {

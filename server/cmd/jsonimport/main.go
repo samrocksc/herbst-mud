@@ -132,7 +132,6 @@ func main() {
 	fmt.Printf("Dry run: %v\n", dryRun)
 	fmt.Println()
 
-	// Find JSON files
 	jsonFiles, err := findJSONFiles(contentDir)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error finding JSON files: %v\n", err)
@@ -146,7 +145,6 @@ func main() {
 
 	fmt.Printf("Found %d JSON files\n\n", len(jsonFiles))
 
-	// Parse worlds filter
 	var filterWorlds []string
 	if worldFilter != "" {
 		filterWorlds = strings.Split(worldFilter, ",")
@@ -155,7 +153,6 @@ func main() {
 		}
 	}
 
-	// Process each world
 	var results []WorldResult
 	for _, file := range jsonFiles {
 		base := filepath.Base(file)
@@ -191,7 +188,6 @@ func main() {
 		results = append(results, *result)
 	}
 
-	// Print summary
 	fmt.Println("\n=== Summary ===")
 	successCount := 0
 	for _, r := range results {
@@ -234,13 +230,11 @@ func processWorld(filePath, worldName string) (*WorldResult, error) {
 		fmt.Printf("Processing: %s (%s)\n", worldName, filePath)
 	}
 
-	// Read and parse JSON file
 	export, err := loadGameExport(filePath)
 	if err != nil {
 		return &WorldResult{World: worldName, Success: false, Error: fmt.Sprintf("Failed to parse: %v", err)}, err
 	}
 
-	// Validate first
 	if verbose {
 		fmt.Println("  Validating...")
 	}
@@ -263,7 +257,6 @@ func processWorld(filePath, worldName string) (*WorldResult, error) {
 		}, nil
 	}
 
-	// Wipe world first
 	if verbose {
 		fmt.Println("  Wiping world data...")
 	}
@@ -271,7 +264,6 @@ func processWorld(filePath, worldName string) (*WorldResult, error) {
 		return &WorldResult{World: worldName, Success: false, Error: fmt.Sprintf("Wipe failed: %v", err)}, nil
 	}
 
-	// Import
 	if verbose {
 		fmt.Println("  Importing...")
 	}
@@ -280,7 +272,6 @@ func processWorld(filePath, worldName string) (*WorldResult, error) {
 		return &WorldResult{World: worldName, Success: false, Error: fmt.Sprintf("Import failed: %v", err)}, nil
 	}
 
-	// Verify
 	if verbose {
 		fmt.Println("  Verifying...")
 	}

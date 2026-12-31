@@ -108,7 +108,6 @@ func (s *resistanceService) ApplyResistances(damage int, damageType string, resi
 		finalDamage = float64(damage) * (1.0 + float64(-pct)/100.0)
 	}
 
-	// Round to nearest integer
 	rounded := int(math.Round(finalDamage))
 
 	// Minimum final damage = 1 (never fully resist)

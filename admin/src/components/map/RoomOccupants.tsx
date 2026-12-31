@@ -14,7 +14,7 @@ type RoomOccupantsProps = Readonly<{
 }>;
 
 /**
- * Occupants section of the room-edit page (ticket #467): lists NPC instances
+ * Occupants section of the room-edit page: lists NPC instances
  * and player characters currently in the room, and spawns NPCs from
  * world-scoped templates via POST /api/npc-instances.
  */

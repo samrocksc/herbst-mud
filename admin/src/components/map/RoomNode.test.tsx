@@ -1,12 +1,12 @@
 /**
- * TASK-018 — enclosure card visuals (ADR-0008 + binding decisions):
+ * Enclosure card visuals:
  * the "N inside" badge drills in on click, every non-guild enclosure wears
- * Mikey's dark double-ring, and the Chef's Guild enclosure alone wears the
+ * the dark double-ring, and the Chef's Guild enclosure alone wears the
  * light-pink drill-in card (pink is an enclosure visual, never a gate
- * visual). Zone color accents reach interior cards too (T-018 scope 5).
+ * visual). Zone color accents reach interior cards too.
  *
  * RoomNode is exercised through ReactFlowCanvas with the exact node/data
- * shape useMapState builds (same approach as the TASK-019 selection
+ * shape useMapState builds (same approach as the selection
  * harness): RTL role queries fail on jsdom-hidden React Flow nodes, so
  * cards and badges are targeted via stable attributes.
  */
@@ -126,7 +126,7 @@ describe("RoomNode — enclosure visuals (TASK-018)", () => {
     expect(card?.getAttribute("data-enclosure")).toBe("true");
     expect(card?.getAttribute("data-chef-guild")).toBeNull();
     expect(card?.style.boxShadow).toContain("1e293b");
-    // T-019 selection contract preserved on the card body.
+    // Selection contract preserved on the card body.
     fireEvent.click(card!);
     expect(onSelect).toHaveBeenCalledWith(genericEnclosure);
     expect(onDrillIn).not.toHaveBeenCalled();

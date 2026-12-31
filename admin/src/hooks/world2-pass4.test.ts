@@ -1,7 +1,6 @@
 // @vitest-environment node
 /**
- * Permanent world-2 (Ooze Surfers) invariant for the full cardinal rule
- * (TASK-011 Pass 4). After the complete pipeline — BFS placement, overlap
+ * Permanent world-2 (Ooze Surfers) invariant for the full cardinal rule.
  * relax, tree-pair repair, bidirectional lane walk, orphan grid fallback
  * and the all-lane enforce fixpoint — every cardinal exit lane between two
  * placed rooms of a floor must sit at owner + k·DIRECTION_OFFSETS[dir]

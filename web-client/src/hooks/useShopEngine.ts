@@ -117,7 +117,6 @@ export function useShopEngine({
     fetchItems();
   }, [fetchItems]);
 
-  // Load items on mount
   useEffect(() => {
     fetchItems();
   }, [fetchItems]);

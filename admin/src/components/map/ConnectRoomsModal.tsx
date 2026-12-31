@@ -9,7 +9,7 @@ type ConnectRoomsModalProps = Readonly<{
   isOpen: boolean
   onClose: () => void
   rooms: ReadonlyArray<Room>
-  /** TASK-018: hint shown when the tool is scoped to one enclosure (door-room convention). */
+  /** Hint shown when the tool is scoped to one enclosure (door-room convention). */
   scopeLabel?: string
   /** Source room preselected when the modal opens (e.g. the selected map room). */
   selectedRoomId?: number

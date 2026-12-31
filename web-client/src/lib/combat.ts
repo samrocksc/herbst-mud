@@ -32,11 +32,9 @@ export function rollDamage(sides: number, count: number, modifier = 0): number {
 
 /** Base player damage from weapon and strength */
 export function calculatePlayerDamage(strength: number, equipment?: readonly EquipmentItem[]): number {
-  // Find main hand weapon
   const mainHandWeapon = equipment?.find(
     (item) => item.slot === "main_hand" && item.damage_dice_count > 0
   );
-  // Debug: log equipment info when weapon is found
   if (mainHandWeapon) {
     const strMod = Math.floor((strength - 10) / 2);
     const totalMod = mainHandWeapon.damage_bonus + strMod;
@@ -46,7 +44,6 @@ export function calculatePlayerDamage(strength: number, equipment?: readonly Equ
   }
 
   if (mainHandWeapon) {
-    // Calculate damage: dice + damage_bonus + STR modifier
     const strMod = Math.floor((strength - 10) / 2);
     const totalMod = mainHandWeapon.damage_bonus + strMod;
     const damage = rollDamage(

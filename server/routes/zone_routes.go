@@ -37,7 +37,7 @@ type zoneInput struct {
 	ParentZoneID string `json:"parent_zone_id"`
 	Color        string `json:"color"`
 	RoomIDs      []int  `json:"room_ids"`
-	// ADR-0007 §1: combat_policy (free|no_combat|practice) + faction gate.
+	// combat_policy (free|no_combat|practice) + faction gate.
 	CombatPolicy    string `json:"combat_policy"`
 	RequiredFaction *int   `json:"required_faction"`
 }

@@ -128,8 +128,8 @@ export type VitalsPayload = {
   readonly max_mana: number;
 };
 
-// Server-pushed player scalars (TASK-008): header GOLD/XP plus vitals,
-// sent over the WS as a "player_state" message after kills and on connect.
+// Server-pushed player scalars: header GOLD/XP plus vitals, sent over the
+// WS as a "player_state" message after kills and on connect.
 export type PlayerStatePayload = {
   readonly gold: number;
   readonly xp: number;
@@ -162,7 +162,6 @@ export type DialogNode = {
   readonly on_enter_effects?: readonly number[];
 };
 
-// Shop types (NPC-006 - Vendor NPCs)
 
 export type ShopItem = {
   readonly id: number;
@@ -176,7 +175,6 @@ export type ShopItem = {
   readonly max_stock: number;
   readonly is_enabled: boolean;
   readonly last_restocked?: number;
-  // Equipment-specific fields
   readonly slot?: string;
   readonly rarity?: string;
   readonly damage_dice_count?: number;

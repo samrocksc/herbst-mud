@@ -43,7 +43,7 @@ func applyDamage(svc *service.Container, repos *repository.Container) gin.Handle
 			result, applyErr = svc.Combat.ApplyDamage(c.Request.Context(), 0, id, req.Damage)
 		}
 		if applyErr != nil {
-			// ADR-0007 §2: zone-policy refusals are conflicts, not missing rows,
+			// zone-policy refusals are conflicts, not missing rows,
 			// and their message names the zone for the client to render.
 			var zoneErr *service.CombatNotAllowedError
 			if errors.As(applyErr, &zoneErr) {
@@ -64,7 +64,7 @@ func applyDamage(svc *service.Container, repos *repository.Container) gin.Handle
 			resp["immortal"] = true
 			resp["message"] = result.Message
 		}
-		// TASK-008: push the killer's fresh state (gold is credited
+		// push the killer's fresh state (gold is credited
 		// synchronously; XP is awarded asynchronously by the defeat event
 		// subscriber, which pushes its own player_state via the XP hook).
 		if result.Defeated && req.AttackerID > 0 {
@@ -272,7 +272,6 @@ func getNPCsByRoom(repos *repository.Container) gin.HandlerFunc {
 
 func listAllNPCs(repos *repository.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// Filter by world_id if provided
 		worldID := c.Query("world_id")
 		var npcs []*db.Character
 		var err error

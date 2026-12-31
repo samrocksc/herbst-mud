@@ -179,7 +179,6 @@ func (r *QuestRegistry) Validate(skills *SkillRegistry, npcs *NPCRegistry, items
 	var errors []ValidationError
 
 	for id, quest := range r.quests {
-		// Validate quest giver exists
 		if quest.QuestGiver != "" && quest.QuestGiver != "system" {
 			if _, exists := npcs.Get(quest.QuestGiver); !exists {
 				errors = append(errors, ValidationError{
@@ -229,7 +228,6 @@ func (r *QuestRegistry) Validate(skills *SkillRegistry, npcs *NPCRegistry, items
 			}
 		}
 
-		// Validate reward items exist
 		for _, reward := range quest.Rewards.Items {
 			if _, exists := items.Get(reward.ItemID); !exists {
 				errors = append(errors, ValidationError{

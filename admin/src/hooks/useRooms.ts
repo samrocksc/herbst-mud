@@ -14,7 +14,7 @@ type Room = Readonly<{
   posZ: number
   version: number
   zoneIds?: string[]
-  /** TASK-017/ADR-0008: verbatim wire key. Null on the outside plane; children carry their enclosure entry room's id. */
+  /** Verbatim wire key. Null on the outside plane; children carry their enclosure entry room's id. */
   parent_room_id?: number | null
 }>
 
@@ -28,7 +28,7 @@ type RoomInput = {
   atmosphere?: string
   tags?: string[]
   zoneIds?: string[]
-  /** ADR-0008: place the new room inside this enclosure; mapped onto the verbatim `parent_room_id` wire key. */
+  /** Place the new room inside this enclosure; mapped onto the verbatim `parent_room_id` wire key. */
   parentRoomId?: number
 }
 
@@ -65,7 +65,7 @@ export function useRooms() {
       }
       const params = new URLSearchParams([["world_id", currentWorld]]);
       const qs = `?${params.toString()}`;
-      // ADR-0008: the camelCase input surfaces the verbatim `parent_room_id`
+      // The camelCase input surfaces the verbatim `parent_room_id`
       // wire key the create endpoint binds (ParentRoomID *int).
       const { parentRoomId, ...base } = input;
       const body = parentRoomId == null ? base : { ...base, parent_room_id: parentRoomId };
@@ -168,7 +168,7 @@ export function useRooms() {
 }
 
 /**
- * TASK-018/ADR-0008: children of an enclosure room (GET /api/rooms/:id/interior).
+ * Children of an enclosure room (GET /api/rooms/:id/interior).
  * Disabled on the outside plane. The query is prefix-keyed under "rooms"
  * so the map's rooms mutations (create/update/delete/connect) invalidate it
  * for free; it stays active only while the interior view holds it open.

@@ -303,9 +303,9 @@ type ConnectRoomsInput struct {
 
 // Sentinel errors for the connect-exits flow, mapped to HTTP codes in the
 // route handler: invalid semantics → 400, missing rooms → 404, occupied
-// slots → 409. ErrEnclosureBoundary is the ADR-0008 door-room-convention
+// slots → 409. ErrEnclosureBoundary is the door-room-convention
 // refusal (409). The ErrEnclosure* family carries the room-CRUD enclosure
-// refusals (ADR-0008) — mapped to 400 in the room routes, with a message
+// refusals — mapped to 400 in the room routes, with a message
 // that names the violated rule.
 var (
 	ErrEnclosureBoundary       = errors.New("room.enclosure boundary: inside→outside connections allowed only from an enclosure entry room")

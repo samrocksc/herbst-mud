@@ -1,5 +1,5 @@
 /**
- * TASK-029 breakpoint tests for the map node click dispatch (the
+ * Breakpoint tests for the map node click dispatch (the
  * map.index.tsx onNodeClick contract). Paint mode wins over everything
  * (navigation would kill the paint session); ≥lg keeps
  * tap → select → detail panel → "Edit Room"; below the lg breakpoint the

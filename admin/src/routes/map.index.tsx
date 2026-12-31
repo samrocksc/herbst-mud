@@ -36,7 +36,7 @@ function MapBuilder() {
   const search = useSearch({ strict: false }) as { zone?: string; hl?: string };
   const { zones } = useZones();
   const paint = useZonePaintController();
-  // TASK-029: the lg breakpoint drives the node-tap dispatch — below it the
+  // The lg breakpoint drives the node-tap dispatch — below it the
   // detail panel is hidden, so a room tap opens the routed editor directly.
   const isDesktop = useIsDesktopViewport();
 
@@ -65,7 +65,7 @@ function MapBuilder() {
     if (!localStorage.getItem("token")) state.navigate({ to: "/login" });
   }, [state.navigate]);
 
-  // TASK-020: "Edit Room" is a navigation, not an in-panel form swap. The URL
+  // "Edit Room" is a navigation, not an in-panel form swap. The URL
   // carries the room id (/map/rooms/:id/edit); the current floor rides along
   // so Save/Cancel can restore the origin floor + selection.
   const navigateToEditRoom = useCallback((room: Room) => {
@@ -76,7 +76,7 @@ function MapBuilder() {
     });
   }, [state.navigate, state.currentZLevel]);
 
-  // TASK-018: breadcrumb jumps. -1 returns to the floor view; any other
+  // Breadcrumb jumps. -1 returns to the floor view; any other
   // index drills into that level of the enclosure stack.
   const handleBreadcrumbJump = useCallback((index: number) => {
     if (index < 0) {
@@ -87,7 +87,7 @@ function MapBuilder() {
     if (room) state.enterEnclosure(room);
   }, [state.exitToFloor, state.enterEnclosure, state.drillStack]);
 
-  // TASK-018: re-running fitView on view switches gives the drill-in its
+  // Re-running fitView on view switches gives the drill-in its
   // "zoom to interior" affordance; back-to-floor re-fits the outside plane.
   const viewKey = state.isInteriorView
     ? `enclosure-${state.currentEnclosureId ?? 0}`
@@ -116,7 +116,7 @@ function MapBuilder() {
         />
       </div>
 
-      {/* Header stack: toolbar in flow (de-absolute'd for TASK-018), then the
+      {/* Header stack: toolbar in flow (de-absolute'd), then the
           breadcrumb strip, then the view-aware canvas. */}
       <div className="flex-1 flex flex-col overflow-hidden">
         <MapToolbar
@@ -141,7 +141,6 @@ function MapBuilder() {
           onExitToIndex={handleBreadcrumbJump}
         />
 
-        {/* React Flow Canvas - outside plane or the drilled interior */}
         <div className="flex-1 min-h-0 relative">
           <ReactFlowCanvas
             key={viewKey}
@@ -150,7 +149,7 @@ function MapBuilder() {
             onNodeClick={(roomId) => {
               const r = state.rooms.find((x) => x.id === roomId);
               if (!r) return;
-              // TASK-029: breakpoint-aware tap dispatch. Paint mode still
+              // Breakpoint-aware tap dispatch. Paint mode still
               // toggles zone membership (+ selection for feedback) on either
               // viewport; ≥lg keeps select→detail-panel→Edit Room, while <lg
               // jumps straight to the routed editor with the current floor
@@ -223,8 +222,8 @@ function MapBuilder() {
         connecting={state.isConnectingRooms}
         onConnect={state.confirmConnectRooms}
       />
-      {/* Hoisted blank-room modal (TASK-012): the toolbar "+" menu opens it
-          without a pre-selected parent room. TASK-018: inside an enclosure
+      {/* Hoisted blank-room modal: the toolbar "+" menu opens it
+          without a pre-selected parent room. Inside an enclosure
           drill-in it creates into that enclosure. */}
       <NewRoomModal
         open={state.newRoomModalOpen}

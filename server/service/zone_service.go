@@ -12,7 +12,7 @@ import (
 var colorRegex = regexp.MustCompile(`^#([A-Fa-f0-9]{3}){1,2}$`)
 
 // isValidCombatPolicy reports whether policy is an accepted zone combat
-// policy value (ADR-0007 §1; the constants live in combat_zones.go).
+// policy value (the constants live in combat_zones.go).
 func isValidCombatPolicy(policy string) bool {
 	switch policy {
 	case CombatPolicyFree, CombatPolicyNoCombat, CombatPolicyPractice:

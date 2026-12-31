@@ -1,5 +1,5 @@
 /**
- * TASK-029: useIsDesktopViewport pins the Tailwind `lg` breakpoint semantics
+ * useIsDesktopViewport pins the Tailwind `lg` breakpoint semantics
  * the map builder's mobile-first room editing depends on: ≥1024px desktop,
  * below it mobile, live re-evaluation on change, an unsubscribe on unmount,
  * and the safe desktop default when no media-query implementation exists.

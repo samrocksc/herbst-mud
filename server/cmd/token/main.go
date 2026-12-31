@@ -26,19 +26,16 @@ func main() {
 	email := os.Args[2]
 	isAdminStr := os.Args[3]
 
-	// Parse is_admin
 	isAdmin := isAdminStr == "true" || isAdminStr == "1" || isAdminStr == "yes"
 
-	// Get JWT secret
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
 		log.Println("Warning: JWT_SECRET not set, using default development secret")
 		secret = "dev-secret-key-not-for-production-use-only"
 	}
 
-	// Create token
 	claims := &middleware.Claims{
-		UserID:  1, // Will be parsed from args
+		UserID:  1,
 		Email:   email,
 		IsAdmin: isAdmin,
 		RegisteredClaims: jwt.RegisteredClaims{
@@ -46,7 +43,6 @@ func main() {
 		},
 	}
 
-	// Parse user ID
 	var uid uint
 	fmt.Sscanf(userID, "%d", &uid)
 	claims.UserID = uid
@@ -57,7 +53,6 @@ func main() {
 		log.Fatalf("Failed to generate token: %v", err)
 	}
 
-	// Output in format suitable for curl or Bearer header
 	fmt.Println("")
 	fmt.Println("=== Bearer Token (for API debugging) ===")
 	fmt.Println("")

@@ -18,7 +18,7 @@ function floorLabel(z: number): string {
 }
 
 /**
- * TASK-018: `World ▸ Floor ▸ [Enclosure ▸ interior]` in the map header.
+ * `World ▸ Floor ▸ [Enclosure ▸ interior]` in the map header.
  * Every segment navigates back up the drill stack without a reload; the
  * trailing "⬅ Back" button pops one level (or returns to the floor on the
  * outermost enclosure).

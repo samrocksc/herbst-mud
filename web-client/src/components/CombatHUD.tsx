@@ -83,7 +83,6 @@ export default function CombatHUD({ skills, potionCount, onSkill, onPotion }: Re
     onPotion();
   }, [onPotion, startCooldown]);
 
-  // Keyboard 1-5
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -100,7 +99,6 @@ export default function CombatHUD({ skills, potionCount, onSkill, onPotion }: Re
     return () => window.removeEventListener("keydown", handler);
   }, [handleSkill, handlePotion]);
 
-  // Clean expired cooldowns every second
   useEffect(() => {
     const id = setInterval(() => {
       const now = Date.now();
@@ -140,7 +138,6 @@ export default function CombatHUD({ skills, potionCount, onSkill, onPotion }: Re
           );
         })}
 
-        {/* Potion slot */}
         <button
           onClick={handlePotion}
           disabled={(cooldowns.get(5)?.expiresAt ?? 0) > Date.now()}

@@ -394,7 +394,6 @@ export async function deleteCharacter(id: number): Promise<void> {
   }
 }
 
-// ─── Shop API (NPC-006 - Vendor NPCs) ───────────────────────────────────────
 
 export async function openShop(npcID: number): Promise<ShopSession> {
   const res = await fetch(`${API_BASE}/api/npcs/${npcID}/shop`, { headers: headers() });

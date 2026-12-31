@@ -34,7 +34,6 @@ func NewContentWatcher(mgr *Manager) (*ContentWatcher, error) {
 
 // Start begins watching content directories
 func (cw *ContentWatcher) Start() error {
-	// Watch all content subdirectories
 	paths := []string{
 		filepath.Join(cw.manager.basePath, "default", "skills"),
 		filepath.Join(cw.manager.basePath, "default", "npcs", "templates"),
@@ -56,7 +55,6 @@ func (cw *ContentWatcher) Start() error {
 	return nil
 }
 
-// addWatchRecursive adds a directory and all subdirectories to the watcher
 func (cw *ContentWatcher) addWatchRecursive(path string) error {
 	return filepath.Walk(path, func(walkPath string, info os.FileInfo, err error) error {
 		if err != nil {
@@ -72,7 +70,6 @@ func (cw *ContentWatcher) addWatchRecursive(path string) error {
 	})
 }
 
-// watchLoop handles file change events
 func (cw *ContentWatcher) watchLoop() {
 	debounce := make(map[string]time.Time)
 	debounceInterval := 500 * time.Millisecond
@@ -84,7 +81,6 @@ func (cw *ContentWatcher) watchLoop() {
 				return
 			}
 
-			// Only process write events for YAML files
 			if event.Op&fsnotify.Write == fsnotify.Write || event.Op&fsnotify.Create == fsnotify.Create {
 				if !strings.HasSuffix(event.Name, ".yaml") && !strings.HasSuffix(event.Name, ".yml") {
 					continue
@@ -114,9 +110,7 @@ func (cw *ContentWatcher) watchLoop() {
 	}
 }
 
-// reloadFile reloads a single content file
 func (cw *ContentWatcher) reloadFile(path string) error {
-	// Determine content type from path
 	contentType := cw.detectContentType(path)
 
 	switch contentType {
@@ -135,7 +129,6 @@ func (cw *ContentWatcher) reloadFile(path string) error {
 	}
 }
 
-// detectContentType determines what type of content a file contains
 func (cw *ContentWatcher) detectContentType(path string) string {
 	path = strings.ToLower(path)
 	if strings.Contains(path, "/skills/") {
@@ -156,27 +149,22 @@ func (cw *ContentWatcher) detectContentType(path string) string {
 	return "unknown"
 }
 
-// reloadSkill reloads a single skill file
 func (cw *ContentWatcher) reloadSkill(path string) error {
 	return cw.manager.ReloadSkillFile(path)
 }
 
-// reloadNPC reloads a single NPC file
 func (cw *ContentWatcher) reloadNPC(path string) error {
 	return cw.manager.ReloadNPCFile(path)
 }
 
-// reloadItem reloads a single item file
 func (cw *ContentWatcher) reloadItem(path string) error {
 	return cw.manager.ReloadItemFile(path)
 }
 
-// reloadRoom reloads a single room file
 func (cw *ContentWatcher) reloadRoom(path string) error {
 	return cw.manager.ReloadRoomFile(path)
 }
 
-// reloadQuest reloads a single quest file
 func (cw *ContentWatcher) reloadQuest(path string) error {
 	return cw.manager.ReloadQuestFile(path)
 }

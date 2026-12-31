@@ -258,8 +258,6 @@ func (s *skillXPService) CheckAbilityUnlocks(ctx context.Context, characterID in
 
 // checkAbilityUnlocksForSkill does the actual work of checking ability unlocks for a given skill ID and level.
 func (s *skillXPService) checkAbilityUnlocksForSkill(ctx context.Context, characterID int, skillID int, newLevel int) ([]int, error) {
-	// Query abilities where required_skill_id matches this skill
-	// and required_skill_level <= newLevel
 	abilities, err := s.client.Ability.Query().
 		Where(ability.RequiredSkillIDEQ(skillID)).
 		Where(ability.RequiredSkillLevelLTE(newLevel)).

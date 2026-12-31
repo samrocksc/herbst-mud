@@ -247,7 +247,6 @@ export function AbilityEditForm({
           </div>
         </section>
 
-        {/* Phase 2: Skill Requirement */}
         <section>
           <h3 className="text-text font-semibold mb-1 border-l-4 border-primary pl-3">Skill Requirement (optional)</h3>
           <p className="text-xs text-muted mb-3 ml-1">

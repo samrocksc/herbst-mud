@@ -36,15 +36,13 @@ func RegisterShopRoutes(r *gin.Engine, repos *repository.Container, services *se
 		shops.DELETE("/shops/:id/items/:eqid", deleteShopItem(repos))
 	}
 
-	// Player purchase endpoint (TASK-002 / ADR-0004) — JWT auth, no admin.
+	// Player purchase endpoint — JWT auth, no admin.
 	players := r.Group("/api")
 	players.Use(middleware.AuthMiddleware(nil))
 	{
 		players.POST("/shops/:id/buy", buyShopItem(services.Shop))
 	}
 }
-
-// ─── Shop Template Views ─────────────────────────────────────────────────────
 
 type shopTemplateView struct {
 	ID               int    `json:"id"`
@@ -69,8 +67,6 @@ func toShopTemplateView(t *db.ShopTemplate) shopTemplateView {
 		IsActive:         t.IsActive,
 	}
 }
-
-// ─── Shop Template Handlers ──────────────────────────────────────────────────
 
 func listShopTemplates(repos *repository.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -192,8 +188,6 @@ func deleteShopTemplate(repos *repository.Container) gin.HandlerFunc {
 	}
 }
 
-// ─── Shop Item Views ─────────────────────────────────────────────────────────
-
 type shopItemView struct {
 	ID                  int    `json:"id"`
 	ShopID              int    `json:"shop_id"`
@@ -217,8 +211,6 @@ func toShopItemView(item *db.ShopItem) shopItemView {
 		IsEnabled:           item.IsEnabled,
 	}
 }
-
-// ─── Shop Item Handlers ──────────────────────────────────────────────────────
 
 func listShopItems(repos *repository.Container) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -335,8 +327,6 @@ func deleteShopItem(repos *repository.Container) gin.HandlerFunc {
 	}
 }
 
-// ─── Public: Get shop by NPC template ID (for game client) ───────────────────
-
 // GetShopByNPC is an unauthenticated endpoint used by the game client
 // to fetch a shop's contents by NPC template ID.
 func GetShopByNPC(repos *repository.Container) gin.HandlerFunc {
@@ -421,9 +411,7 @@ func GetShopByNPC(repos *repository.Container) gin.HandlerFunc {
 	}
 }
 
-// ─── Player: Buy shop item (TASK-002 / ADR-0004) ────────────────────────────
-
-// buyShopItem handles POST /api/shops/:id/buy?character_id=... (ADR-0004).
+// buyShopItem handles POST /api/shops/:id/buy?character_id=...
 // The body is {item_id, quantity}; the buyer is addressed by the
 // character_id query param, matching the other player endpoints. The whole
 // purchase (stock decrement, gold debit, instance minting) commits or rolls

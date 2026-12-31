@@ -30,7 +30,6 @@ func RegisterEventRoutes(router *gin.Engine, client *db.Client, logger *slog.Log
 	bus.Subscribe(events.EventCharacterDied, events.DeathPenaltySubscriber(xpSvc, logger, 10)) // 10% death penalty
 	bus.Subscribe(events.EventQuestComplete, events.QuestXPSubscriber(xpSvc, logger))
 
-	// Phase 5: Event system subscribers
 	events.RegisterAchievementSubscriber(client, logger)
 	events.RegisterQuestTriggerSubscriber(client, logger)
 	events.RegisterEventLogSubscriber(client, logger)

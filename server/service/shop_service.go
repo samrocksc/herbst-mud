@@ -56,7 +56,7 @@ type ShopBuyResult struct {
 	InstanceIDs []int
 }
 
-// ShopService handles vendor purchase flows (TASK-002 / ADR-0004).
+// ShopService handles vendor purchase flows.
 type ShopService interface {
 	Buy(ctx context.Context, input ShopBuyInput) (*ShopBuyResult, error)
 }

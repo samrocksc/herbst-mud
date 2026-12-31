@@ -1,5 +1,5 @@
 /**
- * ReactFlowCanvas — room selection wiring regression (TASK-019).
+ * ReactFlowCanvas — room selection wiring regression.
  *
  * Browser-verified defect: with the Map Builder on controlled React Flow
  * nodes, clicking a room card stopped selecting it — the React Flow
@@ -80,7 +80,7 @@ function flowNode(room: Room, selected: boolean, onSelect: (room: Room) => void)
 // Mirrors the selection wiring in map.index.tsx: card click (via RoomNode's
 // data.onSelect and the RF-level onNodeClick → roomId lookup) → selectedRoom
 // state → RoomDetailPanel under the route's `selectedRoom` gate. Edit Room is
-// a navigation to the routed edit page (TASK-020), not an in-panel form swap.
+// a navigation to the routed edit page, not an in-panel form swap.
 function SelectionHarness({ onEditRoom }: { onEditRoom: (room: Room) => void }) {
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const handleSelectRoom = (room: Room | null) => {

@@ -78,7 +78,7 @@ func policyChar(t *testing.T, client *db.Client, name string, roomID int, isNPC 
 	return ch
 }
 
-// TestCombatAllowedHereResolution covers the ADR-0007 §1 policy resolution:
+// TestCombatAllowedHereResolution covers the policy resolution:
 // most restrictive wins across a room's zone memberships; rooms without
 // zones — or with zones whose rows are gone — resolve to free.
 func TestCombatAllowedHereResolution(t *testing.T) {

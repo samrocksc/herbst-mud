@@ -19,7 +19,7 @@ func NewEntRoomRepo(client *db.Client) RoomRepo {
 }
 
 // ErrEnclosureRule is returned when a parent_room_id write would violate
-// ADR-0008: shared world and the 2-level depth limit. Route handlers map it
+// shared world and the 2-level depth limit. Route handlers map it
 // to a 400 refusal that names the violated rule.
 var ErrEnclosureRule = errors.New("room enclosure rule violated")
 
@@ -32,7 +32,7 @@ func worldOr(worldID string) string {
 	return worldID
 }
 
-// validateEnclosureParent is the mechanical backstop for ADR-0008: the
+// validateEnclosureParent is the mechanical backstop: the
 // parent must exist and share the room's world. The service layer's
 // placement validator owns the 2-level depth-limit and cycle refusals.
 func (r *entRoomRepo) validateEnclosureParent(ctx context.Context, roomWorld string, parentID int) error {
@@ -132,7 +132,7 @@ func (r *entRoomRepo) Update(ctx context.Context, id int, updates RoomUpdates) (
 		} else {
 			// Mechanical backstop for the shared-world invariant; the
 			// service layer's placement validator owns the depth/cycle
-			// refusals (ADR-0008).
+			// refusals.
 			room, err := r.client.Room.Get(ctx, id)
 			if err != nil {
 				return nil, err

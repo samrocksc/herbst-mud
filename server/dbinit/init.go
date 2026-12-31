@@ -28,7 +28,6 @@ const (
 func InitWorlds(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if any worlds already exist
 	existingWorlds, err := client.World.Query().Count(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to count existing worlds: %w", err)
@@ -39,7 +38,6 @@ func InitWorlds(client *db.Client) error {
 		return nil
 	}
 
-	// Create default "Herbst MUD" world
 	_, err = client.World.
 		Create().
 		SetName("herbst-mud").
@@ -59,7 +57,6 @@ func InitWorlds(client *db.Client) error {
 func InitAdminUser(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if admin user already exists
 	existingUsers, err := client.User.Query().Count(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to count existing users: %w", err)
@@ -70,7 +67,6 @@ func InitAdminUser(client *db.Client) error {
 		return nil
 	}
 
-	// Create default admin user with bcrypt-hashed password
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(DefaultAdminPassword), bcrypt.DefaultCost)
 	if err != nil {
 		return fmt.Errorf("failed to hash admin password: %w", err)
@@ -94,20 +90,16 @@ func InitAdminUser(client *db.Client) error {
 func InitCrossWay(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if cross-way rooms already exist for this world (default world)
 	existingRooms, err := client.Room.Query().Where(room.WorldIDEQ("default")).Count(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to count existing rooms: %w", err)
 	}
 
-	// If rooms already exist, don't recreate them
 	if existingRooms > 0 {
 		log.Println("Cross-way rooms already initialized for default world, skipping...")
 		return nil
 	}
 
-	// Create the cross-shaped rooms
-	// North room
 	northRoom, err := client.Room.
 		Create().
 		SetName("Northern Path").
@@ -119,7 +111,6 @@ func InitCrossWay(client *db.Client) error {
 		return fmt.Errorf("failed to create northern room: %w", err)
 	}
 
-	// South room
 	southRoom, err := client.Room.
 		Create().
 		SetName("Southern Path").
@@ -131,7 +122,6 @@ func InitCrossWay(client *db.Client) error {
 		return fmt.Errorf("failed to create southern room: %w", err)
 	}
 
-	// East room
 	eastRoom, err := client.Room.
 		Create().
 		SetName("Eastern Path").
@@ -143,7 +133,6 @@ func InitCrossWay(client *db.Client) error {
 		return fmt.Errorf("failed to create eastern room: %w", err)
 	}
 
-	// West room
 	westRoom, err := client.Room.
 		Create().
 		SetName("Western Path").
@@ -155,7 +144,6 @@ func InitCrossWay(client *db.Client) error {
 		return fmt.Errorf("failed to create western room: %w", err)
 	}
 
-	// Center room (the hole)
 	centerRoom, err := client.Room.
 		Create().
 		SetName("The Hole").
@@ -228,7 +216,6 @@ func InitCrossWay(client *db.Client) error {
 func InitCharacters(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if characters already exist
 	existingChars, err := client.Character.Query().Count(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to count existing characters: %w", err)
@@ -239,7 +226,6 @@ func InitCharacters(client *db.Client) error {
 		return nil
 	}
 
-	// Get all rooms to assign random rooms to test characters
 	rooms, err := client.Room.Query().All(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to get rooms: %w", err)
@@ -250,7 +236,6 @@ func InitCharacters(client *db.Client) error {
 		return nil
 	}
 
-	// Create 5 test characters in random rooms
 	testCharacterNames := []string{"Aragorn", "Legolas", "Gimli", "Frodo", "Sam"}
 	for _, name := range testCharacterNames {
 		randomRoom := rooms[rand.Intn(len(rooms))]
@@ -274,17 +259,14 @@ func InitCharacters(client *db.Client) error {
 		}
 	}
 
-	// Find or create the "hole" room (center room with "The Hole" name)
 	holeRoom, err := client.Room.Query().Where(room.NameEQ("The Hole")).Only(ctx)
 	if err != nil {
 		log.Printf("Warning: could not find 'The Hole' room: %v", err)
-		// Use center room as fallback
 		if len(rooms) > 0 {
 			holeRoom = rooms[0]
 		}
 	}
 
-	// Create Gandalf as admin NPC in the "hole" room
 	if holeRoom != nil {
 		_, err = client.Character.
 			Create().
@@ -422,12 +404,10 @@ func InitJunkyard(client *db.Client) error {
 		grid[i] = make([]*gridRoom, 5)
 	}
 
-	// Create all rooms in the grid
 	for row := 0; row < 5; row++ {
 		for col := 0; col < 5; col++ {
 			roomType := roomTypes[rand.Intn(len(roomTypes))]
 
-			// Customize based on position
 			name := roomType.name
 			desc := roomType.description
 			atmosphere := roomType.атмосфера
@@ -470,7 +450,6 @@ func InitJunkyard(client *db.Client) error {
 		}
 	}
 
-	// Connect rooms with exits
 	directions := []struct {
 		dx, dy int
 		dir    string
@@ -525,7 +504,6 @@ func InitJunkyard(client *db.Client) error {
 func InitSkills(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if abilities already exist
 	existingAbilities, err := client.Ability.Query().Count(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to count existing abilities: %w", err)
@@ -579,7 +557,6 @@ func InitSkills(client *db.Client) error {
 func InitCharacterHealth(client *db.Client) error {
 	ctx := context.Background()
 
-	// Find all characters with HP <= 0
 	characters, err := client.Character.Query().
 		Where(character.HitpointsLTE(0)).
 		All(ctx)
@@ -592,7 +569,6 @@ func InitCharacterHealth(client *db.Client) error {
 		return nil
 	}
 
-	// Heal each character to max HP (skip immortal characters and invincible 0 HP characters)
 	for _, char := range characters {
 		// Skip immortal characters (cannot die, special handling)
 		if char.IsImmortal {
@@ -627,7 +603,6 @@ func InitCharacterHealth(client *db.Client) error {
 func InitConsumables(client *db.Client) error {
 	ctx := context.Background()
 
-	// Define all potions
 	potions := []struct {
 		name           string
 		description    string
@@ -652,7 +627,6 @@ func InitConsumables(client *db.Client) error {
 	}
 
 	for _, p := range potions {
-		// Check if this potion already exists
 		existing, err := client.Equipment.Query().
 			Where(equipment.NameEQ(p.name)).
 			Count(ctx)
@@ -664,7 +638,6 @@ func InitConsumables(client *db.Client) error {
 			continue
 		}
 
-		// Create the potion
 		_, err = client.Equipment.Create().
 			SetName(p.name).
 			SetDescription(p.description).
@@ -691,27 +664,22 @@ func InitConsumables(client *db.Client) error {
 func InitJunkyardQuest(client *db.Client) error {
 	ctx := context.Background()
 
-	// First, ensure Bort NPC exists (quest giver)
 	if err := ensureBortNPC(client); err != nil {
 		return fmt.Errorf("failed to ensure Bort NPC: %w", err)
 	}
 
-	// Ensure Ferguson NPC exists (quest target)
 	if err := ensureFergusonNPC(client); err != nil {
 		return fmt.Errorf("failed to ensure Ferguson NPC: %w", err)
 	}
 
-	// Ensure green XP potion item exists (quest reward)
 	if err := ensureGreenXPPotion(client); err != nil {
 		return fmt.Errorf("failed to ensure green XP potion: %w", err)
 	}
 
-	// Create dialog nodes for Bort NPC
 	if err := initJunkyardDialogNodes(client); err != nil {
 		return fmt.Errorf("failed to init junkyard dialog nodes: %w", err)
 	}
 
-	// Check if quest already exists
 	existingQuests, err := client.Quest.Query().
 		Where(quest.NameEQ("Junkyard Reclamation")).
 		Count(ctx)
@@ -724,7 +692,6 @@ func InitJunkyardQuest(client *db.Client) error {
 		return nil
 	}
 
-	// Define objectives for the multi-step quest
 	objectives := []schema.QuestObjective{
 		// Step 1: Talk to Bort in the junkyard entrance (room 90)
 		{
@@ -752,14 +719,12 @@ func InitJunkyardQuest(client *db.Client) error {
 		},
 	}
 
-	// Define rewards: 800 XP + green XP potion (effect: double XP for 30 minutes)
 	rewards := schema.QuestRewards{
 		XP:        800,
 		ItemIDs:   []string{"green_xp_potion"},
 		EffectIDs: []int{},
 	}
 
-	// Create the quest
 	quest, err := client.Quest.Create().
 		SetName("Junkyard Reclamation").
 		SetDescription("Bort has been kicked out of the junkyard by Ferguson. Help him reclaim his home!").
@@ -783,7 +748,6 @@ func InitJunkyardQuest(client *db.Client) error {
 func ensureBortNPC(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if Bort already exists by template ID
 	count, err := client.NPCTemplate.Query().
 		Where(npctemplate.IDEQ("bort")).
 		Count(ctx)
@@ -803,7 +767,6 @@ func ensureBortNPC(client *db.Client) error {
 		return fmt.Errorf("failed to look up possum_mutant race: %w", err)
 	}
 
-	// Create Bort NPC
 	_, err = client.NPCTemplate.Create().
 		SetID("bort").
 		SetName("Bort").
@@ -830,7 +793,6 @@ func ensureBortNPC(client *db.Client) error {
 func ensureFergusonNPC(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if Ferguson already exists by template ID
 	count, err := client.NPCTemplate.Query().
 		Where(npctemplate.IDEQ("ferguson")).
 		Count(ctx)
@@ -850,7 +812,6 @@ func ensureFergusonNPC(client *db.Client) error {
 		return fmt.Errorf("failed to look up possum_mutant race: %w", err)
 	}
 
-	// Create Ferguson NPC
 	_, err = client.NPCTemplate.Create().
 		SetID("ferguson").
 		SetName("Ferguson").
@@ -877,7 +838,6 @@ func ensureFergusonNPC(client *db.Client) error {
 func ensureGreenXPPotion(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if green XP potion already exists by slug
 	count, err := client.EquipmentTemplate.Query().
 		Where(equipmenttemplate.SlugEQ("green_xp_potion")).
 		Count(ctx)
@@ -889,7 +849,6 @@ func ensureGreenXPPotion(client *db.Client) error {
 		return nil
 	}
 
-	// Create green XP potion
 	_, err = client.EquipmentTemplate.Create().
 		SetSlug("green_xp_potion").
 		SetName("Green XP Potion").
@@ -917,7 +876,6 @@ func ensureGreenXPPotion(client *db.Client) error {
 func initJunkyardDialogNodes(client *db.Client) error {
 	ctx := context.Background()
 
-	// Check if Bort dialog nodes already exist
 	count, err := client.DialogNode.Query().Count(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to check for dialog nodes: %w", err)
@@ -929,7 +887,6 @@ func initJunkyardDialogNodes(client *db.Client) error {
 		return nil
 	}
 
-	// Create Bort dialog nodes
 	bortNodes := []struct {
 		id        string
 		npcText   string
@@ -999,7 +956,6 @@ func initJunkyardDialogNodes(client *db.Client) error {
 	}
 
 	for _, node := range bortNodes {
-		// Create the dialog node and link it to Bort NPC
 		_, err := client.DialogNode.Create().
 			SetID(node.id).
 			SetNpcText(node.npcText).
@@ -1021,7 +977,6 @@ func initJunkyardDialogNodes(client *db.Client) error {
 func GivePotionToCharacter(client *db.Client, characterID int) error {
 	ctx := context.Background()
 
-	// Check if character already has a potion
 	existingPotions, err := client.Equipment.Query().
 		Where(
 			equipment.OwnerIdEQ(characterID),
@@ -1037,7 +992,6 @@ func GivePotionToCharacter(client *db.Client, characterID int) error {
 		return nil
 	}
 
-	// Create a potion for the character
 	_, err = client.Equipment.Create().
 		SetName("small green potion").
 		SetDescription("A small green glass vial containing a healing elixir. Restores 25 HP when consumed. Press R in combat to use.").

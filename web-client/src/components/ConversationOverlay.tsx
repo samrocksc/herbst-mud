@@ -110,7 +110,6 @@ export default function ConversationOverlay({
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
-      {/* Header */}
       <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border bg-surface">
         <div className="flex items-center gap-2 text-xs font-mono">
           <span className="font-bold text-accent">{npcName}</span>
@@ -125,13 +124,10 @@ export default function ConversationOverlay({
         </button>
       </header>
 
-      {/* Body */}
       <div className="flex-1 min-h-0 flex flex-col">
-        {/* NPC text speech bubble — centered vertically */}
         <div className="flex-1 flex items-center justify-center px-4 py-6">
           <div className="w-full max-w-lg">
             <div className="relative bg-surface border border-border rounded p-5 font-mono">
-              {/* Speech bubble arrow */}
               <div
                 className="absolute left-6 -bottom-2 w-3 h-3 bg-surface border-r border-b border-border rotate-45"
                 aria-hidden="true"
@@ -143,7 +139,6 @@ export default function ConversationOverlay({
           </div>
         </div>
 
-        {/* Response buttons — anchored to bottom */}
         <div className="shrink-0 border-t border-border bg-surface px-4 py-4">
           <div className="w-full max-w-lg mx-auto space-y-2">
             {node.responses.length > 0 ? (

@@ -16,7 +16,7 @@ type MapToolbarProps = Readonly<{
   onGoToFloor: (z: number) => void
   onAddFloor: () => void
   onDeleteFloor: () => void
-  /** TASK-018: set while an enclosure drill-in is open (floor ops stay out of interior views). */
+  /** Set while an enclosure drill-in is open (floor ops stay out of interior views). */
   floorControlsDisabled?: boolean
 }>
 
@@ -38,7 +38,7 @@ export function MapToolbar({
   const minZ = zLevels.length > 0 ? zLevels[0] : 0
   const hasCurrentFloor = zLevels.includes(currentZLevel)
 
-  // The "+" control (TASK-012): one menu for the two room-creation paths —
+  // The "+" control: one menu for the two room-creation paths —
   // building a blank room without a selected parent and connecting two
   // existing rooms.
   const [addMenuOpen, setAddMenuOpen] = useState(false)
@@ -60,8 +60,7 @@ export function MapToolbar({
       <h1 className="m-0 text-text text-lg">Map Builder — Floor {currentZLevel}</h1>
 
       <div className="flex gap-2 items-center flex-wrap">
-        {/* Z-level controls */}
-        <div className="flex gap-1 items-center bg-surface rounded border border-border px-2 py-1">
+      <div className="flex gap-1 items-center bg-surface rounded border border-border px-2 py-1">
           <span className="text-text-muted text-xs mr-1">Z:</span>
           <Button
             variant="ghost"
@@ -118,7 +117,6 @@ export function MapToolbar({
           </Tooltip>
         </div>
 
-        {/* Zoom controls */}
         <Button variant="secondary" size="sm" onClick={() => onZoom(-0.25)} aria-label="Zoom out">−</Button>
         <span className="text-text-muted text-xs w-12 text-center">{Math.round(zoom * 100)}%</span>
         <Button variant="primary" size="sm" onClick={() => onZoom(0.25)} aria-label="Zoom in">+</Button>

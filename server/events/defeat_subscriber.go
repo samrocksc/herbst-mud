@@ -149,7 +149,7 @@ func DefeatXPSubscriber(xpSvc XPAwarder, client *db.Client, logger *slog.Logger)
 					Save(ctx)
 			}
 
-			// TASK-008: notify the routes layer so the connected player's
+			// Notify the routes layer so the connected player's
 			// header (GOLD/XP/vitals) refreshes immediately after a kill.
 			if XPChangedHook != nil {
 				XPChangedHook(attackerID, newXP, adjustedXP)

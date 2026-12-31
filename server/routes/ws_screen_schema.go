@@ -2,7 +2,7 @@ package routes
 
 import "encoding/json"
 
-// TUI-friendly screen payload schema (Phase 1, ADR-0002).
+// TUI-friendly screen payload schema.
 // Server-driven; no world data hardcoded here. Values are serialized
 // via ServerMessage{Type: MsgScreen, Data: payload}.
 

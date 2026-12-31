@@ -16,7 +16,7 @@ type Props = {
   readonly playerMana: number;
   readonly playerMaxMana: number;
   readonly skills: readonly CharacterSkill[];
-  // TASK-008 (item 4): per-slot ability meta (costs/cooldown) + cooldown ticks.
+  // Per-slot ability meta (costs/cooldown) + cooldown ticks.
   readonly skillMeta: readonly SkillMeta[];
   readonly cooldowns: Readonly<Record<string, number>>;
   readonly potionCount: number;
@@ -44,11 +44,8 @@ export default function CombatScreen({
   onPotion,
   onFlee,
 }: Props) {
-  // console.log is disabled in production - enable for debugging
-  // console.log(`[CombatScreen] Render - playerMana=${playerMana}, playerMaxMana=${playerMaxMana}`);
   return (
     <div className="shrink-0 bg-surface border-t border-border flex flex-col" style={{ maxHeight: "60vh" }}>
-      {/* Header */}
       <div className="shrink-0 flex items-center justify-between px-3 py-2 border-b border-border bg-danger/5">
         <span className="text-xs font-bold text-danger uppercase tracking-wider">
           ⚔ Combat — Round {round}
@@ -58,7 +55,6 @@ export default function CombatScreen({
         )}
       </div>
 
-      {/* Sticky Vitals/Target Section - Fixed at top, above scrollable combat log */}
       <div className="shrink-0 px-3 py-3 space-y-4 border-b border-border/50 bg-surface">
         <CombatTargetList targets={targets} />
         <CombatVitals
@@ -71,10 +67,8 @@ export default function CombatScreen({
         />
       </div>
 
-      {/* Scrollable Combat Log - Auto-scrolls to bottom */}
       <CombatLog entries={combatLog} />
 
-      {/* Action Bar */}
       <CombatActionBar
         skills={skills}
         skillMeta={skillMeta}

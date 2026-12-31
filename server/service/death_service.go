@@ -11,7 +11,6 @@ import (
 )
 
 // DeathConfig holds per-world death configuration.
-// In Phase 1 we read from game_configs; later phases add world-scoped config.
 type DeathConfig struct {
 	DeathPenaltyPercent int
 	RespawnRoomID       int
@@ -48,12 +47,11 @@ func NewDeathService(charRepo repository.CharacterRepo, logger *slog.Logger) Dea
 	}
 }
 
-// GetDeathConfig loads death-related config from game_configs.
-// Falls back to sensible defaults if keys are missing.
-// Phase 2 will wire this to the actual game_configs table.
+// GetDeathConfig returns death configuration.
+// Values are currently hardcoded defaults; game_configs wiring is pending.
 func (s *deathService) GetDeathConfig(ctx context.Context, worldID string) (DeathConfig, error) {
 	return DeathConfig{
-		DeathPenaltyPercent: 10, // default; Phase 2 reads from game_configs
+		DeathPenaltyPercent: 10, // hardcoded default
 		RespawnRoomID:       0,  // 0 = use character's respawn_room_id
 	}, nil
 }

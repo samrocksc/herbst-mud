@@ -16,13 +16,13 @@ type RoomNodeProps = Readonly<{
   rooms: ReadonlyArray<Room>
   zoom: number
   onSelect: (room: Room) => void
-  // TASK-018 (ADR-0008): enclosure containment visuals — the "N inside"
-  // badge (click = drill in), Mikey's dark double-ring on every enclosure,
+  // Enclosure containment visuals — the "N inside"
+  // badge (click = drill in), dark double-ring on every enclosure,
   // and the light-pink tint ONLY on the Chef's Guild enclosure card.
   childCount?: number
   isChefGuild?: boolean
   onDrillIn?: (room: Room) => void
-  // TASK-018 scope 5: zone color-coding reaches interior cards too. The
+  // Zone color-coding reaches interior cards too. The
   // accent bar is skipped on the pink card so the enclosure visual stays
   // dominant.
   zoneColor?: string
@@ -48,7 +48,7 @@ export const RoomNode = memo(function RoomNode({
   zoneLabel,
 }: RoomNodeProps) {
   const isEnclosure = childCount > 0;
-  // Sam's binding decision (TASK-018): pink is an enclosure visual, NOT a
+  // Pink is an enclosure visual, NOT a
   // faction-gate visual — it applies only to the Chef's Guild enclosure.
   const isPink = Boolean(isChefGuild) && isEnclosure;
 
@@ -65,8 +65,8 @@ export const RoomNode = memo(function RoomNode({
   }, [room, onDrillIn]);
 
   const handleBodyClick = useCallback((e: React.MouseEvent) => {
-    // The guild card's click IS the drill-in (Sam: "click = drill-in / zoom
-    // to interior"); every other card keeps the TASK-019 selection contract.
+    // The guild card's click IS the drill-in; every other card keeps the
+    // selection contract.
     if (isPink && onDrillIn) {
       e.stopPropagation();
       onDrillIn(room);

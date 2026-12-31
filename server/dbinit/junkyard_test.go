@@ -18,7 +18,6 @@ func TestInitJunkyard(t *testing.T) {
 	}
 	defer client.Close()
 
-	// Run migrations
 	if err := client.Schema.Create(context.Background()); err != nil {
 		t.Fatalf("failed to create schema: %v", err)
 	}
@@ -28,12 +27,10 @@ func TestInitJunkyard(t *testing.T) {
 		t.Fatalf("failed to init crossway: %v", err)
 	}
 
-	// Run InitJunkyard
 	if err := InitJunkyard(client); err != nil {
 		t.Fatalf("failed to init junkyard: %v", err)
 	}
 
-	// Verify the entrance room was created
 	ctx := context.Background()
 	entrance, err := client.Room.Query().Where(room.NameEQ("Junkyard Entrance")).Only(ctx)
 	if err != nil {
@@ -43,12 +40,10 @@ func TestInitJunkyard(t *testing.T) {
 		t.Fatal("Junkyard Entrance room is nil")
 	}
 
-	// Verify exits from entrance
 	if entrance.Exits == nil {
 		t.Fatal("Entrance room has no exits")
 	}
 
-	// Check that it connects to The Hole (west exit)
 	if entrance.Exits["west"] == 0 {
 		t.Error("Junkyard Entrance should have west exit to The Hole")
 	}
@@ -64,7 +59,6 @@ func TestInitJunkyard(t *testing.T) {
 		t.Errorf("Expected at least 25 junkyard rooms, got %d", len(allRooms))
 	}
 
-	// Verify the exit room was created
 	exit, err := client.Room.Query().Where(room.NameEQ("Junkyard Exit")).Only(ctx)
 	if err != nil {
 		t.Fatalf("failed to find Junkyard Exit: %v", err)
@@ -84,22 +78,18 @@ func TestInitJunkyardIdempotent(t *testing.T) {
 	}
 	defer client.Close()
 
-	// Run migrations
 	if err := client.Schema.Create(context.Background()); err != nil {
 		t.Fatalf("failed to create schema: %v", err)
 	}
 
-	// First initialize the cross-way
 	if err := InitCrossWay(client); err != nil {
 		t.Fatalf("failed to init crossway: %v", err)
 	}
 
-	// Run InitJunkyard twice
 	if err := InitJunkyard(client); err != nil {
 		t.Fatalf("failed to init junkyard first time: %v", err)
 	}
 
-	// Count rooms before second run
 	ctx := context.Background()
 	roomsBefore, _ := client.Room.Query().Count(ctx)
 
@@ -125,22 +115,18 @@ func TestInitJunkyardGolemSpawns(t *testing.T) {
 	}
 	defer client.Close()
 
-	// Run migrations
 	if err := client.Schema.Create(context.Background()); err != nil {
 		t.Fatalf("failed to create schema: %v", err)
 	}
 
-	// Initialize cross-way first
 	if err := InitCrossWay(client); err != nil {
 		t.Fatalf("failed to init crossway: %v", err)
 	}
 
-	// Run InitJunkyard
 	if err := InitJunkyard(client); err != nil {
 		t.Fatalf("failed to init junkyard: %v", err)
 	}
 
-	// Verify we have at least one Golem Nest room
 	ctx := context.Background()
 	golemNests, err := client.Room.Query().Where(room.DescriptionContains("Rust Bucket Golems")).All(ctx)
 	if err != nil {
@@ -150,7 +136,6 @@ func TestInitJunkyardGolemSpawns(t *testing.T) {
 	// There should be Golem Nest type rooms (might be 0-5 depending on randomization)
 	t.Logf("Found %d Golem Nest rooms", len(golemNests))
 
-	// Verify Junkyard Entrance connects to The Hole
 	entrance, err := client.Room.Query().Where(room.NameEQ("Junkyard Entrance")).Only(ctx)
 	if err != nil {
 		t.Fatalf("failed to find Junkyard Entrance: %v", err)

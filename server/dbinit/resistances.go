@@ -39,7 +39,6 @@ func SeedDefaultResistances(client *db.Client) error {
 		},
 	}
 
-	// Get all races across all worlds
 	allRaces, err := client.Race.Query().All(ctx)
 	if err != nil {
 		return err
@@ -47,7 +46,6 @@ func SeedDefaultResistances(client *db.Client) error {
 
 	updated := 0
 	for _, r := range allRaces {
-		// Skip if already has resistances set
 		if len(r.Resistances) > 0 || len(r.Vulnerabilities) > 0 {
 			continue
 		}
