@@ -61,17 +61,20 @@ type ActionChipProps = {
   readonly children: ReactNode;
   readonly onClick?: () => void;
   readonly className?: string;
+  readonly "aria-expanded"?: boolean;
 };
 
 export function ActionChip({
   children,
   onClick,
   className = "",
+  "aria-expanded": ariaExpanded,
 }: Readonly<ActionChipProps>) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-expanded={ariaExpanded}
       className={`
         inline-flex items-center gap-1 px-2 py-1 rounded
         border border-border text-[11px] font-mono

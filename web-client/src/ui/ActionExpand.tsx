@@ -82,6 +82,7 @@ export function ActionExpand({
     <div ref={containerRef} className="relative inline-flex flex-col min-w-0">
       <ActionChip
         onClick={handleToggle}
+        aria-expanded={open}
         className={`${triggerClassName} ${open ? "border-accent bg-surface-alt" : ""} flex-1 min-w-0`}
       >
         <span className={open ? "text-accent font-bold" : ""} title={label}>
