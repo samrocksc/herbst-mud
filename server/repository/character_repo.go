@@ -29,6 +29,12 @@ func (r *entCharacterRepo) GetByName(ctx context.Context, name string) (*db.Char
 		Only(ctx)
 }
 
+func (r *entCharacterRepo) GetByNameFold(ctx context.Context, name string) (*db.Character, error) {
+	return r.client.Character.Query().
+		Where(character.NameEqualFold(name)).
+		Only(ctx)
+}
+
 func (r *entCharacterRepo) ListByUser(ctx context.Context, userID int) ([]*db.Character, error) {
 	return r.client.Character.Query().
 		Where(character.HasUserWith(user.ID(userID))).

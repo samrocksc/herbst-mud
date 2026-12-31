@@ -14,6 +14,7 @@ import (
 type CharacterRepo interface {
 	Get(ctx context.Context, id int) (*db.Character, error)
 	GetByName(ctx context.Context, name string) (*db.Character, error)
+	GetByNameFold(ctx context.Context, name string) (*db.Character, error)
 	ListByUser(ctx context.Context, userID int) ([]*db.Character, error)
 	ListByRoom(ctx context.Context, roomID int) ([]*db.Character, error)
 	ListNPCsByRoom(ctx context.Context, roomID int) ([]*db.Character, error)

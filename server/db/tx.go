@@ -44,6 +44,8 @@ type Tx struct {
 	CharacterSkill *CharacterSkillClient
 	// CharacterTag is the client for interacting with the CharacterTag builders.
 	CharacterTag *CharacterTagClient
+	// ChatMessage is the client for interacting with the ChatMessage builders.
+	ChatMessage *ChatMessageClient
 	// CompetencyCategory is the client for interacting with the CompetencyCategory builders.
 	CompetencyCategory *CompetencyCategoryClient
 	// CompetencyLevelThreshold is the client for interacting with the CompetencyLevelThreshold builders.
@@ -253,6 +255,7 @@ func (tx *Tx) init() {
 	tx.CharacterRaceHistory = NewCharacterRaceHistoryClient(tx.config)
 	tx.CharacterSkill = NewCharacterSkillClient(tx.config)
 	tx.CharacterTag = NewCharacterTagClient(tx.config)
+	tx.ChatMessage = NewChatMessageClient(tx.config)
 	tx.CompetencyCategory = NewCompetencyCategoryClient(tx.config)
 	tx.CompetencyLevelThreshold = NewCompetencyLevelThresholdClient(tx.config)
 	tx.CraftingRecipe = NewCraftingRecipeClient(tx.config)

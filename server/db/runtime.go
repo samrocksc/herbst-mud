@@ -18,6 +18,7 @@ import (
 	"herbst-server/db/characterracehistory"
 	"herbst-server/db/characterskill"
 	"herbst-server/db/charactertag"
+	"herbst-server/db/chatmessage"
 	"herbst-server/db/competencycategory"
 	"herbst-server/db/competencylevelthreshold"
 	"herbst-server/db/craftingrecipe"
@@ -392,6 +393,12 @@ func init() {
 	charactertagDescEarnedAt := charactertagFields[2].Descriptor()
 	// charactertag.DefaultEarnedAt holds the default value on creation for the earned_at field.
 	charactertag.DefaultEarnedAt = charactertagDescEarnedAt.Default.(func() time.Time)
+	chatmessageFields := schema.ChatMessage{}.Fields()
+	_ = chatmessageFields
+	// chatmessageDescCreatedAt is the schema descriptor for created_at field.
+	chatmessageDescCreatedAt := chatmessageFields[7].Descriptor()
+	// chatmessage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	chatmessage.DefaultCreatedAt = chatmessageDescCreatedAt.Default.(func() time.Time)
 	competencycategoryFields := schema.CompetencyCategory{}.Fields()
 	_ = competencycategoryFields
 	// competencycategoryDescXpMultiplier is the schema descriptor for xp_multiplier field.

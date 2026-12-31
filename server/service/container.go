@@ -53,7 +53,7 @@ func NewContainer(client *db.Client, repos *repository.Container, logger *slog.L
 		Combat:             NewCombatService(repos.Character, repos.Room, repos.Zone, repos.DamageLog, repos.NPCTemplate, repos.Equipment, resistanceSvc, deathSvc, logger),
 		Resistance:         resistanceSvc,
 		Ability:            NewAbilityService(repos.CharacterAbility, repos.Ability, repos.Character),
-		Chat:               NewChatService(repos.Character, repos.ChannelSubscription, repos.OfflineTell, repos.Ignore),
+		Chat:               NewChatService(repos.Character, repos.ChannelSubscription, repos.OfflineTell, repos.Ignore, repos.ChatMessage),
 		NPC:                NewNPCService(repos.NPCTemplate),
 		Zone:               NewZoneService(repos.Zone, repos.NPCTemplate),
 		ReclassRerace:      NewReclassReraceService(client, logger),

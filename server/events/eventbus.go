@@ -24,7 +24,13 @@ const (
 	EventReclass              EventType = "reclass"
 	EventRerace               EventType = "rerace"
 	EventCharacterRespawned   EventType = "character_respawned"
-	EventBossKilled           EventType = "boss_killed"
+	EventBossKilled            EventType = "boss_killed"
+	EventChatSay               EventType = "chat.say"
+	EventChatYell              EventType = "chat.yell"
+	EventChatShout             EventType = "chat.shout"
+	EventChatEmote             EventType = "chat.emote"
+	EventChatTell              EventType = "chat.tell"
+	EventChatWhisper           EventType = "chat.whisper"
 )
 
 // XPAwarder abstracts the XP award logic so subscribers don't need a concrete service import.

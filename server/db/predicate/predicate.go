@@ -54,6 +54,9 @@ type CharacterSkill func(*sql.Selector)
 // CharacterTag is the predicate function for charactertag builders.
 type CharacterTag func(*sql.Selector)
 
+// ChatMessage is the predicate function for chatmessage builders.
+type ChatMessage func(*sql.Selector)
+
 // CompetencyCategory is the predicate function for competencycategory builders.
 type CompetencyCategory func(*sql.Selector)
 

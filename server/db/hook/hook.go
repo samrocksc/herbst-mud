@@ -200,6 +200,18 @@ func (f CharacterTagFunc) Mutate(ctx context.Context, m db.Mutation) (db.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *db.CharacterTagMutation", m)
 }
 
+// The ChatMessageFunc type is an adapter to allow the use of ordinary
+// function as ChatMessage mutator.
+type ChatMessageFunc func(context.Context, *db.ChatMessageMutation) (db.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ChatMessageFunc) Mutate(ctx context.Context, m db.Mutation) (db.Value, error) {
+	if mv, ok := m.(*db.ChatMessageMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *db.ChatMessageMutation", m)
+}
+
 // The CompetencyCategoryFunc type is an adapter to allow the use of ordinary
 // function as CompetencyCategory mutator.
 type CompetencyCategoryFunc func(context.Context, *db.CompetencyCategoryMutation) (db.Value, error)

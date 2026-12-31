@@ -60,3 +60,23 @@ type IgnoreRepo interface {
 	Delete(ctx context.Context, id int) error
 	DeleteByCharacterAndIgnored(ctx context.Context, charID, ignoredID int) error
 }
+
+// ChatMessageRecord is a persisted chat message row (ADR-0012). RoomID is set
+// for room-scoped verbs and ToCharacterID for DM verbs; a nil field is stored
+// as SQL NULL.
+type ChatMessageRecord struct {
+	ID              int
+	WorldID         string
+	RoomID          *int
+	FromCharacterID int
+	FromName        string
+	Channel         string
+	Message         string
+	ToCharacterID   *int
+	CreatedAt       time.Time
+}
+
+// ChatMessageRepo defines data access for persisted chat message rows.
+type ChatMessageRepo interface {
+	Create(ctx context.Context, rec ChatMessageRecord) (*ChatMessageRecord, error)
+}

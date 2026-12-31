@@ -3,9 +3,13 @@ package service
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
+	"herbst-server/db"
+	"herbst-server/dblog"
+	"herbst-server/events"
 	"herbst-server/repository"
 )
 
@@ -15,6 +19,7 @@ type chatService struct {
 	subRepo    repository.ChannelSubscriptionRepo
 	tellRepo   repository.OfflineTellRepo
 	ignoreRepo repository.IgnoreRepo
+	msgs       repository.ChatMessageRepo
 }
 
 // NewChatService creates a new ChatService.
@@ -23,12 +28,14 @@ func NewChatService(
 	subRepo repository.ChannelSubscriptionRepo,
 	tellRepo repository.OfflineTellRepo,
 	ignoreRepo repository.IgnoreRepo,
+	msgs repository.ChatMessageRepo,
 ) ChatService {
 	return &chatService{
 		charRepo:   charRepo,
 		subRepo:    subRepo,
 		tellRepo:   tellRepo,
 		ignoreRepo: ignoreRepo,
+		msgs:       msgs,
 	}
 }
 
@@ -37,12 +44,75 @@ func DefaultChannels() []string {
 	return []string{"ooc", "guild", "group", "trade", "help", "race", "clan"}
 }
 
+// chatEventFor maps a chat verb to its event-bus type (ADR-0012).
+func chatEventFor(verb string) (events.EventType, bool) {
+	switch verb {
+	case "say":
+		return events.EventChatSay, true
+	case "yell":
+		return events.EventChatYell, true
+	case "shout":
+		return events.EventChatShout, true
+	case "emote":
+		return events.EventChatEmote, true
+	case "tell":
+		return events.EventChatTell, true
+	case "whisper":
+		return events.EventChatWhisper, true
+	default:
+		return "", false
+	}
+}
+
+// recordAndPublish persists an accepted chat message BEFORE the delivery
+// fan-out, then publishes the verb's event (ADR-0012). roomID is nil for
+// verbs that carry no room, toID nil for verbs that carry no single target.
+// A failed row write aborts the send so nothing fans out unpersisted.
+func (s *chatService) recordAndPublish(ctx context.Context, char *db.Character, result *MessageResult, roomID, toID *int) error {
+	rec := repository.ChatMessageRecord{
+		WorldID:         char.CurrentWorld,
+		RoomID:          roomID,
+		FromCharacterID: result.FromCharacterID,
+		FromName:        result.FromCharacterName,
+		Channel:         result.Channel,
+		Message:         result.Message,
+		ToCharacterID:   toID,
+	}
+	if _, err := s.msgs.Create(ctx, rec); err != nil {
+		dblog.Error("chat: failed to persist message", err,
+			slog.Int("character_id", char.ID),
+			slog.String("channel", result.Channel))
+		return fmt.Errorf("persisting chat message: %w", err)
+	}
+	evtType, ok := chatEventFor(result.Type)
+	if !ok {
+		return nil
+	}
+	payload := map[string]interface{}{
+		"from_character_id": result.FromCharacterID,
+		"from_name":         result.FromCharacterName,
+		"channel":           result.Channel,
+		"message":           result.Message,
+	}
+	if roomID != nil {
+		payload["room_id"] = *roomID
+	}
+	if toID != nil {
+		payload["to_character_ids"] = []int{*toID}
+	}
+	events.Publish(events.Event{Type: evtType, Payload: payload, Timestamp: time.Now().UnixMilli()})
+	return nil
+}
+
 func (s *chatService) SendSay(ctx context.Context, charID, roomID int, message string) (*MessageResult, error) {
 	char, err := s.charRepo.Get(ctx, charID)
 	if err != nil {
 		return nil, fmt.Errorf("character not found: %w", err)
 	}
-	return &MessageResult{
+	if roomID == 0 {
+		roomID = char.CurrentRoomId
+	}
+	result := &MessageResult{
 		FromCharacterID:   charID,
 		FromCharacterName: char.Name,
 		ToCharacterIDs:    []int{},
@@ -50,7 +120,11 @@ func (s *chatService) SendSay(ctx context.Context, charID, roomID int, message s
 		Message:           message,
 		Type:              "say",
 		RoomID:            &roomID,
-	}, nil
+	}
+	if err := s.recordAndPublish(ctx, char, result, &roomID, nil); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 func (s *chatService) SendYell(ctx context.Context, charID, roomID int, message string) (*MessageResult, error) {
@@ -58,7 +132,10 @@ func (s *chatService) SendYell(ctx context.Context, charID, roomID int, message 
 	if err != nil {
 		return nil, fmt.Errorf("character not found: %w", err)
 	}
-	return &MessageResult{
+	if roomID == 0 {
+		roomID = char.CurrentRoomId
+	}
+	result := &MessageResult{
 		FromCharacterID:   charID,
 		FromCharacterName: char.Name,
 		ToCharacterIDs:    []int{},
@@ -66,7 +143,11 @@ func (s *chatService) SendYell(ctx context.Context, charID, roomID int, message 
 		Message:           message,
 		Type:              "yell",
 		RoomID:            &roomID,
-	}, nil
+	}
+	if err := s.recordAndPublish(ctx, char, result, &roomID, nil); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 func (s *chatService) SendShout(ctx context.Context, charID int, message string) (*MessageResult, error) {
@@ -74,40 +155,43 @@ func (s *chatService) SendShout(ctx context.Context, charID int, message string)
 	if err != nil {
 		return nil, fmt.Errorf("character not found: %w", err)
 	}
-	return &MessageResult{
+	result := &MessageResult{
 		FromCharacterID:   charID,
 		FromCharacterName: char.Name,
 		ToCharacterIDs:    []int{},
 		Channel:           "shout",
 		Message:           message,
 		Type:              "shout",
-	}, nil
+	}
+	if err := s.recordAndPublish(ctx, char, result, nil, nil); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
+// SendTell persists and publishes a DM. ADR-0012 moves ignore filtering to
+// delivery time: the sender still gets their own echo even when the target
+// ignores them, so no error is returned for ignores here.
 func (s *chatService) SendTell(ctx context.Context, fromID, toID int, message string) (*MessageResult, error) {
 	fromChar, err := s.charRepo.Get(ctx, fromID)
 	if err != nil {
 		return nil, fmt.Errorf("sender not found: %w", err)
 	}
-	_, err = s.charRepo.Get(ctx, toID)
-	if err != nil {
+	if _, err = s.charRepo.Get(ctx, toID); err != nil {
 		return nil, fmt.Errorf("recipient not found: %w", err)
 	}
-	ignored, err := s.ignoreRepo.Exists(ctx, toID, fromID)
-	if err != nil {
-		return nil, fmt.Errorf("checking ignore: %w", err)
-	}
-	if ignored {
-		return nil, fmt.Errorf("player is ignoring you")
-	}
-	return &MessageResult{
+	result := &MessageResult{
 		FromCharacterID:   fromID,
 		FromCharacterName: fromChar.Name,
 		ToCharacterIDs:    []int{toID},
 		Channel:           "tell",
 		Message:           message,
 		Type:              "tell",
-	}, nil
+	}
+	if err := s.recordAndPublish(ctx, fromChar, result, nil, &toID); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 func (s *chatService) SendWhisper(ctx context.Context, fromID, toID int, message string) (*MessageResult, error) {
@@ -115,25 +199,21 @@ func (s *chatService) SendWhisper(ctx context.Context, fromID, toID int, message
 	if err != nil {
 		return nil, fmt.Errorf("sender not found: %w", err)
 	}
-	_, err = s.charRepo.Get(ctx, toID)
-	if err != nil {
+	if _, err = s.charRepo.Get(ctx, toID); err != nil {
 		return nil, fmt.Errorf("recipient not found: %w", err)
 	}
-	ignored, err := s.ignoreRepo.Exists(ctx, toID, fromID)
-	if err != nil {
-		return nil, fmt.Errorf("checking ignore: %w", err)
-	}
-	if ignored {
-		return nil, fmt.Errorf("player is ignoring you")
-	}
-	return &MessageResult{
+	result := &MessageResult{
 		FromCharacterID:   fromID,
 		FromCharacterName: fromChar.Name,
 		ToCharacterIDs:    []int{toID},
 		Channel:           "whisper",
 		Message:           message,
 		Type:              "whisper",
-	}, nil
+	}
+	if err := s.recordAndPublish(ctx, fromChar, result, nil, &toID); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 func (s *chatService) SendEmote(ctx context.Context, charID int, action string) (*MessageResult, error) {
@@ -141,14 +221,20 @@ func (s *chatService) SendEmote(ctx context.Context, charID int, action string) 
 	if err != nil {
 		return nil, fmt.Errorf("character not found: %w", err)
 	}
-	return &MessageResult{
+	roomID := char.CurrentRoomId
+	result := &MessageResult{
 		FromCharacterID:   charID,
 		FromCharacterName: char.Name,
 		ToCharacterIDs:    []int{},
 		Channel:           "emote",
 		Message:           action,
 		Type:              "emote",
-	}, nil
+		RoomID:            &roomID,
+	}
+	if err := s.recordAndPublish(ctx, char, result, &roomID, nil); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 func (s *chatService) SendChannel(ctx context.Context, channel, message string, charID int) (*MessageResult, error) {

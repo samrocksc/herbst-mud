@@ -42,6 +42,7 @@ type Container struct {
 	Trigger             TriggerRepo
 	ShopTemplate        ShopTemplateRepo
 	ShopItem            ShopItemRepo
+	ChatMessage         ChatMessageRepo
 }
 
 // NewContainer creates all ent-backed repositories.
@@ -83,5 +84,6 @@ func NewContainer(client *db.Client) *Container {
 		Trigger:             NewEntTriggerRepo(client),
 		ShopTemplate:        NewShopTemplateRepo(client),
 		ShopItem:            NewShopItemRepo(client),
+		ChatMessage:         NewEntChatMessageRepo(client),
 	}
 }
