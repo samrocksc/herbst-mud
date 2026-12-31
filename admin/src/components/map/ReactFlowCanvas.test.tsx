@@ -195,3 +195,26 @@ describe("ReactFlowCanvas — node click handlers pass the clicked room through"
   });
 });
 
+
+describe("ReactFlowCanvas — MiniMap breakpoint (#465)", () => {
+  const renderCanvas = () =>
+    render(
+      <div style={{ width: 800, height: 600 }}>
+        <ReactFlowCanvas nodes={[]} edges={[]} onNodesChange={() => {}} />
+      </div>,
+    );
+
+  it("exposes the minimap on desktop (>= lg)", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockImplementation((q: string) => ({ matches: true, media: q, addEventListener: () => {}, removeEventListener: () => {} })));
+    renderCanvas();
+    expect(document.querySelector(".react-flow__minimap")).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("hides the minimap on mobile (< lg)", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockImplementation((q: string) => ({ matches: false, media: q, addEventListener: () => {}, removeEventListener: () => {} })));
+    renderCanvas();
+    expect(document.querySelector(".react-flow__minimap")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});

@@ -14,6 +14,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { RoomNode } from "./RoomNode";
 import { createDragTapGuard, type DragTapGuard } from "./dragTapGuard";
+import { useIsDesktopViewport } from "../../hooks/useIsDesktopViewport";
 
 interface ReactFlowCanvasProps {
   nodes: ReadonlyArray<Node>
@@ -95,6 +96,8 @@ export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNo
     };
   }, [handleDragStop, dragTapGuard]);
 
+  const isDesktop = useIsDesktopViewport();
+
   return (
     <ReactFlow
       nodes={memoizedNodes}
@@ -111,7 +114,7 @@ export function ReactFlowCanvas({ nodes, edges, onNodesChange, onNodeClick, onNo
       maxZoom={2}
     >
       <Background />
-      <MiniMap />
+      {isDesktop && <MiniMap />}
       <Controls />
     </ReactFlow>
   );
