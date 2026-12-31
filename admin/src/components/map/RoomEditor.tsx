@@ -143,7 +143,7 @@ export function RoomEditor({ room, onCancel, onSaved, onDirtyChange }: RoomEdito
 
   return (
     <>
-      <div className="px-4 pb-4">
+      <div className="px-4 pb-4 max-lg:[&_input:not([type='checkbox'])]:min-h-[44px] max-lg:[&_select]:min-h-[44px] max-lg:[&_textarea]:min-h-[96px]">
         {error && <FormError message={error} />}
         <div className="mb-3">
           <FormField label="Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
@@ -192,7 +192,7 @@ export function RoomEditor({ room, onCancel, onSaved, onDirtyChange }: RoomEdito
               id="isStartingRoom"
               checked={form.isStartingRoom}
               onChange={(e) => setForm(f => ({ ...f, isStartingRoom: e.target.checked }))}
-              className="w-4 h-4 rounded border-border bg-surface text-primary focus:ring-primary"
+              className="w-4 h-4 max-lg:w-5 max-lg:h-5 rounded border-border bg-surface text-primary focus:ring-primary"
             />
             <label htmlFor="isStartingRoom" className="text-text text-sm">Starting Room</label>
           </div>
@@ -202,7 +202,7 @@ export function RoomEditor({ room, onCancel, onSaved, onDirtyChange }: RoomEdito
               id="isRootRoom"
               checked={form.isRootRoom}
               onChange={(e) => setForm(f => ({ ...f, isRootRoom: e.target.checked }))}
-              className="w-4 h-4 rounded border-border bg-surface text-primary focus:ring-primary"
+              className="w-4 h-4 max-lg:w-5 max-lg:h-5 rounded border-border bg-surface text-primary focus:ring-primary"
             />
             <label htmlFor="isRootRoom" className="text-text text-sm">
               Root Room
@@ -222,7 +222,7 @@ export function RoomEditor({ room, onCancel, onSaved, onDirtyChange }: RoomEdito
                 placeholder="Pick destination..."
               />
               {form.exits[dir] && (
-                <Button variant="ghost" size="sm" className="!px-1 !py-0.5 text-danger"
+                <Button variant="ghost" size="sm" className="!px-1 !py-0.5 text-danger max-lg:min-h-[44px] max-lg:min-w-[44px]"
                   onClick={() => handleExitChange(dir, "")} aria-label={`Remove ${dir} exit`}>×</Button>
               )}
             </div>
@@ -236,9 +236,9 @@ export function RoomEditor({ room, onCancel, onSaved, onDirtyChange }: RoomEdito
         </div>
       </div>
 
-      <div className="px-4 py-3 border-t border-border flex gap-2 justify-end">
-        <Button variant="secondary" size="md" onClick={onCancel}>Cancel</Button>
-        <Button variant="primary" size="md" onClick={handleSave} disabled={isUpdating || saving || !form.name.trim()}>
+      <div className="sticky bottom-0 z-10 px-4 py-3 border-t border-border bg-surface flex gap-2 justify-end max-lg:shadow-[0_-2px_6px_rgba(0,0,0,0.12)] lg:static">
+        <Button variant="secondary" size="md" onClick={onCancel} className="max-lg:grow max-lg:min-h-[44px]">Cancel</Button>
+        <Button variant="primary" size="md" onClick={handleSave} disabled={isUpdating || saving || !form.name.trim()} className="max-lg:grow max-lg:min-h-[44px]">
           {isUpdating || saving ? "Saving…" : "Save"}
         </Button>
       </div>

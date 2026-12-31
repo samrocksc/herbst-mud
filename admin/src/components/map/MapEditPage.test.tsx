@@ -208,3 +208,46 @@ describe("MapEditPage — routed room edit (TASK-020)", () => {
     });
   });
 });
+
+describe("mobile-first room editing layout (TASK-029)", () => {
+  it("the Save/Cancel action bar is sticky on <lg and static on desktop", () => {
+    renderPage();
+    const bar = screen.getByRole("button", { name: "Save" }).closest("div");
+    expect(bar).toHaveClass("sticky", "bottom-0", "lg:static");
+  });
+
+  it("Save/Cancel are touch-sized (≥44px) and fill the mobile bar", () => {
+    renderPage();
+    const save = screen.getByRole("button", { name: "Save" });
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    expect(save).toHaveClass("max-lg:min-h-[44px]", "max-lg:grow");
+    expect(cancel).toHaveClass("max-lg:min-h-[44px]", "max-lg:grow");
+  });
+
+  it("the form card is full-width below lg and keeps the 720px column on desktop", () => {
+    const { container } = renderPage();
+    const section = container.querySelector("section");
+    expect(section).toHaveClass("w-full", "lg:max-w-[720px]", "lg:mx-auto");
+  });
+
+  it("the page container is full-width with tighter mobile padding", () => {
+    const { container } = renderPage();
+    const root = container.firstElementChild;
+    expect(root).toHaveClass("w-full", "p-3", "lg:p-4");
+  });
+
+  it("inputs, selects and textareas grow to touch height below lg (scoped variant)", () => {
+    renderPage();
+    const fieldsDiv = screen.getByDisplayValue("Pizzeria Front").closest("div.px-4.pb-4");
+    expect(fieldsDiv).not.toBeNull();
+    expect(fieldsDiv).toHaveClass("max-lg:[&_input:not([type='checkbox'])]:min-h-[44px]");
+    expect(fieldsDiv).toHaveClass("max-lg:[&_select]:min-h-[44px]");
+    expect(fieldsDiv).toHaveClass("max-lg:[&_textarea]:min-h-[96px]");
+  });
+
+  it("Back to map restores floor + selection (mobile path, unchanged contract)", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /Back to map/ }));
+    expect(onNavigateBack).toHaveBeenCalledWith({ room: 1419, floor: 3 });
+  });
+});

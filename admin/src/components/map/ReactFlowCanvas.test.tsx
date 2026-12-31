@@ -194,3 +194,4 @@ describe("ReactFlowCanvas — node click handlers pass the clicked room through"
     expect(onNodeClick).toHaveBeenCalledWith(spawn.id);
   });
 });
+
