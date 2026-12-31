@@ -28,6 +28,13 @@ func applyDamage(svc *service.Container, repos *repository.Container) gin.Handle
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
+		// A character may never be their own attacker: reject before any
+		// service call so no damage or defeat side effects can fire.
+		if req.AttackerID > 0 && req.AttackerID == id {
+			slog.Warn("bad request: self attack blocked", slog.String("service", "characters"), slog.Int("character_id", id))
+			c.JSON(http.StatusBadRequest, gin.H{"error": service.ErrSelfAttack.Error()})
+			return
+		}
 		var result *service.CombatResult
 		var applyErr error
 		if req.AttackerID > 0 {
